@@ -1,0 +1,2 @@
+/** @file client/postcss.config.js - Connects Tailwind and autoprefixer to Vite CSS processing. @owner A @author A (written with ChatGPT during the foundation task) @explain PostCSS expands Tailwind directives and adds browser prefixes during the client build. @dependsOn Tailwind CSS, autoprefixer @usedBy Vite @contract none @status real */
+export default { plugins: { tailwindcss: {}, autoprefixer: {} } };

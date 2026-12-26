@@ -1,0 +1,11 @@
+/* Owner: A | Styles the local demo QR card and its print view. */
+.qr-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.qr-print img { display: block; width: min(100%, 20rem); height: auto; background: white; }
+@media print {
+  .qr-card-page .no-print { display: none !important; }
+  .qr-print { break-inside: avoid; border: 0; }
+}
+
+@media print {
+  body:has(.qr-card-page) .min-h-screen > :not(.page) { display: none !important; }
+}

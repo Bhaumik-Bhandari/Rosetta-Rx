@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/drug.schema.json",
+  "$comment": "Owner: A. Demo drug rows must stay visibly unverified and are not medical guidance.",
+  "title": "Drug",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["drugId", "brand", "aliases", "salts", "form", "maxDailyMgBySalt", "source", "verified"],
+  "properties": {
+    "drugId": { "type": "string", "minLength": 1 },
+    "brand": { "type": "string", "minLength": 1 },
+    "aliases": { "type": "array", "items": { "type": "string" } },
+    "salts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["salt", "strengthMg"],
+        "properties": { "salt": { "type": "string" }, "strengthMg": { "type": "number", "exclusiveMinimum": 0 } }
+      }
+    },
+    "form": { "type": "string", "minLength": 1 },
+    "maxDailyMgBySalt": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+    "source": { "type": "string", "minLength": 1 },
+    "verified": { "type": "boolean" }
+  }
+}

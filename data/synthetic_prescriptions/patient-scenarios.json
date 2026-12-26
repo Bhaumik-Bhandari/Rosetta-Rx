@@ -1,0 +1,367 @@
+[
+  {
+    "patientName": "Demo Patient One",
+    "verified": false,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "rawText": "FeverEase 500",
+        "resolvedDrugId": "demo-001",
+        "brandName": "FeverEase 500",
+        "salts": [
+          {
+            "salt": "paracetamol",
+            "strengthMg": 500
+          }
+        ],
+        "dose": {
+          "perTakeCount": 2,
+          "timesPerDay": 4,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-001",
+            "label": "FeverEase 500",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "rawText": "ColdAway Plus",
+        "resolvedDrugId": "demo-002",
+        "brandName": "ColdAway Plus",
+        "salts": [
+          {
+            "salt": "paracetamol",
+            "strengthMg": 325
+          },
+          {
+            "salt": "cetirizine",
+            "strengthMg": 5
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 2,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-002",
+            "label": "ColdAway Plus",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      }
+    ],
+    "safety": {
+      "generatedAt": "2026-12-21T00:00:00.000Z",
+      "duplicates": [
+        {
+          "salt": "paracetamol",
+          "totalDailyMg": 4650,
+          "items": [
+            "00000000-0000-4000-8000-000000000001",
+            "00000000-0000-4000-8000-000000000002"
+          ],
+          "limitMg": 4000,
+          "exceedsLimit": true
+        }
+      ],
+      "interactions": [],
+      "allergyHits": [],
+      "schedule": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "slot": "morning",
+          "time": "08:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "slot": "afternoon",
+          "time": "14:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "slot": "evening",
+          "time": "18:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000001",
+          "slot": "night",
+          "time": "21:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000002",
+          "slot": "morning",
+          "time": "08:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000002",
+          "slot": "night",
+          "time": "21:00"
+        }
+      ],
+      "unresolved": [],
+      "overallSeverity": "severe",
+      "needsReview": true
+    }
+  },
+  {
+    "patientName": "Demo Patient Two",
+    "verified": false,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "rawText": "ClotGuard 5",
+        "resolvedDrugId": "demo-007",
+        "brandName": "ClotGuard 5",
+        "salts": [
+          {
+            "salt": "warfarin",
+            "strengthMg": 5
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 1,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-007",
+            "label": "ClotGuard 5",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "rawText": "CardioLite 75",
+        "resolvedDrugId": "demo-008",
+        "brandName": "CardioLite 75",
+        "salts": [
+          {
+            "salt": "aspirin",
+            "strengthMg": 75
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 1,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-008",
+            "label": "CardioLite 75",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      }
+    ],
+    "safety": {
+      "generatedAt": "2026-12-21T00:00:00.000Z",
+      "duplicates": [],
+      "interactions": [
+        {
+          "a": "warfarin",
+          "b": "aspirin",
+          "severity": "severe",
+          "mechanism": "Demo: increased bleeding risk",
+          "source": "DEMO ONLY - illustrative",
+          "itemIds": [
+            "00000000-0000-4000-8000-000000000011",
+            "00000000-0000-4000-8000-000000000012"
+          ]
+        }
+      ],
+      "allergyHits": [],
+      "schedule": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000011",
+          "slot": "morning",
+          "time": "08:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000012",
+          "slot": "morning",
+          "time": "08:00"
+        }
+      ],
+      "unresolved": [],
+      "overallSeverity": "severe",
+      "needsReview": true
+    }
+  },
+  {
+    "patientName": "Demo Patient Three",
+    "verified": false,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "rawText": "InfectoCure 500",
+        "resolvedDrugId": "demo-004",
+        "brandName": "InfectoCure 500",
+        "salts": [
+          {
+            "salt": "amoxicillin",
+            "strengthMg": 500
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 1,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-004",
+            "label": "InfectoCure 500",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      }
+    ],
+    "safety": {
+      "generatedAt": "2026-12-21T00:00:00.000Z",
+      "duplicates": [],
+      "interactions": [],
+      "allergyHits": [
+        {
+          "allergen": "amoxicillin",
+          "itemId": "00000000-0000-4000-8000-000000000021"
+        }
+      ],
+      "schedule": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000021",
+          "slot": "morning",
+          "time": "08:00"
+        }
+      ],
+      "unresolved": [],
+      "overallSeverity": "severe",
+      "needsReview": true
+    }
+  },
+  {
+    "patientName": "Demo Patient Four",
+    "verified": false,
+    "items": [
+      {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "rawText": "BacterEx 500",
+        "resolvedDrugId": "demo-006",
+        "brandName": "BacterEx 500",
+        "salts": [
+          {
+            "salt": "ciprofloxacin",
+            "strengthMg": 500
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 2,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-006",
+            "label": "BacterEx 500",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000032",
+        "rawText": "StomachCalm",
+        "resolvedDrugId": "demo-005",
+        "brandName": "StomachCalm",
+        "salts": [
+          {
+            "salt": "aluminium hydroxide",
+            "strengthMg": 250
+          }
+        ],
+        "dose": {
+          "perTakeCount": 1,
+          "timesPerDay": 3,
+          "asNeeded": false
+        },
+        "readConfidence": 1,
+        "candidates": [
+          {
+            "drugId": "demo-005",
+            "label": "StomachCalm",
+            "score": 1
+          }
+        ],
+        "readStatus": "confirmed"
+      }
+    ],
+    "safety": {
+      "generatedAt": "2026-12-21T00:00:00.000Z",
+      "duplicates": [],
+      "interactions": [
+        {
+          "a": "ciprofloxacin",
+          "b": "aluminium hydroxide",
+          "severity": "moderate",
+          "mechanism": "Demo: may reduce absorption; space doses apart",
+          "source": "DEMO ONLY - illustrative",
+          "spacingHours": 2,
+          "itemIds": [
+            "00000000-0000-4000-8000-000000000031",
+            "00000000-0000-4000-8000-000000000032"
+          ]
+        }
+      ],
+      "allergyHits": [],
+      "schedule": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000031",
+          "slot": "morning",
+          "time": "08:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000031",
+          "slot": "night",
+          "time": "21:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000032",
+          "slot": "afternoon",
+          "time": "14:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000032",
+          "slot": "afternoon",
+          "time": "14:00"
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000032",
+          "slot": "evening",
+          "time": "18:00"
+        }
+      ],
+      "unresolved": [],
+      "overallSeverity": "moderate",
+      "needsReview": true
+    }
+  }
+]

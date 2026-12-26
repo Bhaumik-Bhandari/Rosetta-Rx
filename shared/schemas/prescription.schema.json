@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/prescription.schema.json",
+  "$comment": "Owner: A. A prescription is not confirmed until every item has been human-reviewed.",
+  "title": "Prescription",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "patientId", "source", "items", "status", "createdBy", "createdAt", "version"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "patientId": { "type": "string", "format": "uuid" },
+    "source": { "enum": ["photo", "manual", "doctor"] },
+    "imageRef": { "type": "string", "minLength": 1 },
+    "prescribedBy": { "type": "string" },
+    "prescribedOn": { "type": "string", "format": "date" },
+    "items": { "type": "array", "items": { "$ref": "prescriptionItem.schema.json" } },
+    "safety": { "$ref": "safetyReport.schema.json" },
+    "status": { "enum": ["draft", "confirmed"] },
+    "createdBy": { "type": "string", "format": "uuid" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 }
+  }
+}

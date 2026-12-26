@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/appointment.schema.json",
+  "$comment": "Owner: A. Appointment records are demo workflow data and do not provide real telemedicine.",
+  "title": "Appointment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "patientId", "doctorId", "slotStart", "slotEnd", "mode", "status", "createdBy", "createdAt", "version"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "patientId": { "type": "string", "format": "uuid" },
+    "doctorId": { "type": "string", "format": "uuid" },
+    "slotStart": { "type": "string", "format": "date-time" },
+    "slotEnd": { "type": "string", "format": "date-time" },
+    "mode": { "enum": ["video", "inperson"] },
+    "status": { "enum": ["requested", "confirmed", "completed", "cancelled"] },
+    "prescriptionId": { "type": "string", "format": "uuid" },
+    "reason": { "type": "string" },
+    "doctorNotes": { "type": "string" },
+    "createdBy": { "type": "string", "format": "uuid" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "version": { "type": "integer", "minimum": 1 }
+  }
+}

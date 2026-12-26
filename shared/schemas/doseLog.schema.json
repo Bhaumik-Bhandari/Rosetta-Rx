@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/doseLog.schema.json",
+  "$comment": "Owner: A. Dose logs are local-only patient actions and are not synced in this stage.",
+  "title": "DoseLog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "patientId", "prescriptionId", "itemId", "slot", "scheduledFor", "status"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "patientId": { "type": "string", "format": "uuid" },
+    "prescriptionId": { "type": "string", "format": "uuid" },
+    "itemId": { "type": "string", "format": "uuid" },
+    "slot": { "enum": ["morning", "afternoon", "evening", "night"] },
+    "scheduledFor": { "type": "string", "format": "date-time" },
+    "takenAt": { "type": "string", "format": "date-time" },
+    "remindAt": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["taken", "skipped", "pending"] }
+  }
+}

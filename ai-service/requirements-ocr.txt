@@ -1,0 +1,6 @@
+# Owner: A. CPU OCR dependencies for the local demo.
+rapidocr==3.10.0
+openvino==2025.4.1
+numpy==2.3.5
+
+tesserocr==2.12.0

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/conflict.schema.json",
+  "$comment": "Owner: A. Clinically important same-field conflicts require a person's choice.",
+  "title": "Conflict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "entity", "recordId", "field", "candidates", "status"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "entity": { "enum": ["patient", "prescription", "appointment", "note"] },
+    "recordId": { "type": "string", "format": "uuid" },
+    "field": { "type": "string", "minLength": 1 },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "deviceId", "userId", "ts", "changeId"],
+        "properties": {
+          "value": {},
+          "deviceId": { "type": "string", "format": "uuid" },
+          "userId": { "type": "string", "format": "uuid" },
+          "ts": { "type": "string", "format": "date-time" },
+          "changeId": { "type": "string", "format": "uuid" }
+        }
+      }
+    },
+    "status": { "enum": ["open", "resolved"] },
+    "resolvedValue": {},
+    "resolvedBy": { "type": "string", "format": "uuid" },
+    "resolvedAt": { "type": "string", "format": "date-time" }
+  }
+}

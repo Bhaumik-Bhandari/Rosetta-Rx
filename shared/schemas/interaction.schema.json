@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/interaction.schema.json",
+  "$comment": "Owner: A. Interaction rows are illustrative demo-only data until C adds cited sources.",
+  "title": "Interaction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["a", "b", "severity", "mechanism", "source", "verified"],
+  "properties": {
+    "a": { "type": "string", "minLength": 1 },
+    "b": { "type": "string", "minLength": 1 },
+    "severity": { "enum": ["none", "minor", "moderate", "severe"] },
+    "mechanism": { "type": "string", "minLength": 1 },
+    "spacingHours": { "type": "number", "minimum": 0 },
+    "source": { "type": "string", "minLength": 1 },
+    "verified": { "type": "boolean" }
+  }
+}

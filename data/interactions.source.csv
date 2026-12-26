@@ -1,0 +1,5 @@
+saltA,saltB,severity,mechanism,spacingHours,source,verified
+warfarin,aspirin,severe,"Demo: increased bleeding risk",,DEMO ONLY - illustrative,false
+ciprofloxacin,aluminium hydroxide,moderate,"Demo: may reduce absorption; space doses apart",2,DEMO ONLY - illustrative,false
+ibuprofen,aspirin,moderate,"Demo: may increase stomach irritation and reduce aspirin effect",,DEMO ONLY - illustrative,false
+warfarin,ibuprofen,severe,"Demo: increased bleeding risk",,DEMO ONLY - illustrative,false

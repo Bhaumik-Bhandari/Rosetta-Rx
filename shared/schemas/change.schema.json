@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/change.schema.json",
+  "$comment": "Owner: A. The server assigns prevHash and hash while appending accepted changes to the patient hash chain.",
+  "title": "Change",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "entity", "recordId", "field", "value", "op", "deviceId", "userId", "lamport", "baseVersion", "ts", "priority", "prevHash", "hash"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "entity": { "enum": ["patient", "prescription", "appointment", "note"] },
+    "recordId": { "type": "string", "format": "uuid" },
+    "field": { "type": "string", "minLength": 1 },
+    "value": {},
+    "op": { "enum": ["set", "create", "delete"] },
+    "deviceId": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "lamport": { "type": "integer", "minimum": 1 },
+    "baseVersion": { "type": "integer", "minimum": 0 },
+    "ts": { "type": "string", "format": "date-time" },
+    "priority": { "enum": ["urgent", "normal", "bulk"] },
+    "prevHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}

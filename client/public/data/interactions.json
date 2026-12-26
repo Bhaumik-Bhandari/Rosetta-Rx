@@ -1,0 +1,35 @@
+[
+  {
+    "a": "warfarin",
+    "b": "aspirin",
+    "severity": "severe",
+    "mechanism": "Demo: increased bleeding risk",
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "a": "ciprofloxacin",
+    "b": "aluminium hydroxide",
+    "severity": "moderate",
+    "mechanism": "Demo: may reduce absorption; space doses apart",
+    "spacingHours": 2,
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "a": "ibuprofen",
+    "b": "aspirin",
+    "severity": "moderate",
+    "mechanism": "Demo: may increase stomach irritation and reduce aspirin effect",
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "a": "warfarin",
+    "b": "ibuprofen",
+    "severity": "severe",
+    "mechanism": "Demo: increased bleeding risk",
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  }
+]

@@ -1,0 +1,42 @@
+<!-- Owner: A | explain: Records the stack and implementation choices made for this foundation. It gives teammates a short reason for the selected tools and any simplifications. -->
+# Decisions
+
+## Patient Today screen
+
+- Dose logs use a new local-only Dexie table. They are not added to the sync outbox or sent to the server in this stage.
+- Dose times and displayed medicine rows come only from the existing confirmed prescription `SafetyReport.schedule`; the Today screen does not add medical or dose rules.
+- “Remind me later” records a local pending log with a 15-minute `remindAt` value. It does not claim to schedule a device notification.
+
+- 2026-12-21 — Keep the requested stack: React 18 and Vite for the client, Express and Mongoose for the server, FastAPI for the AI stub, and IndexedDB through Dexie for offline data. This keeps later work aligned with the task brief.
+- 2026-12-21 — Use npm workspaces for `client` and `server`, and `concurrently` for the combined development command. The AI service remains a separately started Python process.
+- 2026-12-21 — Pin exact npm package versions in each workspace manifest so installs are repeatable. `npm install` completed after network access was enabled and workspace-link creation was retried with elevation.
+- 2026-12-21 — Use Ajv 2020 mode because the shared schemas declare JSON Schema draft 2020-12. The validator uses `ajv/dist/2020.js` and `ajv-formats`.
+- 2026-12-21 — Initial exact npm pins installed successfully: root `concurrently@9.2.0`; client React/React DOM `18.3.1`, Vite `6.1.0`, React Router `6.30.0`, Dexie `4.0.11`, `vite-plugin-pwa@0.21.1`, Tailwind `3.4.17`, Vitest `3.0.5`, i18next `24.2.3`, and react-i18next `15.4.1`; server Express `4.21.2`, Mongoose `8.10.1`, Ajv `8.17.1`, Ajv formats `3.0.1`, bcryptjs `2.4.3`, jsonwebtoken `9.0.2`, cors `2.8.5`, dotenv `16.4.7`, and multer `1.4.5-lts.1`. Server tests use Jest `29.7.0` and Supertest `7.0.0`.
+- 2026-12-21 — Put the MongoDB memory-server download cache under `server/.cache/` because the execution environment restricts writes to the user's profile cache. The directory is ignored by Git.
+- 2026-12-21 — Seed demo records in the same in-memory database used by the running server. A separate seed process uses `MONGO_URI` when configured; the dev server seeds its own transient database at startup.
+- 2026-12-23 — Apply non-major npm security updates for ESLint 9, React Router 6, Vitest 3, AJV 8, Express 4, Vite 6, Mongoose 8, and PostCSS 8. The two-workspace audit fell from 24 findings (7 critical) to 13 (6 critical). Do not force the remaining major upgrades: current fixes require Vitest 5, i18next 27, React Router 7, Mongoose 9 and MongoDB Memory Server 12; Workbox Build 7.4.1 still pulls vulnerable glob/minimatch and no patched Workbox Build 7 version is available. Revisit these with Person A before changing majors.
+
+## Patient records and sync
+- Queue patient field edits separately so independent edits can merge through the existing sync endpoint.
+- Save an uploaded image reference locally for retry. Keep the original photo in IndexedDB for review.
+- Resolve a custom value by recording the selected candidate through the existing endpoint, then queueing the custom field edit.
+- Refresh scoped patient timelines and retain pending local changes. The queue retries with a delay after failures.
+## Patient accessibility and reader
+
+- Keep family profiles on the device for the current demo.
+- Run reminders while the app is open and request browser notification permission only through the user interface.
+- Use RapidOCR with OpenVINO on CPU for the local reader. Compare a contrast-adjusted image when the original result has low confidence.
+- Train the name ranker on fictional name variations. Treat its results as suggestions requiring confirmation.
+- Keep the capsule illustration decorative, with a 2D fallback and reduced-motion support.
+
+## OCR comparison
+
+Compare RapidOCR and Tesseract using confidence and relative text coverage. The scores are heuristic and require manual confirmation. The English Tesseract model is bundled with its upstream license and checksum.
+
+## Install icons
+
+The manifest includes 192px and 512px PNG icons alongside the SVG for browser compatibility. The standard-library Python script `scripts/generate_app_icons.py` renders matching outlines without adding a dependency. Run `python -m unittest discover -s scripts -p test_app_icons.py` to check the files.
+
+## App shell recovery and sync status
+
+Store the latest sync outcome and time in local metadata. The status page distinguishes blocked changes from other pending changes. Rendering failures offer a reload while retaining the local database.

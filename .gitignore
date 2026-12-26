@@ -1,0 +1,19 @@
+# Owner: A | explain: Keeps generated files, local credentials, caches, and uploaded demo files out of Git. Teammates can keep local configuration without accidentally sharing it.
+node_modules/
+.vite-cache/
+client/dist/
+client/.env
+server/.env
+ai-service/.env
+ai-service/.venv/
+ai-service/.tools-venv/
+ai-service/.runtime/
+ai-service/__pycache__/
+ai-service/.pytest_cache/
+coverage/
+server/uploads/
+server/.cache/
+*.log
+__pycache__/
+*.pyc
+.DS_Store

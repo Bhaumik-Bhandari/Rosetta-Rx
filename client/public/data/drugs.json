@@ -1,0 +1,191 @@
+[
+  {
+    "drugId": "demo-001",
+    "brand": "FeverEase 500",
+    "aliases": [
+      "fevereas",
+      "fever ease"
+    ],
+    "salts": [
+      {
+        "salt": "paracetamol",
+        "strengthMg": 500
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "paracetamol": 4000
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-002",
+    "brand": "ColdAway Plus",
+    "aliases": [
+      "coldaway",
+      "cold away"
+    ],
+    "salts": [
+      {
+        "salt": "paracetamol",
+        "strengthMg": 325
+      },
+      {
+        "salt": "cetirizine",
+        "strengthMg": 5
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "paracetamol": 4000,
+      "cetirizine": 20
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-003",
+    "brand": "PainGo 400",
+    "aliases": [
+      "paingo"
+    ],
+    "salts": [
+      {
+        "salt": "ibuprofen",
+        "strengthMg": 400
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "ibuprofen": 1200
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-004",
+    "brand": "InfectoCure 500",
+    "aliases": [
+      "infectocure"
+    ],
+    "salts": [
+      {
+        "salt": "amoxicillin",
+        "strengthMg": 500
+      }
+    ],
+    "form": "capsule",
+    "maxDailyMgBySalt": {
+      "amoxicillin": 3000
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-005",
+    "brand": "StomachCalm",
+    "aliases": [
+      "stomach calm"
+    ],
+    "salts": [
+      {
+        "salt": "aluminium hydroxide",
+        "strengthMg": 250
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-006",
+    "brand": "BacterEx 500",
+    "aliases": [
+      "bacterex"
+    ],
+    "salts": [
+      {
+        "salt": "ciprofloxacin",
+        "strengthMg": 500
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "ciprofloxacin": 1500
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-007",
+    "brand": "ClotGuard 5",
+    "aliases": [
+      "clotguard"
+    ],
+    "salts": [
+      {
+        "salt": "warfarin",
+        "strengthMg": 5
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-008",
+    "brand": "CardioLite 75",
+    "aliases": [
+      "cardiolite"
+    ],
+    "salts": [
+      {
+        "salt": "aspirin",
+        "strengthMg": 75
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-009",
+    "brand": "SugarBalance 500",
+    "aliases": [
+      "sugarbalance"
+    ],
+    "salts": [
+      {
+        "salt": "metformin",
+        "strengthMg": 500
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "metformin": 2000
+    },
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  },
+  {
+    "drugId": "demo-010",
+    "brand": "AcidEase 20",
+    "aliases": [
+      "acidease"
+    ],
+    "salts": [
+      {
+        "salt": "omeprazole",
+        "strengthMg": 20
+      }
+    ],
+    "form": "capsule",
+    "maxDailyMgBySalt": {},
+    "source": "DEMO ONLY - illustrative",
+    "verified": false
+  }
+]

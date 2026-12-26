@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "Generated spelling variations of the fictional demo KB",
+  "weights": [
+    2.2646404902735155,
+    1.89392026210853,
+    1.8939309447822328,
+    0.6334270196988067,
+    1.1541898661525092,
+    -1.2818789550634684
+  ],
+  "bias": -3.040381948559797,
+  "trainingPairs": 990
+}

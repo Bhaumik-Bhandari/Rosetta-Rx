@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rosetta-rx.local/schemas/notification.schema.json",
+  "$comment": "Owner: A. Notification delivery is in-app or simulated; no real SMS is sent by the prototype.",
+  "title": "Notification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "userId", "type", "title", "body", "channel", "createdAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "type": { "enum": ["appointment", "urgent", "reminder", "conflict", "system"] },
+    "title": { "type": "string", "minLength": 1 },
+    "body": { "type": "string", "minLength": 1 },
+    "channel": { "enum": ["inapp", "sms-sim"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "readAt": { "type": "string", "format": "date-time" },
+    "link": { "type": "string" }
+  }
+}
