@@ -1,0 +1,33 @@
+# Rosetta Rx design system
+
+## Direction
+Quiet, readable healthcare product with a subtle dimensional backdrop. Keep the patient action and login form clear. Use motion only as decoration and respect reduced-motion preferences.
+
+## Colors
+- Deep teal `#134e4a` for primary actions and brand.
+- Pale aqua `#ecf8f6` for page surfaces and soft illustration fields.
+- Warm white `#fbfdfc` for cards.
+- Ink `#18312e` for primary text.
+- Muted slate `#475569` for supporting text.
+- Amber `#fef3c7` for demo notices.
+- Teal line `#b7d9d4` for borders and illustration rings.
+
+## Typography
+- Use the existing system sans-serif stack for dependable offline rendering.
+- Headings use clear weight and moderate size. Body copy stays at least 1rem.
+
+## Spacing and shape
+- Base spacing 8px, with 16px card padding and 24px section gaps.
+- Buttons and inputs have at least 44px height.
+- Cards use 12px corner radius and a light border.
+- Shadows stay soft and low contrast.
+
+## Motion and imagery
+- Use CSS-built, abstract medicine and orbit shapes instead of remote video or stock imagery.
+- Keep animation slow, decorative, and optional. Disable it for reduced-motion preferences.
+- Maintain high text contrast and a visible keyboard focus ring.
+
+## Login screen
+- Keep the existing login behavior, language picker, sync state, demo notice, and form labels.
+- Use a two-column desktop layout with a brief patient-first message and decorative illustration beside the form.
+- Collapse to one column on narrow screens. Keep the form first and remove unnecessary animation.

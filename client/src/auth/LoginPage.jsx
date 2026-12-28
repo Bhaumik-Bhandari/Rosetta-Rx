@@ -29,16 +29,25 @@ export function LoginPage() {
     } catch (failure) { setError(failure.message || 'Sign in requires a connection.'); }
     finally { setBusy(false); }
   }
-  return <div><DemoBanner /><div className="login-card">
-    <div className="flex justify-between items-center gap-3"><h1>{APP_NAME}</h1><SyncChip /></div>
-    <p>{t('login.tagline')}</p>
-    <LanguagePicker />
-    <p>{t('login.note')}</p>
-    <form onSubmit={submit} className="form-stack">
-      <label>{t('login.email')}<input type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label>{t('login.password')}<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-      {error && <p role="alert" className="error">{error}</p>}
-      <button className="button" disabled={busy}>{t(busy ? 'login.signingIn' : 'login.signIn')}</button>
-    </form>
-  </div></div>;
+  return <div><DemoBanner /><main className="login-scene">
+    <section className="login-story" aria-label="Rosetta Rx introduction">
+      <div className="login-orbit" aria-hidden="true"><span /><span /><span /><i /></div>
+      <p className="login-kicker">CARE THAT STAYS WITH YOU</p>
+      <h2>Keep your medicines<br />in clear view.</h2>
+      <p className="login-story-copy">Your saved schedule and records, ready when you need them.</p>
+      <p className="login-demo-note">Demo data. Confirm medicine information with a doctor or pharmacist.</p>
+    </section>
+    <section className="login-card" aria-labelledby="login-title">
+      <div className="login-heading"><div><p className="login-eyebrow">Welcome back</p><h1 id="login-title">{APP_NAME}</h1></div><SyncChip /></div>
+      <p className="login-tagline">{t('login.tagline')}</p>
+      <LanguagePicker />
+      <p className="login-note">{t('login.note')}</p>
+      <form onSubmit={submit} className="form-stack">
+        <label>{t('login.email')}<input type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <label>{t('login.password')}<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="button" disabled={busy}>{t(busy ? 'login.signingIn' : 'login.signIn')}</button>
+      </form>
+    </section>
+  </main></div>;
 }

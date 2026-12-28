@@ -43,6 +43,42 @@ input { border: 1px solid #64748b; border-radius: .4rem; padding: .7rem; backgro
 .dose-list li > div span, .dose-status { color: #334155; font-weight: 650; }
 .small { font-size: .85rem; }
 
+/* Login screen styling follows design.md and stays self-contained for offline use. */
+.login-scene { min-height: calc(100svh - 2.8rem); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(19rem, .9fr); align-items: center; gap: clamp(2rem, 7vw, 7rem); max-width: 76rem; margin: 0 auto; padding: clamp(1.5rem, 6vw, 5rem); background: radial-gradient(ellipse at 24% 50%, #e5f5f2 0, #f7faf9 55%); }
+.login-story { position: relative; isolation: isolate; max-width: 36rem; padding: 2rem 0; }
+.login-story h2 { position: relative; margin: .7rem 0 1rem; color: #134e4a; font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.08; letter-spacing: -.045em; }
+.login-kicker, .login-eyebrow { color: #376c65; font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.login-story-copy { position: relative; max-width: 28rem; color: #334f4b; font-size: 1.12rem; line-height: 1.65; }
+.login-demo-note { position: relative; margin-top: 2rem; color: #475569; font-size: .9rem; }
+.login-orbit { position: absolute; z-index: -1; top: 50%; left: 42%; width: min(27rem, 65vw); aspect-ratio: 1; transform: translate(-50%, -54%); border: 1px solid #b7d9d4; border-radius: 50%; opacity: .65; }
+.login-orbit::before, .login-orbit::after { position: absolute; inset: 12%; border: 1px solid #c8e3df; border-radius: 50%; content: ''; transform: rotate(38deg) scaleX(.58); }
+.login-orbit::after { transform: rotate(-38deg) scaleX(.58); }
+.login-orbit span { position: absolute; inset: 25%; border: 1px solid #d3e9e6; border-radius: 50%; }
+.login-orbit span:nth-child(2) { inset: 38%; background: #f1faf8; }
+.login-orbit span:nth-child(3) { inset: 47%; background: #d7ece8; }
+.login-orbit i { position: absolute; top: 22%; left: 72%; width: .8rem; height: .8rem; border-radius: 50%; background: #3f8880; box-shadow: 0 0 0 .45rem #3f88801c; }
+.login-card { width: 100%; max-width: 25rem; margin: 0; padding: clamp(1.25rem, 3vw, 2rem); border-color: #d6e5e2; border-radius: 1rem; box-shadow: 0 18px 48px #164e6312; }
+.login-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.login-heading h1 { color: #134e4a; }
+.login-heading .login-eyebrow { margin: 0; letter-spacing: .08em; }
+.login-tagline { color: #334f4b; }
+.login-note { color: #475569; font-size: .9rem; }
+.login-card input { min-height: 2.9rem; border-color: #9bb9b4; }
+.login-card .button { min-height: 2.9rem; border: 0; background: #134e4a; }
+@media (max-width: 46rem) {
+  .login-scene { min-height: calc(100svh - 2.8rem); grid-template-columns: 1fr; gap: .5rem; align-content: center; padding: 1.25rem; }
+  .login-story { padding: .5rem 0 1rem; }
+  .login-story h2 { font-size: clamp(1.8rem, 8vw, 2.8rem); }
+  .login-story-copy { font-size: 1rem; }
+  .login-demo-note { margin-top: .8rem; }
+  .login-orbit { left: 62%; width: min(19rem, 72vw); }
+  .login-card { justify-self: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-orbit i { animation: login-drift 8s ease-in-out infinite alternate; }
+  @keyframes login-drift { to { transform: translate(-1rem, 1.2rem); } }
+}
+
 .medicine-page h2 { font-size: 1.25rem; font-weight: 700; margin: .6rem 0; }
 .medicine-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; }
 .medicine-card, .schedule-group { margin-bottom: .75rem; }
