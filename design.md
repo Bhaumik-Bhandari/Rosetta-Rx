@@ -23,7 +23,8 @@ Quiet, readable healthcare product with a subtle dimensional backdrop. Keep the 
 - Shadows stay soft and low contrast.
 
 ## Motion and imagery
-- Use CSS-built, abstract medicine and orbit shapes instead of remote video or stock imagery.
+- The login may use a restrained Blood Lab inspired red-cell motif in a pale teal orbital field. Keep it abstract and small so it does not imply a test result or distract from signing in.
+- Use CSS-built forms instead of remote video or stock imagery. Avoid red accents on clinical alerts, where color already carries meaning.
 - Keep animation slow, decorative, and optional. Disable it for reduced-motion preferences.
 - Maintain high text contrast and a visible keyboard focus ring.
 
