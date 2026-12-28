@@ -5,7 +5,9 @@ export const config = Object.freeze({
   port: Number(process.env.PORT || 4000),
   mongoUri: process.env.MONGO_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'local-demo-secret-change-me',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigin: process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)
+    : ['http://localhost:5173', 'http://127.0.0.1:5173'],
   demoMode: process.env.DEMO_MODE === 'true',
   uploadDir: process.env.UPLOAD_DIR || './uploads',
 });
