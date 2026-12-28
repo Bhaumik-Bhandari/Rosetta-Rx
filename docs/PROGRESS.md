@@ -44,3 +44,7 @@ Today links to a history of recorded dose actions. The view groups actions by sc
 ## PWA install icons
 
 The production manifest includes 192px and 512px PNG icons and the original SVG. The HTML also supplies a touch icon. A reproducible Python script and tests maintain the PNG files.
+
+## Verify history on My records
+
+My records now includes a Verify history button that calls `GET /api/audit/verify/:patientId` through `client/src/features/records/verifyHistory.js` and displays verified count, tampered entry id, offline, or error status using matching `en`/`hi`/`pa` draft keys. Client lint and all 46 client tests (21 test files) passed; native-speaker review of the new draft translations and browser acceptance remain open.

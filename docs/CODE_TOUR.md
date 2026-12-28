@@ -106,6 +106,8 @@ One line per file: `path | what it does | feature`.
 - `client/src/features/records/comparePrescriptions.js` | compares saved prescription lines | records
 - `client/src/features/records/__tests__/comparePrescriptions.test.js` | checks comparison results | tests
 - `client/src/features/records/__tests__/syncOrder.test.js` | checks queue priority ordering | tests
+- `client/src/features/records/verifyHistory.js` | calls the audit verification endpoint and normalizes status | records
+- `client/src/features/records/__tests__/verifyHistory.test.js` | checks valid, invalid, offline and error history verification states | tests
 - `client/src/features/patients/PatientEditPage.jsx` | edits patient details on the device | patient records
 - `client/src/db/repos/patientEdits.js` | saves field edits and queues their changes together | offline records
 - `client/src/sync/syncService.js` | sends queued changes, retries and refreshes patient timelines | sync

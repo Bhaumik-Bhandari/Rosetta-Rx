@@ -23,3 +23,4 @@
 2026-12-21 | A | demo QR card | Added local QR generation, a text preview, optional patient name, download and print | CONTRACT: saved prescription read only | NEEDS: browser acceptance
 2026-12-21 | A | local dose history | Added a patient timeline for recorded local dose actions with date ranges | CONTRACT: unchanged | NEEDS: browser acceptance
 2026-12-21 | A | PWA install icons | Added PNG install icons, a touch icon and reproducible generation tests | CONTRACT: unchanged | NEEDS: device installation check
+2026-12-28 | A | verify history UI | Added Verify history button and status display on My records calling GET /api/audit/verify/:patientId, with en/hi/pa draft keys and unit tests | CONTRACT: unchanged | NEEDS: native-speaker review and browser check
