@@ -40,7 +40,7 @@ export default defineConfig({
         { src: '/icons/app.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
       ],
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,json,svg,png}'] },
+    workbox: { globPatterns: ['**/*.{js,css,html,json,svg,png}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
   })],
   server: { port: 5173, fs: { allow: ['..'] } },
   preview: { port: 5173 },

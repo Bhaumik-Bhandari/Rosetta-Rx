@@ -8,6 +8,7 @@ import { saveSession } from './session.js';
 import { APP_NAME } from '../../../shared/constants/app.js';
 import { DemoBanner } from '../app/DemoBanner.jsx';
 import { SyncChip } from '../app/SyncChip.jsx';
+import { BloodstreamBackground } from '../features/visuals3d/BloodstreamBackground.tsx';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -23,22 +24,25 @@ export function LoginPage() {
     try {
       const session = await apiRequest('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       await saveSession(session);
-      const home = session.user.role === 'patient' ? '/today' : session.user.role === 'doctor' ? '/doctor' : session.user.role === 'supervisor' ? '/supervisor' : '/patients';
-      const destination = ['doctor', 'supervisor'].includes(session.user.role) ? home : location.state?.from || home;
+      const home = '/patients';
+      const destination = location.state?.from || home;
       navigate(destination, { replace: true });
     } catch (failure) { setError(failure.message || 'Sign in requires a connection.'); }
     finally { setBusy(false); }
   }
-  return <div><DemoBanner /><div className="login-card">
-    <div className="flex justify-between items-center gap-3"><h1>{APP_NAME}</h1><SyncChip /></div>
-    <p>{t('login.tagline')}</p>
-    <LanguagePicker />
-    <p>{t('login.note')}</p>
-    <form onSubmit={submit} className="form-stack">
-      <label>{t('login.email')}<input type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label>{t('login.password')}<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-      {error && <p role="alert" className="error">{error}</p>}
-      <button className="button" disabled={busy}>{t(busy ? 'login.signingIn' : 'login.signIn')}</button>
-    </form>
-  </div></div>;
+  return <div className="login-shell"><DemoBanner /><main className="login-scene">
+    <BloodstreamBackground />
+    <div className="login-card">
+      <div className="flex justify-between items-center gap-3"><h1>{APP_NAME}</h1><SyncChip /></div>
+      <p>{t('login.tagline')}</p>
+      <LanguagePicker />
+      <p>{t('login.note')}</p>
+      <form onSubmit={submit} className="form-stack">
+        <label>{t('login.email')}<input type="email" required autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <label>{t('login.password')}<input type="password" required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="button" disabled={busy}>{t(busy ? 'login.signingIn' : 'login.signIn')}</button>
+      </form>
+    </div>
+  </main></div>;
 }
