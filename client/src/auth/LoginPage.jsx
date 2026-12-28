@@ -31,7 +31,10 @@ export function LoginPage() {
   }
   return <div><DemoBanner /><main className="login-scene">
     <section className="login-story" aria-label="Rosetta Rx introduction">
-      <div className="login-orbit" aria-hidden="true"><span /><span /><span /><i /><b /><em /></div>
+      <div className="login-orbit" aria-hidden="true">
+        <span /><span /><span />
+        <i className="login-rbc login-rbc-one" /><b className="login-rbc login-rbc-two" /><em className="login-rbc login-rbc-three" />
+      </div>
       <p className="login-kicker">CARE THAT STAYS WITH YOU</p>
       <h2>Keep your medicines<br />in clear view.</h2>
       <p className="login-story-copy">Your saved schedule and records, ready when you need them.</p>

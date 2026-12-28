@@ -32,3 +32,9 @@ Quiet, readable healthcare product with a subtle dimensional backdrop. Keep the 
 - Keep the existing login behavior, language picker, sync state, demo notice, and form labels.
 - Use a two-column desktop layout with a brief patient-first message and decorative illustration beside the form.
 - Collapse to one column on narrow screens. Keep the form first and remove unnecessary animation.
+
+## Patient page accents
+- Use Mossline's soft green mood as a subtle Today page surface. Keep doses and actions on solid cards.
+- Use Solvane's warm scientific mood only as a heading-area wash on My medicines. Avoid numerical or research claims from the reference.
+- The login uses a Blood Lab inspired abstract red-cell current, without remote video or sample blood values.
+- Page-specific details live in `design-system/rosetta-rx/pages/` and follow this master file.
