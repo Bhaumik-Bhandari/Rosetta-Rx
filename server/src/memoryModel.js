@@ -258,6 +258,16 @@ export function createMemoryModel(name, { defaults = {}, timestamps = false, uni
       store.delete(existing._id);
       return { deletedCount: 1 };
     },
+    async deleteMany(filter = {}) {
+      let deletedCount = 0;
+      for (const [key, doc] of store.entries()) {
+        if (matchesQuery(doc, filter)) {
+          store.delete(key);
+          deletedCount += 1;
+        }
+      }
+      return { deletedCount };
+    },
     async countDocuments(query = {}) {
       return [...store.values()].filter((d) => matchesQuery(d, query)).length;
     },

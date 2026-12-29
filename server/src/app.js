@@ -22,6 +22,7 @@ import { caregiverSharesRouter } from './routes/caregiverShares.js';
 import { familyRouter } from './routes/family.js';
 import { aiRouter } from './routes/ai.js';
 import { aiProxy } from './routes/aiProxy.js';
+import { privacyRouter } from './routes/privacy.js';
 import { errorHandler } from './middleware/error.js';
 
 const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
@@ -49,6 +50,7 @@ export function createApp() {
   app.use('/api', sharesRouter);
   app.use('/api', caregiverSharesRouter);
   app.use('/api', familyRouter);
+  app.use('/api', privacyRouter);
   if (process.env.MOCK_AI === 'true') app.use(aiRouter);
   app.use('/api', (_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }));
   if (existsSync(clientDist)) {

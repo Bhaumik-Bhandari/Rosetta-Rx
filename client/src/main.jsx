@@ -6,9 +6,9 @@ import App from './App.jsx';
 import './styles/index.css';
 import { loadKnowledgeBase } from './db/repos/kb.js';
 import './i18n/index.js';
-import { applySimpleMode, getSimpleMode } from './features/elderly/preferences.js';
+import { applySimpleMode } from './features/elderly/preferences.js';
 
-applySimpleMode(getSimpleMode());
+applySimpleMode(false);
 if (import.meta.env.PROD) registerSW({ immediate: true });
 loadKnowledgeBase().catch(() => { /* The app shell remains usable until the demo data can be loaded. */ });
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);

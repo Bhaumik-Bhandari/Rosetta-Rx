@@ -60,8 +60,9 @@
 }
 @media (min-width: 58.01rem) and (min-height: 40rem) {
   .login-shell {
-    height: 100svh;
-    overflow: hidden;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
