@@ -28,11 +28,12 @@ One line per file: `path | what it does | feature`.
 - `docs/CODE_TOUR.md` | indexes files in plain language | handoff
 - `docs/OWNERSHIP.md` | records teammate ownership boundaries | handoff
 - `docs/TEST_SCENARIOS.md` | placeholder for demo safety scenarios | testing
-- `docs/HANDOFF.md` | starter handoff checklist | handoff
+- `docs/HANDOFF.md` | records feature status, setup, ownership interfaces, limits, and open acceptance | handoff
 - `shared/constants/app.js` | single source for product name and tagline | branding
 - `shared/constants/enums.js` | shared enum and slot-time constants | contracts
 - `shared/validate.js` | Ajv wrapper with a consistent result shape | contracts
 - `scripts/validate_contracts.js` | checks examples in the contract guide against schemas | contracts
+- `scripts/verify_pwa_build.js` | checks production offline cache files and navigation fallback | PWA verification
 - `shared/schemas/*.schema.json` | JSON Schemas for the shared record types; JSON files use `$comment` headers | contracts
 - `shared/schemas/doseLog.schema.json` | defines the additive local-only patient dose action record | patient Today
 
@@ -87,7 +88,7 @@ One line per file: `path | what it does | feature`.
 - `client/src/services/apiClient.js` | adds the session token and sends client API requests to the configured server | client API
 - `server/src/config/index.js` | reads server settings and uses local API port 4000 by default | server setup
 - `ai-service/app/main.py` | serves mock OCR and parsing routes with browser CORS configured from the environment | AI service
-- `docs/PROGRESS.md` | records P0 progress, remaining verification, and the stop before P1 | handoff
+- `docs/PROGRESS.md` | tracks completed patient-first work and open acceptance across stages | handoff
 
 ## Patient medicines and demo cases
 - `client/src/features/safety/messages.js` | contains patient wording templates | medicines
@@ -101,13 +102,16 @@ One line per file: `path | what it does | feature`.
 - `data/synthetic_prescriptions/patient-scenarios.json` | stores the generated unverified cases | demo data
 - `server/src/seed/patientScenarios.js` | adds missing demo prescriptions to matching demo patients | patient seed
 ## Patient records and sync
+
+- `client/src/features/records/HistoryVerification.jsx` | displays history verification results | records
+- `client/src/features/records/verifyHistory.js` | requests verification for synchronized histories | records
+- `client/src/features/records/__tests__/verifyHistory.test.js` | checks verification states and offline handling | client tests
+- `server/tests/auditAccess.test.js` | checks verification access for each role | server tests
 - `client/src/features/records/RecordsPage.jsx` | shows the local prescription timeline and sync state | records
 - `client/src/features/records/ConflictsPage.jsx` | lets a person choose a saved value or enter another | records
 - `client/src/features/records/comparePrescriptions.js` | compares saved prescription lines | records
 - `client/src/features/records/__tests__/comparePrescriptions.test.js` | checks comparison results | tests
 - `client/src/features/records/__tests__/syncOrder.test.js` | checks queue priority ordering | tests
-- `client/src/features/records/verifyHistory.js` | calls the audit verification endpoint and normalizes status | records
-- `client/src/features/records/__tests__/verifyHistory.test.js` | checks valid, invalid, offline and error history verification states | tests
 - `client/src/features/patients/PatientEditPage.jsx` | edits patient details on the device | patient records
 - `client/src/db/repos/patientEdits.js` | saves field edits and queues their changes together | offline records
 - `client/src/sync/syncService.js` | sends queued changes, retries and refreshes patient timelines | sync
@@ -121,6 +125,9 @@ One line per file: `path | what it does | feature`.
 - `client/src/features/elderly/speech.js` | selects available browser voices | read-aloud
 - `client/src/features/elderly/__tests__/speech.test.js` | tests voice selection | client tests
 - `client/src/features/family/FamilyPage.jsx` | manages local family profiles | family
+- `client/src/features/family/CaregiverPage.jsx` | manages consent and displays online read-only views | family
+- `server/src/routes/caregiverShares.js` | enforces caregiver consent, expiry and revocation | API
+- `server/src/seed/caregiverDemo.js` | seeds a separate fictional caregiver account | demo setup
 - `client/src/i18n/index.js` | configures translation lookup | client UI
 - `client/src/i18n/locales/en.js` | supplies English strings | translations
 - `client/src/i18n/locales/hi.js` | supplies draft Hindi strings | translations
@@ -160,7 +167,14 @@ One line per file: `path | what it does | feature`.
 - `client/src/app/AppBoundary.jsx` | displays a reload option after a render failure | app shell
 - `client/src/app/NotFoundPage.jsx` | offers a route home for unknown links | app shell
 - `client/src/app/SyncStatusPage.jsx` | displays sync attempts, queue counts and retry | app shell
+- `client/src/sync/priority.js` | makes severe prescription changes urgent and image-backed changes bulk | sync
+- `client/src/sync/__tests__/priority.test.js` | checks severe, image and manual prescription priorities | client tests
+- `client/src/db/repos/patientAccess.js` | records account access to cached patients | offline storage
+- `client/src/db/repos/__tests__/patientAccess.test.js` | checks account access and family ownership | client tests
+- `client/src/app/PatientAccessGuard.jsx` | checks direct patient and prescription links | app routing
+- `client/src/db/repos/__tests__/capturePersistence.test.js` | checks image and draft recovery after reopening IndexedDB | client tests
 - `client/src/sync/syncStatus.js` | reads local sync summaries | sync status
+- `client/src/sync/__tests__/offlineFlow.integration.test.js` | runs client offline sync against the real API and an isolated database | integration tests
 - `client/src/sync/__tests__/syncStatus.test.js` | checks local status summaries | client tests
 ## Demo QR card
 

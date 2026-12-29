@@ -14,6 +14,10 @@ import { useTranslation } from 'react-i18next';
 import { QuestionSteps } from '../elderly/QuestionSteps.jsx';
 import { getSession } from '../../auth/session.js';
 import { createFamilyProfile, getActivePatientId, listFamilyProfiles, selectFamilyProfile } from '../../db/repos/familyProfiles.js';
+import { listDoseLogs } from '../../db/repos/doseLogs.js';
+import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
+import { readSyncStatus } from '../../sync/syncStatus.js';
+import { buildTodayView } from '../today/todaySchedule.js';
 
 export function FamilyPage() {
   const { t } = useTranslation();
@@ -24,12 +28,16 @@ export function FamilyPage() {
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({ name: '', dob: '', village: '' });
   const [error, setError] = useState('');
+  const [summary, setSummary] = useState(null);
   useEffect(() => {
     let mounted = true;
     async function load() {
       const current = await getSession();
       if (!current?.user.patientId) { if (mounted) setError(t('family.patientOnly')); return; }
       const [family, selected] = await Promise.all([listFamilyProfiles(current.user.id), getActivePatientId(current)]);
+      const [records, logs, sync] = await Promise.all([listPatientPrescriptions(selected), listDoseLogs(selected), readSyncStatus(current)]);
+      const { entries } = buildTodayView(records, logs, new Date());
+      if (mounted) setSummary({ total: entries.length, unrecorded: entries.filter((entry) => !['taken', 'skipped'].includes(entry.log?.status)).length, lastSync: sync.lastSync });
       if (mounted) { setSession(current); setProfiles(family); setActive(selected); }
     }
     load().catch(() => { if (mounted) setError(t('family.error')); });
@@ -50,6 +58,11 @@ export function FamilyPage() {
   return <section className="form-stack">
     <h1>{t('family.title')}</h1><p>{t('family.localNote')}</p>
     {error && <p role="alert">{error}</p>}
+    {summary && <section className="card form-stack">
+      <h2>{t('family.dailySummaryTitle')}</h2>
+      <p>{t('family.dailySummaryBody', { unrecorded: summary.unrecorded, total: summary.total })}</p>
+      <p>{t('family.offlineSyncNote', { date: summary.lastSync ? new Date(summary.lastSync).toLocaleString() : t('sync.never') })}</p>
+    </section>}
     {session && <div className="card form-stack">
       <h2>{t('family.profiles')}</h2>
       <div><strong>{t('family.myProfile')}</strong> {active === session.user.patientId && <span> · {t('family.active')}</span>}
@@ -70,6 +83,8 @@ export function FamilyPage() {
       ]} onSubmit={add} submitLabel={t('family.save')} />
       <button type="button" className="button secondary" onClick={() => setAdding(false)}>{t('family.cancel')}</button>
     </div>}
-    <p className="card">{t('family.caregiver')}</p>
+    <section className="card form-stack"><p>{t('caregiver.note')}</p>
+      <Link className="button secondary" to="/caregiver">{t('caregiver.title')}</Link>
+    </section>
   </section>;
 }

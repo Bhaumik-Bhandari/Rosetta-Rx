@@ -42,6 +42,12 @@ export default defineConfig({
     },
     workbox: { globPatterns: ['**/*.{js,css,html,json,svg,png}'], maximumFileSizeToCacheInBytes: 8 * 1024 * 1024 },
   })],
-  server: { port: 5173, fs: { allow: ['..'] } },
-  preview: { port: 5173 },
+  server: { host: '127.0.0.1', port: 5173, fs: { allow: ['..'] }, proxy: {
+    '/api': 'http://127.0.0.1:4000',
+    '/ocr': 'http://127.0.0.1:8000',
+    '/parse': 'http://127.0.0.1:8000',
+    '/match': 'http://127.0.0.1:8000',
+  } },
+  preview: { host: '127.0.0.1', port: 5173 },
 });
+

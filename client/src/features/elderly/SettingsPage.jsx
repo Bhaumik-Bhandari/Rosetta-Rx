@@ -37,24 +37,45 @@ export function SettingsPage() {
       setReminders(true);
     } catch { setNotice(t('settings.denied')); }
   }
-  return <section className="form-stack">
-    <h1>{t('settings.title')}</h1>
-    <div className="card form-stack">
-      <label><input type="checkbox" checked={simple} onChange={(event) => {
-        setSimple(event.target.checked); setSimpleMode(event.target.checked);
-      }} /> {t('settings.display')}</label>
-      <p>{t('settings.displayHelp')}</p>
+  return <section className="workspace-stack">
+    <header className="page-header">
+      <div>
+        <h1>{t('settings.title')}</h1>
+        <p className="page-lead">{t('settings.aboutText')}</p>
+      </div>
+    </header>
+    <div className="split-panels">
+      <section className="surface-panel form-stack">
+        <h2>{t('settings.display')}</h2>
+        <label>
+          <input type="checkbox" checked={simple} onChange={(event) => {
+            setSimple(event.target.checked); setSimpleMode(event.target.checked);
+          }} />
+          <span>{t('settings.display')}</span>
+        </label>
+        <p className="small">{t('settings.displayHelp')}</p>
+      </section>
+      <section className="surface-panel form-stack">
+        <h2>{t('settings.language')}</h2>
+        <LanguagePicker />
+        <p className="small">{t('settings.translationNote')}</p>
+      </section>
+      <section className="surface-panel form-stack">
+        <h2>{t('settings.reminders')}</h2>
+        <p className="small">{t('settings.remindersHelp')}</p>
+        <div>
+          <button className="button secondary" onClick={toggleReminders}>{t(reminders ? 'settings.disable' : 'settings.enable')}</button>
+        </div>
+        {notice && <p role="status" className="inline-notice">{notice}</p>}
+      </section>
+      <section className="surface-panel form-stack">
+        <h2>{t('settings.read')}</h2>
+        <ReadScheduleControls />
+      </section>
     </div>
-    <div className="card form-stack">
-      <LanguagePicker />
-      <p>{t('settings.translationNote')}</p>
-    </div>
-    <div className="card form-stack">
-      <h2>{t('settings.reminders')}</h2><p>{t('settings.remindersHelp')}</p>
-      <button className="button secondary" onClick={toggleReminders}>{t(reminders ? 'settings.disable' : 'settings.enable')}</button>
-      {notice && <p role="status">{notice}</p>}
-    </div>
-    <div className="card form-stack"><h2>{t('settings.read')}</h2><ReadScheduleControls /></div>
-    <div className="card"><h2>{t('settings.about')}</h2><p>{t('settings.aboutText')}</p></div>
+    <section className="surface-panel">
+      <h2>{t('settings.about')}</h2>
+      <p>{t('settings.aboutText')}</p>
+    </section>
   </section>;
 }

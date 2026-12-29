@@ -5,11 +5,29 @@ import { authenticate } from '../middleware/auth.js';
 import { Change } from '../models/Change.js';
 import { Conflict } from '../models/Conflict.js';
 import { Patient } from '../models/Patient.js';
+import { Appointment } from '../models/Appointment.js';
+import { Share } from '../models/Share.js';
 import { GENESIS_HASH, hashChange } from '../services/hashChain.js';
 
 export const syncRouter = Router();
 syncRouter.use(authenticate);
 const priorityRank = { urgent: 0, normal: 1, bulk: 2 };
+const editableFields = new Set(['name', 'dob', 'village', 'phone', 'allergies', 'conditions']);
+
+// Apply the same patient visibility rules used by the patient timeline.
+async function visiblePatientQuery(user) {
+  if (user.role === 'supervisor') return {};
+  if (user.role === 'worker') return { createdBy: user.id };
+  if (user.role === 'patient') return { id: user.patientId || null };
+  if (user.role === 'doctor') {
+    const [appointments, shares] = await Promise.all([
+      Appointment.find({ doctorId: user.id }).distinct('patientId'),
+      Share.find({ doctorId: user.id }).distinct('patientId'),
+    ]);
+    return { id: { $in: [...new Set([...appointments, ...shares])] } };
+  }
+  return { id: null };
+}
 
 syncRouter.post('/sync/push', async (request, response, next) => {
   try {
@@ -18,12 +36,14 @@ syncRouter.post('/sync/push', async (request, response, next) => {
     changes.sort((a, b) => (priorityRank[a.priority] ?? 9) - (priorityRank[b.priority] ?? 9) || a.lamport - b.lamport);
     const acked = [];
     const conflicts = [];
+    const visibility = await visiblePatientQuery(request.user);
     for (const change of changes) {
-      if (!change?.id || !change.recordId || !change.field || !['set', 'create', 'delete'].includes(change.op)) continue;
-      if (await Change.exists({ id: change.id })) { acked.push(change.id); continue; }
-      if (change.entity !== 'patient') continue;
-      const patient = await Patient.findOne({ id: change.recordId });
+      const create = change?.op === 'create' && change.field === '*';
+      const edit = change?.op === 'set' && editableFields.has(change.field);
+      if (!change?.id || !change.recordId || change.entity !== 'patient' || (!create && !edit)) continue;
+      const patient = await Patient.findOne({ $and: [visibility, { id: change.recordId }] });
       if (!patient) continue;
+      if (await Change.exists({ id: change.id })) { acked.push(change.id); continue; }
       const fieldVersion = Number(patient.fieldVersions?.[change.field] || 0);
       const currentValue = patient.get(change.field);
       if (fieldVersion > Number(change.baseVersion || 0) && JSON.stringify(currentValue) !== JSON.stringify(change.value)) {
@@ -34,11 +54,13 @@ syncRouter.post('/sync/push', async (request, response, next) => {
         conflicts.push(conflict.id);
         continue;
       }
-      if (['name', 'dob', 'village', 'phone', 'allergies', 'conditions'].includes(change.field)) patient.set(change.field, change.value);
-      patient.fieldVersions = { ...(patient.fieldVersions || {}), [change.field]: fieldVersion + 1 };
-      patient.version += 1;
-      patient.updatedAt = new Date();
-      await patient.save();
+      if (edit) {
+        patient.set(change.field, change.value);
+        patient.fieldVersions = { ...(patient.fieldVersions || {}), [change.field]: fieldVersion + 1 };
+        patient.version += 1;
+        patient.updatedAt = new Date();
+        await patient.save();
+      }
       const last = await Change.findOne({ patientId: patient.id }).sort({ cursor: -1 });
       const prevHash = last?.hash || GENESIS_HASH;
       const cursor = (last?.cursor || 0) + 1;
@@ -54,7 +76,10 @@ syncRouter.post('/sync/push', async (request, response, next) => {
 syncRouter.get('/sync/pull', async (request, response, next) => {
   try {
     const since = Math.max(0, Number(request.query.since || 0));
-    const changes = await Change.find({ cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
-    response.json({ changes, serverCursor: await Change.countDocuments() });
+    const visibility = await visiblePatientQuery(request.user);
+    const patientIds = await Patient.find(visibility).distinct('id');
+    const scope = { patientId: { $in: patientIds } };
+    const changes = await Change.find({ ...scope, cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
+    response.json({ changes, serverCursor: await Change.countDocuments(scope) });
   } catch (error) { next(error); }
 });

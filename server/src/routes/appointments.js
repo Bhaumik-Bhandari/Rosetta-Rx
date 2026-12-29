@@ -1,6 +1,5 @@
 /** @file server/src/routes/appointments.js - Lists doctors, slots, and role-scoped appointment requests. @owner A @author A (written with ChatGPT during the foundation task) @explain Patients can request a demo slot, doctors can see and update their requests, and the unique index rejects double booking. Appointment requests create an in-app notice for the doctor. @dependsOn Appointment, Slot, User, Patient models and booking service @usedBy server/src/app.js @contract shared/schemas/appointment.schema.json @status real @nextOwner B */
 import { Router } from 'express';
-import { randomUUID } from 'node:crypto';
 import { Appointment } from '../models/Appointment.js';
 import { Slot } from '../models/Slot.js';
 import { User } from '../models/User.js';
@@ -19,10 +18,16 @@ appointmentsRouter.get('/doctors', async (_request, response, next) => {
 appointmentsRouter.get('/doctors/:id/slots', async (request, response, next) => {
   try {
     const date = String(request.query.date || '');
-    const slots = await Slot.find({ doctorId: request.params.id, start: new RegExp(`^${date}`) }).sort({ start: 1 }).lean();
+    if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return response.status(400).json({ error: { code: 'INVALID_DATE', message: 'Date must use YYYY-MM-DD format.' } });
+    }
+    const filter = date
+      ? { doctorId: request.params.id, start: new RegExp(`^${date}`) }
+      : { doctorId: request.params.id };
+    const slots = await Slot.find(filter).sort({ start: 1 }).lean();
     const booked = new Set((await Appointment.find({ doctorId: request.params.id, status: { $ne: 'cancelled' } }).select('slotStart').lean()).map((item) => item.slotStart));
-    response.json({ slots: slots.filter((slot) => !booked.has(slot.start)) });
-  } catch (error) { next(error); }
+    return response.json({ slots: slots.filter((slot) => !booked.has(slot.start)) });
+  } catch (error) { return next(error); }
 });
 
 appointmentsRouter.post('/appointments', requireRole('patient'), async (request, response, next) => {

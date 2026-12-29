@@ -23,6 +23,12 @@ describe('patient medicine presentation', () => {
     expect(cards[0].text).toContain('12 mg');
     expect(cards[2].text).toContain('2 hours');
     expect(cards[4].text).toContain('Demo line');
+    for (const card of cards) {
+      expect(card.why).toBeDefined();
+      expect(typeof card.why.kind).toBe('string');
+      expect(typeof card.why.detail).toBe('string');
+      expect(typeof card.why.source).toBe('string');
+    }
   });
 
   it('groups saved schedule rows and marks unverified data', () => {

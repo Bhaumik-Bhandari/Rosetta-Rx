@@ -59,8 +59,8 @@ export function TodayPage() {
       const [savedRecords, savedLogs, pending, drugs, interactions, syncMeta] = await Promise.all([
         listPatientPrescriptions(currentPatient.id),
         listDoseLogs(currentPatient.id),
-        db.changes.filter((change) => !change.synced).count(),
-        listDrugs(), listInteractions(), db.meta.get('lastSync'),
+        db.changes.filter((change) => change.userId === session.user.id && !change.synced).count(),
+        listDrugs(), listInteractions(), db.meta.get('lastSync:' + session.user.id),
       ]);
       setRecords(savedRecords);
       setLogs(savedLogs);
@@ -124,29 +124,134 @@ export function TodayPage() {
   if (error) return <section className="card"><h1>{t('today.list')}</h1><p role="alert">{error}</p></section>;
   if (!patient) return <section className="card"><h1>{t('today.list')}</h1><p>{t('today.noPatient')}</p></section>;
 
-  return <section className="form-stack today-page">
-    <div><p className="small">{t('today.heading')}</p><h1>{t('today.' + (now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'), { name: patient.name })}</h1></div>
-    <p role="status">{actionMessage}</p>
-    {dueReminderEntries(view.entries, now).length > 0 && <aside className="card attention-card" role="status">
-      <strong>{t('today.reminder')}</strong>
-      {dueReminderEntries(view.entries, now).map((entry) => <p key={entry.item.id}>{entry.item.brandName || entry.item.rawText}</p>)}
-    </aside>}
-    {view.reminders.length > 0 && <aside className="card attention-card" role="status"><strong>{t('today.reminder')}</strong>
-      {view.reminders.map((entry) => <p key={entry.log.id}>{t('today.moved', { name: entry.item.brandName || entry.item.rawText })}</p>)}
-    </aside>}
-    {view.next ? <article className="card next-dose"><p className="small">{t('today.next')} · {statusLabel(view.next, now, t)}</p>
-      <h2>{view.next.item.brandName || view.next.item.rawText}</h2>
-      <p>{view.next.scheduled.time} · {doseAmount(view.next.item)}</p>
-      <div className="flex flex-wrap gap-3"><button className="button" onClick={() => saveAction(view.next, 'taken')}>{t('today.taken')}</button><button className="button secondary" onClick={() => saveAction(view.next, 'pending')}>{t('today.later')}</button></div>
-    </article> : <article className="card"><h2>{t('today.none')}</h2><p>{t('today.noneHelp')}</p></article>}
-    {(combined.report?.needsReview || (!combined.report && view.attention)) && <article className="card attention-card"><h2>{t('today.review')}</h2><p>{t('today.reviewHelp')}</p><Link className="button secondary" to="/medicines">{t('today.why')}</Link></article>}
-    <section className="card"><h2>{t('today.list')}</h2>
-      {view.entries.length ? <ul className="dose-list">{view.entries.map((entry) => <li key={[entry.prescription.id, entry.item.id, entry.scheduled.slot, entry.scheduled.time].join('-')}><div><strong>{entry.scheduled.time} · {entry.item.brandName || entry.item.rawText}</strong><span>{doseAmount(entry.item)}</span></div><span className="dose-status">{statusLabel(entry, now, t)}</span><DoseActions entry={entry} onAction={saveAction} /></li>)}</ul> : <p>{t('today.empty')}</p>}
-      <ReadScheduleControls entries={view.entries} />
-      <Link className="button secondary" to="/dose-history">{t('history.title')}</Link>
-    </section>
-    <section className="card"><h2>{t('today.add')}</h2><p>{t('today.addHelp')}</p><div className="flex flex-wrap gap-3"><Link className="button" to="/scan">{t('today.camera')}</Link><Link className="button secondary" to={'/patients/' + patient.id + '/prescription'}>{t('today.type')}</Link></div></section>
-    <section className="card"><h2>{t('today.week')}</h2><p>{view.scheduledCount ? t('today.weekCount', { taken: view.takenCount, total: view.scheduledCount }) : t('today.weekEmpty')}</p></section>
-    <section className="card"><h2>{t('today.saved')}</h2><p>{t('today.savedHelp')} {t('today.last')}: {lastSync ? new Date(lastSync).toLocaleString(i18n.resolvedLanguage) : t('today.unavailable')}.</p><p>{t('today.pending', { count: pendingCount })}</p></section>
+  return <section className="today-shell">
+    <header className="page-header">
+      <div>
+        <p className="page-kicker">{t('today.heading')} · <span className="tabular-nums">{now.toLocaleDateString(i18n.resolvedLanguage, { weekday: 'short', month: 'short', day: 'numeric' })}</span></p>
+        <h1>{t('today.' + (now.getHours() < 12 ? 'morning' : now.getHours() < 17 ? 'afternoon' : 'evening'), { name: patient.name })}</h1>
+      </div>
+      <div className="page-header-actions">
+        <Link className="button" to="/scan">{t('today.camera')}</Link>
+        <Link className="button secondary" to={'/patients/' + patient.id + '/prescription'}>{t('today.type')}</Link>
+      </div>
+    </header>
+
+    {actionMessage && <p role="status" className="inline-notice">{actionMessage}</p>}
+
+    {(dueReminderEntries(view.entries, now).length > 0 || view.reminders.length > 0) && (
+      <aside className="attention-strip" role="status">
+        <strong>{t('today.reminder')}</strong>
+        <div className="attention-strip-items">
+          {dueReminderEntries(view.entries, now).map((entry) => <span key={entry.item.id}>{entry.item.brandName || entry.item.rawText}</span>)}
+          {view.reminders.map((entry) => <span key={entry.log.id}>{t('today.moved', { name: entry.item.brandName || entry.item.rawText })}</span>)}
+        </div>
+      </aside>
+    )}
+
+    <div className="today-workspace">
+      <div className="workspace-main">
+        {view.next ? (
+          <article className="surface-panel hero-dose">
+            <div className="hero-dose-meta">
+              <span className="meta-label">{t('today.next')}</span>
+              <span aria-hidden="true">·</span>
+              <span className="status-text">{statusLabel(view.next, now, t)}</span>
+            </div>
+            <div className="hero-dose-row">
+              <div>
+                <h2>{view.next.item.brandName || view.next.item.rawText}</h2>
+                <p className="hero-dose-detail">{doseAmount(view.next.item)}</p>
+              </div>
+              <time className="hero-dose-time tabular-nums">{view.next.scheduled.time}</time>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <button className="button" onClick={() => saveAction(view.next, 'taken')}>{t('today.taken')}</button>
+              <button className="button secondary" onClick={() => saveAction(view.next, 'pending')}>{t('today.later')}</button>
+            </div>
+          </article>
+        ) : (
+          <article className="surface-panel">
+            <h2>{t('today.none')}</h2>
+            <p>{t('today.noneHelp')}</p>
+          </article>
+        )}
+
+        <section className="surface-panel">
+          <div className="section-heading">
+            <h2>{t('today.list')}</h2>
+            <Link className="text-link" to="/dose-history">{t('history.title')}</Link>
+          </div>
+          {view.entries.length ? (
+            <ul className="hairline-list">
+              {view.entries.map((entry) => (
+                <li key={[entry.prescription.id, entry.item.id, entry.scheduled.slot, entry.scheduled.time].join('-')} className="hairline-row">
+                  <time className="row-time tabular-nums">{entry.scheduled.time}</time>
+                  <div className="row-body">
+                    <strong>{entry.item.brandName || entry.item.rawText}</strong>
+                    <span className="row-sub">{doseAmount(entry.item)}</span>
+                  </div>
+                  <span className="row-status">{statusLabel(entry, now, t)}</span>
+                  <DoseActions entry={entry} onAction={saveAction} />
+                </li>
+              ))}
+            </ul>
+          ) : <p>{t('today.empty')}</p>}
+          <div className="panel-footer-controls">
+            <ReadScheduleControls entries={view.entries} />
+          </div>
+        </section>
+      </div>
+
+      <aside className="workspace-rail">
+        {(combined.report?.needsReview || (!combined.report && view.attention)) && (
+          <article className="surface-panel rail-attention">
+            <h2>{t('today.review')}</h2>
+            <p>{t('today.reviewHelp')}</p>
+            <Link className="button secondary" to="/medicines">{t('today.why')}</Link>
+          </article>
+        )}
+
+        <section className="rail-section">
+          <h2>{t('today.week')}</h2>
+          {view.scheduledCount ? (
+            <>
+              <div className="kpi-inline tabular-nums">
+                <span className="kpi-figure">{view.takenCount}</span>
+                <span className="kpi-denom">/ {view.scheduledCount}</span>
+              </div>
+              <div className="progress-track" aria-hidden="true">
+                <div className="progress-fill" style={{ width: `${Math.min(100, Math.round((view.takenCount / Math.max(view.scheduledCount, 1)) * 100))}%` }} />
+              </div>
+              <p className="small">{t('today.weekCount', { taken: view.takenCount, total: view.scheduledCount })}</p>
+            </>
+          ) : <p className="small">{t('today.weekEmpty')}</p>}
+        </section>
+
+        <section className="rail-section">
+          <h2>{t('today.add')}</h2>
+          <p className="small">{t('today.addHelp')}</p>
+          <div className="rail-links">
+            <Link to="/bag-check">{t('nav.bagCheck')}</Link>
+            <Link to="/medicines">{t('nav.medicines')}</Link>
+            <Link to="/card">{t('nav.card')}</Link>
+          </div>
+        </section>
+
+        <section className="rail-section rail-meta">
+          <h2>{t('today.saved')}</h2>
+          <p className="small">{t('today.savedHelp')}</p>
+          <dl className="meta-pairs">
+            <div>
+              <dt>{t('today.last')}</dt>
+              <dd className="tabular-nums">{lastSync ? new Date(lastSync).toLocaleString(i18n.resolvedLanguage) : t('today.unavailable')}</dd>
+            </div>
+            <div>
+              <dt>{t('syncStatus.title')}</dt>
+              <dd className="tabular-nums">{t('today.pending', { count: pendingCount })}</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </div>
   </section>;
 }

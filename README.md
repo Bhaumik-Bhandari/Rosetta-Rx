@@ -23,6 +23,10 @@ The reader selects real OCR when its optional dependencies are installed and oth
 
 Dose logs, family profiles and reminders are device-local. Reminders run while the app is open. Offline reload requires a previously loaded production PWA. The development server does not install the production service worker. Doctor sharing remains disabled.
 
+For a caregiver demo, sign in as `patient1@demo.test`, open Family and choose Caregiver access. Grant a future expiry to `caregiver@demo.test` with explicit consent. Both demo accounts use `demo1234`. Sign in as the caregiver and open Family → Caregiver access to view the shared account profile online.
+
+To check the production offline bundle, run `npm run build --workspace client` followed by `npm run verify:pwa`. This checks the generated cache files and navigation fallback. A browser network-off reload still needs a device test.
+
 ## Handoff
 
 Read `docs/PROGRESS.md` for completed work and remaining acceptance checks, and `docs/HANDOFF.md` for setup and ownership. The full AI specifications are placeholders in this checkout.

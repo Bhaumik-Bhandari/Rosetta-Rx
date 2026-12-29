@@ -17,7 +17,7 @@ import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { syncNow } from '../../sync/syncService.js';
 import { comparePrescriptions } from './comparePrescriptions.js';
-import { verifyHistory } from './verifyHistory.js';
+import { HistoryVerification } from './HistoryVerification.jsx';
 
 const nameOf = (item) => item.brandName || item.rawText || '';
 
@@ -28,8 +28,6 @@ export function RecordsPage() {
   const [error, setError] = useState('');
   const [compareId, setCompareId] = useState('');
   const [busy, setBusy] = useState(false);
-  const [verifying, setVerifying] = useState(false);
-  const [verifyState, setVerifyState] = useState(null);
   const refresh = useCallback(async () => {
     const session = await getSession();
     const patientId = id || await getActivePatientId(session);
@@ -55,12 +53,6 @@ export function RecordsPage() {
     setError(ok ? '' : 'records.syncError');
     setBusy(false);
   }
-  async function verify() {
-    setVerifying(true);
-    const result = await verifyHistory(data.patientId);
-    setVerifyState(result);
-    setVerifying(false);
-  }
   if (!data) return <p role="status">{t(error || 'records.loading')}</p>;
   const none = t('records.none');
   return <section className="form-stack">
@@ -69,17 +61,9 @@ export function RecordsPage() {
     <div className="flex flex-wrap gap-3">
       <Link className="button secondary" to={'/patients/' + data.patientId + '/edit'}>{t('records.edit')}</Link>
       <button className="button secondary" disabled={busy} onClick={retry}>{t(busy ? 'records.syncing' : 'records.sync')}</button>
-      <button className="button secondary" disabled={verifying} onClick={verify}>{t(verifying ? 'records.verifying' : 'records.verify')}</button>
       <Link className="button secondary" to={'/conflicts?patientId=' + encodeURIComponent(data.patientId)}>{t('records.conflicts', { count: data.conflicts.length })}</Link>
     </div>
-    {verifyState && (
-      <p role={verifyState.status === 'valid' ? 'status' : 'alert'}>
-        {verifyState.status === 'valid' && t('records.verifyValid', { count: verifyState.checked })}
-        {verifyState.status === 'invalid' && t('records.verifyInvalid', { id: verifyState.brokenAt || '—' })}
-        {verifyState.status === 'offline' && t('records.verifyOffline')}
-        {verifyState.status === 'error' && t('records.verifyError')}
-      </p>
-    )}
+    <HistoryVerification key={data.patientId} patientId={data.patientId} />
     {!data.records.length && <p className="card">{t('records.empty')}</p>}
     {data.records.map((record, index) => {
       const previous = data.records[index + 1];

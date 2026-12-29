@@ -13,3 +13,15 @@ import { db } from '../db.js';
 export function getImage(id) { return db.images.get(id); }
 export function listImages() { return db.images.toArray(); }
 export function saveImage(record) { return db.images.put(record); }
+
+// Save the image and its draft together so review can resume after a reload.
+export async function saveCapturedDraft(image, patientId, userId) {
+  const id = crypto.randomUUID();
+  const imageId = crypto.randomUUID();
+  const draft = { id, patientId, source: 'photo', imageRef: imageId, items: [], status: 'draft', createdBy: userId, createdAt: new Date().toISOString(), version: 1 };
+  await db.transaction('rw', db.images, db.prescriptions, async () => {
+    await db.images.add({ id: imageId, prescriptionId: id, blob: image });
+    await db.prescriptions.add(draft);
+  });
+  return draft;
+}

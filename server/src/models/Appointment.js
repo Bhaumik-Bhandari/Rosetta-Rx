@@ -17,4 +17,13 @@ const appointmentSchema = new mongoose.Schema({
 }, { timestamps: true, versionKey: false });
 appointmentSchema.index({ doctorId: 1, slotStart: 1 }, { unique: true });
 
-export const Appointment = mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Appointment = usingMemoryDb
+  ? createMemoryModel('Appointment', {
+      defaults: { status: 'requested', version: 1 },
+      timestamps: true,
+      uniqueIndexes: [['id'], ['doctorId', 'slotStart']],
+    })
+  : (mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema));

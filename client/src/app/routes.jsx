@@ -6,6 +6,7 @@ import { QrCardPage } from '../features/qr/QrCardPage.jsx';
 import { NotFoundPage } from './NotFoundPage.jsx';
 import { SyncStatusPage } from './SyncStatusPage.jsx';
 import { RequireAuth } from './Guards.jsx';
+import { PatientAccessGuard } from './PatientAccessGuard.jsx';
 import { LoginPage } from '../auth/LoginPage.jsx';
 import { PatientsPage } from '../features/patients/PatientsPage.jsx';
 import { PatientDetail } from '../features/patients/PatientDetail.jsx';
@@ -21,23 +22,33 @@ import { ConflictsPage } from '../features/records/ConflictsPage.jsx';
 import { PatientEditPage } from '../features/patients/PatientEditPage.jsx';
 import { SettingsPage } from '../features/elderly/SettingsPage.jsx';
 import { FamilyPage } from '../features/family/FamilyPage.jsx';
+import { DoctorModePage } from '../features/doctor/DoctorModePage.jsx';
+import { DoctorDashboardPage } from '../features/doctor/DoctorDashboardPage.jsx';
+import { SupervisorDashboardPage } from '../features/supervisor/SupervisorDashboardPage.jsx';
+import { BookingPage } from '../features/booking/BookingPage.jsx';
+import { BagCheckPage } from '../features/safety/BagCheckPage.jsx';
+import { CaregiverPage, CaregiverView } from '../features/family/CaregiverPage.jsx';
 import { getActivePatientId } from '../db/repos/familyProfiles.js';
 import { getSession } from '../auth/session.js';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 function PatientPageComingLater({ title }) {
-  return <section className="card"><h1>{title}</h1><p>This patient page is planned for a later stage.</p></section>;
+  const { t } = useTranslation();
+  return <section className="card"><h1>{title}</h1><p>{t('shell.scanUnavailable')}</p></section>;
 }
 
 function RolePlaceholder({ role }) {
-  const label = role === 'doctor' ? 'doctor' : 'supervisor';
-  return <section className="card"><h1>{role === 'doctor' ? 'Doctor view' : 'Supervisor view'} coming later</h1><p>The doctor view is coming later. This prototype is currently focused on patients.</p><p>Signed in as {label}.</p></section>;
+  const { t } = useTranslation();
+  return <section className="card"><h1>{t('shell.' + role + 'Title')}</h1><p>{t('shell.' + role + 'Help')}</p><p>{t('shell.signedInAs', { role: t('shell.' + role) })}</p></section>;
 }
 
 function HomeRedirect() {
+  const { t } = useTranslation();
   const [session, setSession] = useState(null);
-  useEffect(() => { getSession().then(setSession); }, []);
-  if (!session) return <p>Loading home…</p>;
+  useEffect(() => { getSession().then((value) => setSession(value || false)).catch(() => setSession(false)); }, []);
+  if (session === false) return <Navigate to="/login" replace />;
+  if (!session) return <p role="status">{t('shell.homeLoading')}</p>;
   if (session.user.role === 'patient') return <Navigate to="/today" replace />;
   if (session.user.role === 'doctor') return <Navigate to="/doctor" replace />;
   if (session.user.role === 'supervisor') return <Navigate to="/supervisor" replace />;
@@ -45,14 +56,15 @@ function HomeRedirect() {
 }
 
 function PatientScanRedirect() {
+  const { t } = useTranslation();
   const [patientId, setPatientId] = useState(undefined);
   useEffect(() => {
     getSession().then(getActivePatientId).then(setPatientId).catch(() => setPatientId(null));
   }, []);
-  if (patientId === undefined) return <p>Loading scan…</p>;
+  if (patientId === undefined) return <p role="status">{t('shell.scanLoading')}</p>;
   return patientId
     ? <Navigate to={'/patients/' + patientId + '/capture'} replace />
-    : <PatientPageComingLater title="Scan" />;
+    : <PatientPageComingLater title={t('nav.scan')} />;
 }
 export function AppRoutes() {
   return <Routes>
@@ -64,22 +76,27 @@ export function AppRoutes() {
       <Route path="/medicines" element={<MedicinesPage />} />
       <Route path="/records" element={<RecordsPage />} />
       <Route path="/conflicts" element={<ConflictsPage />} />
-      <Route path="/patients/:id/records" element={<RecordsPage />} />
-      <Route path="/patients/:id/edit" element={<PatientEditPage />} />
+      <Route path="/patients/:id/records" element={<PatientAccessGuard><RecordsPage /></PatientAccessGuard>} />
+      <Route path="/patients/:id/edit" element={<PatientAccessGuard><PatientEditPage /></PatientAccessGuard>} />
       <Route path="/family" element={<FamilyPage />} />
+      <Route path="/caregiver" element={<CaregiverPage />} />
+      <Route path="/caregiver/:shareId" element={<CaregiverView />} />
+      <Route path="/doctor-mode" element={<DoctorModePage />} />
+      <Route path="/booking" element={<BookingPage />} />
+      <Route path="/bag-check" element={<BagCheckPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/sync-status" element={<SyncStatusPage />} />
       <Route path="/card" element={<QrCardPage />} />
       <Route path="/dose-history" element={<DoseHistoryPage />} />
-      <Route path="/doctor" element={<RolePlaceholder role="doctor" />} />
-      <Route path="/supervisor" element={<RolePlaceholder role="supervisor" />} />
-      <Route path="/patients/:id" element={<PatientDetail />} />
-      <Route path="/patients/:id/medicines" element={<MedicinesPage />} />
-      <Route path="/patients/:id/prescription" element={<ManualPrescriptionPage />} />
-      <Route path="/patients/:id/capture" element={<CapturePage />} />
-      <Route path="/prescriptions/:id/review" element={<ReviewPage />} />
-      <Route path="/prescriptions/:id/safety" element={<SafetyPage />} />
-      <Route path="/prescriptions/:id/schedule" element={<SchedulePage />} />
+      <Route path="/doctor" element={<DoctorDashboardPage />} />
+      <Route path="/supervisor" element={<SupervisorDashboardPage />} />
+      <Route path="/patients/:id" element={<PatientAccessGuard><PatientDetail /></PatientAccessGuard>} />
+      <Route path="/patients/:id/medicines" element={<PatientAccessGuard><MedicinesPage /></PatientAccessGuard>} />
+      <Route path="/patients/:id/prescription" element={<PatientAccessGuard><ManualPrescriptionPage /></PatientAccessGuard>} />
+      <Route path="/patients/:id/capture" element={<PatientAccessGuard><CapturePage /></PatientAccessGuard>} />
+      <Route path="/prescriptions/:id/review" element={<PatientAccessGuard prescription><ReviewPage /></PatientAccessGuard>} />
+      <Route path="/prescriptions/:id/safety" element={<PatientAccessGuard prescription><SafetyPage /></PatientAccessGuard>} />
+      <Route path="/prescriptions/:id/schedule" element={<PatientAccessGuard prescription><SchedulePage /></PatientAccessGuard>} />
       <Route path="/" element={<HomeRedirect />} />
       <Route path="*" element={<NotFoundPage />} />
     </Route>

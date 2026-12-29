@@ -2,12 +2,18 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { getSession } from '../auth/session.js';
 import { useEffect, useState } from 'react';
+import { DOCTOR_MODE_EVENT, DOCTOR_MODE_PATH, isDoctorAllowedPath, isDoctorModeActive } from '../features/doctor/doctorMode.js';
+import { useTranslation } from 'react-i18next';
 
 export function RequireAuth({ children }) {
+  const { t } = useTranslation();
   const [session, setSession] = useState(undefined);
   const location = useLocation();
-  useEffect(() => { getSession().then(setSession); }, []);
-  if (session === undefined) return <p className="p-6">Loading session…</p>;
+  const [doctorLocked, setDoctorLocked] = useState(() => isDoctorModeActive());
+  useEffect(() => { const sync = () => setDoctorLocked(isDoctorModeActive()); sync(); window.addEventListener(DOCTOR_MODE_EVENT, sync); return () => window.removeEventListener(DOCTOR_MODE_EVENT, sync); }, []);
+  useEffect(() => { getSession().then(setSession).catch(() => setSession(null)); }, []);
+  if (session === undefined) return <p className="p-6" role="status">{t('access.sessionLoading')}</p>;
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (doctorLocked && !isDoctorAllowedPath(location.pathname)) return <Navigate to={DOCTOR_MODE_PATH} replace />;
   return children;
 }

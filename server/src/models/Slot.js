@@ -9,4 +9,9 @@ const slotSchema = new mongoose.Schema({
 }, { versionKey: false });
 slotSchema.index({ doctorId: 1, start: 1 }, { unique: true });
 
-export const Slot = mongoose.models.Slot || mongoose.model('Slot', slotSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Slot = usingMemoryDb
+  ? createMemoryModel('Slot', { defaults: { mode: 'inperson' }, uniqueIndexes: [['doctorId', 'start']] })
+  : (mongoose.models.Slot || mongoose.model('Slot', slotSchema));

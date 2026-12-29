@@ -1,10 +1,22 @@
+/**
+ * @file client/src/app/AuthenticatedVideoBackground.tsx - Displays the signed-in background.
+ * @owner A
+ * @author A (written with ChatGPT)
+ * @explain Two video elements crossfade while the page is visible. The controls respect reduced motion and the selected interface language.
+ * @dependsOn React, browser media APIs and react-i18next
+ * @usedBy Layout.jsx
+ * @contract none
+ * @status real
+ */
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const VIDEO_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261201_153246_e82ad014-d624-4cfb-8c32-fa968f07f47f.mp4';
 const IMAGE_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd2ol7oe51mr4n9.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fadf7bc8c-e291-4faa-93f6-582944da24ee.png&w=1920&q=85';
 const FADE_MS = 1200;
 
 export function AuthenticatedVideoBackground() {
+  const { t } = useTranslation();
   const firstRef = useRef<HTMLVideoElement | null>(null);
   const secondRef = useRef<HTMLVideoElement | null>(null);
   const [paused, setPaused] = useState(false);
@@ -74,7 +86,7 @@ export function AuthenticatedVideoBackground() {
     }
 
     const start = () => {
-      if (disposed || userPaused || document.hidden) return;
+      if (disposed) return;
       current.classList.add('is-playing');
       current.play().then(schedule).catch(() => {});
     };
@@ -150,7 +162,7 @@ export function AuthenticatedVideoBackground() {
       </div>
       {!reducedMotion && (
         <button className="background-motion-toggle" type="button" onClick={togglePlayback}>
-          {paused ? 'Resume background motion' : 'Pause background motion'}
+          {t(paused ? 'shell.resumeMotion' : 'shell.pauseMotion')}
         </button>
       )}
     </>

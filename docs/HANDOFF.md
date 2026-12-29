@@ -19,8 +19,8 @@ This is a patient-first prototype with fictional, unverified medical data. Patie
 | 8 | Tamper-evident history | Real | The server appends a hash chain and exposes history verification. The demo tamper route is guarded by `DEMO_MODE`; server tests cover the API. |
 | 9 | Doctor module | Stub | Existing server routes, models and tests are retained. The client shows the frozen “coming later” placeholder; do not add doctor workflows until Person A starts P7. |
 | 10 | Supervisor dashboard | Stub | Existing server counts route and tests are retained. The client shows a “coming later” placeholder; do not add supervisor workflows until Person A starts P7. |
-| 11 | Later-feature scaffolding | Real | Patient settings, draft translations, read-aloud fallback, local family profiles, reminders, QR card, optional OCR comparison and a 3D illustration are present. Cross-account caregiver sharing and some language coverage are not implemented. |
-| 12 | Quality gate | Real | `npm run check` runs lint, client/server tests and AI Python tests. Latest result: 51 client tests, 6 server tests and 11 AI tests passed. The PWA build generated `sw.js` and 19 precache entries. `npm audit` still reports 13 findings; documented major upgrades were not forced. |
+| 11 | Later-feature scaffolding | Real | Patient settings, draft translations, read-aloud fallback, local family profiles, consented online caregiver views, reminders, QR card, optional OCR comparison and a 3D illustration are present. Local family profiles cannot be shared. |
+| 12 | Quality gate | Real | `npm run check` validates contracts and runs lint, client/server tests and AI Python tests. The full run passed 11 contract examples, 61 client tests, 12 server tests and 11 AI tests. The PWA build generated `sw.js` and 19 precache entries. Workspace audits reported 9 client and 4 server findings; major upgrades were not forced. |
 
 ## Run locally
 
@@ -74,7 +74,7 @@ The ownership table in `docs/OWNERSHIP.md` is authoritative. Keep `docs/CONTRACT
 - All medicine names, interactions, allergies and limits are synthetic, unverified demo data. The app is decision-support demonstration only; confirm medicine information with a doctor or pharmacist.
 - Every read suggestion needs human confirmation. OCR can be unavailable or inaccurate; fixed mock lines are the fallback.
 - Draft Hindi and Punjabi translations need qualified native-speaker review, and some screens remain English-only. Read-aloud depends on voices installed in the browser.
-- Reminders run while the app is open. Background notifications are not promised. Family profiles stay on the device; cross-account consent and time-limited caregiver sharing are absent.
+- Reminders run while the app is open. Background notifications are not promised. Additional family profiles stay on the device. Caregiver views of the account profile require a live connection and expire or can be revoked.
 - A production PWA must be installed/loaded before offline reload can work. Network-off reload, reconnect queue processing and two-profile conflict behavior still need manual acceptance.
 - The full AI build and ML specifications and reviewed evaluation data are not in this checkout. Current OCR comparison scores are heuristic, not clinically validated.
 - `npm audit` reports 13 findings. Fixes available in the current decision record require major-version upgrades; do not force those without Person A's review.

@@ -7,6 +7,9 @@ import { connectDatabase, closeDatabase } from '../db.js';
 import { User } from '../models/User.js';
 import { Patient } from '../models/Patient.js';
 import { Slot } from '../models/Slot.js';
+import { Appointment } from '../models/Appointment.js';
+import { bookAppointment } from '../services/bookingService.js';
+import { seedCaregiverDemo } from './caregiverDemo.js';
 import { seedPatientScenarios } from './patientScenarios.js';
 
 const userRows = [
@@ -66,7 +69,24 @@ export async function seedDemoData() {
       }
     }
   }
-  return { users: users.size, patients: await Patient.countDocuments() };
+
+  const demoDoctor = users.get('dr.asha@demo.test');
+  const demoPatientUser = users.get('patient1@demo.test');
+  if (firstPatient && demoDoctor && demoPatientUser && await Appointment.countDocuments() === 0) {
+    const firstSlot = await Slot.findOne({ doctorId: demoDoctor.id }).sort({ start: 1 });
+    if (firstSlot) {
+      await bookAppointment({
+        patientId: firstPatient.id,
+        doctorId: demoDoctor.id,
+        slotStart: firstSlot.start,
+        slotEnd: firstSlot.end,
+        mode: 'inperson',
+        reason: 'Demo follow-up: review saved prescription flags',
+      }, { id: demoPatientUser.id });
+    }
+  }
+  await seedCaregiverDemo(worker.id, passwordHash);
+  return { users: await User.countDocuments(), patients: await Patient.countDocuments() };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

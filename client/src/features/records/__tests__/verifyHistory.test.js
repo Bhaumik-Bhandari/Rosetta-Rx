@@ -1,45 +1,45 @@
 /**
- * @file client/src/features/records/__tests__/verifyHistory.test.js - Checks patient audit history verification helper.
+ * @file client/src/features/records/__tests__/verifyHistory.test.js - Checks history verification states.
  * @owner A
  * @author A (written with ChatGPT)
- * @explain The tests cover valid, invalid, offline and error outcomes when verifying patient history.
- * @dependsOn Vitest and verifyHistory.js
- * @usedBy client test command
- * @contract docs/CONTRACTS.md
+ * @explain Verification reports server results and handles unavailable histories without sending local profile IDs.
+ * @dependsOn verifyHistory.js and Vitest
+ * @usedBy npm test
+ * @contract audit verification response
  * @status real
  */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { verifyHistory } from '../verifyHistory.js';
+import { isLocalFamilyProfile } from '../../../db/repos/familyProfiles.js';
+import { apiRequest } from '../../../services/apiClient.js';
 
-describe('verifyHistory', () => {
-  it('returns valid status with checked count when the audit chain is intact', async () => {
-    const request = vi.fn().mockResolvedValue({ valid: true, checked: 5 });
-    const result = await verifyHistory('patient-1', { request, online: true });
-    expect(request).toHaveBeenCalledWith('/audit/verify/patient-1');
-    expect(result).toEqual({ status: 'valid', checked: 5 });
+vi.mock('../../../db/repos/familyProfiles.js', () => ({ isLocalFamilyProfile: vi.fn() }));
+vi.mock('../../../services/apiClient.js', () => ({ apiRequest: vi.fn() }));
+
+afterEach(() => { vi.resetAllMocks(); vi.unstubAllGlobals(); });
+
+describe('history verification', () => {
+  it('reports valid and broken server chains', async () => {
+    vi.stubGlobal('navigator', { onLine: true });
+    apiRequest.mockResolvedValueOnce({ valid: true, checked: 3 }).mockResolvedValueOnce({ valid: false, checked: 1 });
+    expect(await verifyHistory('patient')).toEqual({ state: 'valid', checked: 3 });
+    expect(await verifyHistory('patient')).toEqual({ state: 'broken', checked: 1 });
+    expect(apiRequest).toHaveBeenCalledWith('/audit/verify/patient');
   });
 
-  it('returns invalid status with brokenAt id when the audit chain is broken', async () => {
-    const request = vi.fn().mockResolvedValue({ valid: false, checked: 3, brokenAt: 'evt-42' });
-    const result = await verifyHistory('patient 1', { request, online: true });
-    expect(request).toHaveBeenCalledWith('/audit/verify/patient%201');
-    expect(result).toEqual({ status: 'invalid', checked: 3, brokenAt: 'evt-42' });
+  it('keeps local profiles and offline requests off the network', async () => {
+    vi.stubGlobal('navigator', { onLine: true });
+    isLocalFamilyProfile.mockResolvedValueOnce(true);
+    expect(await verifyHistory('local')).toEqual({ state: 'unavailable' });
+    vi.stubGlobal('navigator', { onLine: false });
+    expect(await verifyHistory('patient')).toEqual({ state: 'unavailable' });
+    expect(apiRequest).not.toHaveBeenCalled();
   });
 
-  it('returns offline status without calling the API when offline', async () => {
-    const request = vi.fn();
-    const result = await verifyHistory('patient-1', { request, online: false });
-    expect(request).not.toHaveBeenCalled();
-    expect(result).toEqual({ status: 'offline' });
-  });
-
-  it('returns error status when the request fails or returns an invalid payload', async () => {
-    const failingRequest = vi.fn().mockRejectedValue(new Error('Server error'));
-    await expect(verifyHistory('patient-1', { request: failingRequest, online: true })).resolves.toEqual({ status: 'error' });
-
-    const badPayloadRequest = vi.fn().mockResolvedValue({});
-    await expect(verifyHistory('patient-1', { request: badPayloadRequest, online: true })).resolves.toEqual({ status: 'error' });
-
-    await expect(verifyHistory('', { request: failingRequest, online: true })).resolves.toEqual({ status: 'error' });
+  it('handles failed or malformed responses', async () => {
+    vi.stubGlobal('navigator', { onLine: true });
+    apiRequest.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({});
+    expect(await verifyHistory('patient')).toEqual({ state: 'error' });
+    expect(await verifyHistory('patient')).toEqual({ state: 'error' });
   });
 });

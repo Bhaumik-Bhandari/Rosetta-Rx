@@ -1,30 +1,25 @@
 /**
- * @file client/src/features/records/verifyHistory.js - Verifies patient audit history against the server.
+ * @file client/src/features/records/verifyHistory.js - Requests server history verification.
  * @owner A
  * @author A (written with ChatGPT)
- * @explain Calls the audit verification endpoint for a patient and normalizes valid, invalid, offline and error states for RecordsPage.
- * @dependsOn services/apiClient.js
- * @usedBy RecordsPage.jsx
- * @contract docs/CONTRACTS.md
+ * @explain Only synchronized patient histories have a server hash chain. Local family profiles remain on the device.
+ * @dependsOn familyProfiles.js and apiClient.js
+ * @usedBy HistoryVerification.jsx
+ * @contract GET /audit/verify/:patientId
  * @status real
  */
+import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { apiRequest } from '../../services/apiClient.js';
 
-function isDeviceOnline(online) {
-  if (typeof online === 'boolean') return online;
-  return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
-}
-
-export async function verifyHistory(patientId, { request = apiRequest, online } = {}) {
-  if (!patientId) return { status: 'error' };
-  if (!isDeviceOnline(online)) return { status: 'offline' };
+export async function verifyHistory(patientId) {
+  if (!patientId || await isLocalFamilyProfile(patientId) || !navigator.onLine) {
+    return { state: 'unavailable' };
+  }
   try {
-    const result = await request('/audit/verify/' + encodeURIComponent(patientId));
-    if (typeof result?.valid !== 'boolean') return { status: 'error' };
-    if (result.valid) return { status: 'valid', checked: result.checked ?? 0 };
-    return { status: 'invalid', checked: result.checked ?? 0, brokenAt: result.brokenAt || '' };
+    const result = await apiRequest('/audit/verify/' + encodeURIComponent(patientId));
+    if (typeof result.valid !== 'boolean' || !Number.isInteger(result.checked)) return { state: 'error' };
+    return { state: result.valid ? 'valid' : 'broken', checked: result.checked };
   } catch {
-    if (!isDeviceOnline(online)) return { status: 'offline' };
-    return { status: 'error' };
+    return { state: 'error' };
   }
 }

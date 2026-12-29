@@ -2,11 +2,16 @@
 import { db } from '../db.js';
 import { nextDeviceClock } from './meta.js';
 import { apiRequest } from '../../services/apiClient.js';
+import { getSession } from '../../auth/session.js';
+import { accessiblePatients, canOpenPatient, rememberPatientAccess } from './patientAccess.js';
 
 export async function listPatients() {
+  const session = await getSession();
+  if (!session) return [];
   if (navigator.onLine) {
     try {
       const { patients } = await apiRequest('/patients');
+      await rememberPatientAccess(session, patients);
       await db.transaction('rw', db.patients, db.changes, async () => {
         for (const patient of patients) {
           const pending = await db.changes.where('recordId').equals(patient.id).filter((change) => change.entity === 'patient' && !change.synced).count();
@@ -15,11 +20,14 @@ export async function listPatients() {
       });
     } catch { /* Keep the offline cache available when the server cannot be reached. */ }
   }
-  return db.patients.toArray();
+  return accessiblePatients(session, await db.patients.toArray());
 }
 
 export async function getPatient(id) {
-  return (await db.patients.get(id)) || db.family_profiles.get(id);
+  if (!id) return undefined;
+  const session = await getSession();
+  const patient = (await db.patients.get(id)) || (await db.family_profiles.get(id));
+  return await canOpenPatient(session, patient) ? patient : undefined;
 }
 
 export async function createPatient(fields, userId) {

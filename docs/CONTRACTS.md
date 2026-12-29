@@ -211,6 +211,15 @@ Base path: `/api`. Authenticated endpoints return the standard error shape on fa
 - `POST /shares`, `DELETE /shares`, `GET /notifications`, `POST /notifications/:id/read`
 - `GET /supervisor/dashboard`, `GET /health`
 
+## Caregiver access
+
+The existing Share model adds optional `kind` (`doctor|caregiver`), `caregiverId`, `consentedAt` and `expiresAt` fields. Existing doctor grants and routes retain their behavior. Caregiver records use a reserved `caregiver:<userId>` value in the legacy `doctorId` index key, keeping the existing unique index and doctor IDs separate.
+
+- `POST /caregiver-shares` accepts `{email, expiresAt, consent: true}`. The signed-in patient grants access to their own account profile. The recipient must be another demo patient account.
+- `GET /caregiver-shares` lists the patient's outgoing grants and active incoming grants.
+- `GET /caregiver-shares/:id/view` returns the shared name and confirmed prescriptions to the active recipient only. Responses use `Cache-Control: no-store`.
+- `DELETE /caregiver-shares/:id` revokes a grant by its owner. Expired or revoked grants cannot be viewed. Caregiver access does not authorize normal patient, sync or editing endpoints.
+
 ## AI service API
 
 The browser calls the AI service directly. `GET /health` reports `{status, models, kbRows}`. `POST /ocr/read` accepts multipart `image` and returns lines with text and confidence plus the selected engine. Optional comparison metadata lists each engine, its heuristic score and line count. The mock mode returns engine "mock". `POST /match/drug` returns up to five fuzzy candidates. `POST /parse/prescription` returns parsed dose fields, unresolved reasons, and `parseTrace`. `POST /patients/duplicate-score` returns `{probability, features}`. The service uses the same error envelope and must not log image or prescription text content.
