@@ -19,6 +19,7 @@ import { getPatient } from '../../db/repos/patients.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
+import { prescriptionPriority } from '../../sync/priority.js';
 
 export function ManualPrescriptionPage() {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ export function ManualPrescriptionPage() {
         return;
       }
       const clock = await nextDeviceClock();
-      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: record.id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: now, priority: record.safety.overallSeverity === 'severe' ? 'urgent' : 'normal', synced: false };
+      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: record.id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: now, priority: prescriptionPriority(record), synced: false };
       await db.transaction('rw', db.prescriptions, db.changes, async () => { await db.prescriptions.add(record); await db.changes.add(change); });
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + patientId + '/medicines');

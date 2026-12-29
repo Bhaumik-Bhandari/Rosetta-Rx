@@ -11,7 +11,7 @@
 import 'fake-indexeddb/auto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { db } from '../../db.js';
-import { listDoseLogs, saveDoseLog } from '../doseLogs.js';
+import { listDoseLogs, saveDoseLog, removeDoseLog } from '../doseLogs.js';
 
 const dose = {
   id: 'demo-log', patientId: 'demo-patient', prescriptionId: 'demo-rx', itemId: 'demo-item',
@@ -37,4 +37,10 @@ describe('local dose persistence', () => {
     expect(logs).toHaveLength(1);
     expect(logs[0]).toMatchObject({ id: dose.id, status: 'skipped' });
   });
+});
+
+it('removes an explicitly undone dose action', async () => {
+  await removeDoseLog(dose.id);
+  expect(await listDoseLogs(dose.patientId)).toEqual([]);
+  expect(await db.changes.count()).toBe(0);
 });
