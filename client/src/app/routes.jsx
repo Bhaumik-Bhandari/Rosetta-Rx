@@ -8,6 +8,8 @@ import { SyncStatusPage } from './SyncStatusPage.jsx';
 import { RequireAuth } from './Guards.jsx';
 import { PatientAccessGuard } from './PatientAccessGuard.jsx';
 import { LoginPage } from '../auth/LoginPage.jsx';
+import { MosslineLandingPage } from '../features/landing/MosslineLandingPage.jsx';
+import { TeamMembersPage } from '../features/team/TeamMembersPage.jsx';
 import { PatientsPage } from '../features/patients/PatientsPage.jsx';
 import { PatientDetail } from '../features/patients/PatientDetail.jsx';
 import { ManualPrescriptionPage } from '../features/capture/ManualPrescriptionPage.jsx';
@@ -68,6 +70,8 @@ function PatientScanRedirect() {
 }
 export function AppRoutes() {
   return <Routes>
+    <Route path="/" element={<MosslineLandingPage />} />
+    <Route path="/team" element={<TeamMembersPage />} />
     <Route path="/login" element={<LoginPage />} />
     <Route element={<RequireAuth><Layout /></RequireAuth>}>
       <Route path="/patients" element={<PatientsPage />} />
@@ -97,7 +101,7 @@ export function AppRoutes() {
       <Route path="/prescriptions/:id/review" element={<PatientAccessGuard prescription><ReviewPage /></PatientAccessGuard>} />
       <Route path="/prescriptions/:id/safety" element={<PatientAccessGuard prescription><SafetyPage /></PatientAccessGuard>} />
       <Route path="/prescriptions/:id/schedule" element={<PatientAccessGuard prescription><SchedulePage /></PatientAccessGuard>} />
-      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/home" element={<HomeRedirect />} />
       <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>;

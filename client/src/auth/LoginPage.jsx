@@ -9,6 +9,7 @@ import { APP_NAME } from '../../../shared/constants/app.js';
 import { DemoBanner } from '../app/DemoBanner.jsx';
 import { SyncChip } from '../app/SyncChip.jsx';
 import { BloodstreamBackground } from '../features/visuals3d/BloodstreamBackground.tsx';
+import './login.css';
 
 const DEMO_ACCOUNTS = [
   { key: 'patient', email: 'patient1@demo.test', labelKey: 'login.demoPatientLabel', descKey: 'login.demoPatientDesc' },

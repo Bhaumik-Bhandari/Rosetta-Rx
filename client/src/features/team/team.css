@@ -1,0 +1,665 @@
+/* Scoped horizontal team gallery — Nordic misty moss clearing + sculptural stone pedestals */
+.team-root {
+  --tm-ink: #102418;
+  --tm-cream: rgba(242, 248, 239, 0.94);
+  --tm-cream-dim: rgba(220, 232, 214, 0.72);
+  --tm-lime: #c6f35c;
+  --tm-sans: "Plus Jakarta Sans", "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--tm-sans);
+  color: var(--tm-ink);
+  background: #182b1e;
+  animation: team-enter 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.team-root.is-leaving {
+  animation: team-exit 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes team-enter {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+@keyframes team-exit {
+  from {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.985);
+  }
+}
+
+.team-root *,
+.team-root *::before,
+.team-root *::after {
+  box-sizing: border-box;
+}
+
+/* Photorealistic Nordic mossy highland clearing with subtle parallax depth */
+.team-root .team-bg-scene {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(var(--bpx, 0px), var(--bpy, 0px), 0) scale(1.02);
+  will-change: transform;
+}
+
+.team-root .team-bg-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+  filter: saturate(1.06) contrast(1.02);
+}
+
+/* Balanced atmospheric contrast scrim & center sky luminosity for sharp figure legibility */
+.team-root .team-bg-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(64% 52% at 50% 42%, rgba(236, 245, 232, 0.14) 0%, rgba(18, 34, 22, 0.08) 58%, rgba(10, 22, 14, 0.42) 100%),
+    linear-gradient(
+      180deg,
+      rgba(22, 38, 28, 0.14) 0%,
+      rgba(232, 242, 228, 0.06) 36%,
+      rgba(16, 30, 20, 0.18) 64%,
+      rgba(10, 20, 14, 0.68) 100%
+    );
+}
+
+/* Soft drifting horizon mist behind the pedestals */
+.team-root .team-mist {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 26%;
+  height: 46%;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(40% 48% at 20% 62%, rgba(238, 247, 236, 0.34), transparent 72%),
+    radial-gradient(42% 52% at 78% 58%, rgba(226, 240, 224, 0.28), transparent 72%),
+    radial-gradient(56% 42% at 50% 70%, rgba(232, 243, 229, 0.22), transparent 74%);
+  filter: blur(18px);
+  animation: team-mist-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes team-mist-drift {
+  from {
+    transform: translate3d(-2.5%, 0.5%, 0);
+  }
+  to {
+    transform: translate3d(2.5%, -1%, 0);
+  }
+}
+
+/* Subtle architectural floor haze anchoring the 5 pedestals */
+.team-root .team-floor-depth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(12, 24, 16, 0.28) 46%,
+    rgba(8, 16, 11, 0.66) 100%
+  );
+}
+
+/* Icon-only translucent glass navigation controls (back arrow & focus close X) */
+.team-root .team-icon-btn {
+  position: fixed;
+  top: clamp(16px, 3vh, 28px);
+  z-index: 60;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: linear-gradient(
+    135deg,
+    rgba(246, 251, 244, 0.56) 0%,
+    rgba(218, 232, 214, 0.3) 100%
+  );
+  color: var(--tm-ink);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow:
+    0 10px 28px rgba(10, 26, 15, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, border-color 0.2s ease, opacity 0.22s ease;
+}
+
+.team-root .team-icon-btn:hover {
+  background: rgba(248, 252, 246, 0.82);
+  border-color: rgba(255, 255, 255, 0.92);
+  transform: scale(1.06);
+}
+
+.team-root .team-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.team-root .team-icon-btn:focus-visible {
+  outline: 2px solid var(--tm-lime);
+  outline-offset: 3px;
+}
+
+.team-root .team-back-btn {
+  left: clamp(16px, 3vw, 32px);
+}
+
+.team-root .team-close-btn {
+  right: clamp(16px, 3vw, 32px);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.86);
+}
+
+.team-root.is-focus .team-close-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* Editorial society title positioned gracefully slightly below the top edge in the luminous misty sky */
+.team-root .team-header {
+  position: fixed;
+  top: clamp(46px, 8.2vh, 84px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  text-align: center;
+  pointer-events: none;
+  width: min(90vw, 960px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.4vh, 14px);
+  transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
+}
+
+.team-root .team-title {
+  margin: 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(2.15rem, 5.1vw, 4.35rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: 0.015em;
+  color: #102418;
+  text-wrap: balance;
+  text-shadow:
+    0 2px 24px rgba(242, 249, 239, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.team-root .team-title-rule {
+  width: clamp(68px, 10vw, 132px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(16, 36, 24, 0.42) 30%,
+    rgba(16, 36, 24, 0.52) 50%,
+    rgba(16, 36, 24, 0.42) 70%,
+    transparent 100%
+  );
+}
+
+.team-root.is-focus .team-header {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateX(-50%) translateY(-10px);
+}
+
+/* Main showcase stage holding Kratos, Pixel, Oni, Drip, Orbit horizontally on pedestals */
+.team-root .team-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: clamp(132px, 19vh, 188px) clamp(14px, 3.5vw, 48px) clamp(48px, 10.5vh, 104px);
+}
+
+.team-root .team-lineup {
+  position: relative;
+  width: 100%;
+  max-width: 1420px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(10px, 2.2vw, 38px);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.team-root .team-fig {
+  position: relative;
+  flex: 0 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  transform-origin: center bottom;
+  transform: translate3d(var(--fx, 0px), var(--fy, 0px), 0) scale(var(--fs, 1));
+  opacity: 1;
+  transition:
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    filter 0.38s ease;
+  will-change: transform, opacity, filter;
+}
+
+.team-root .team-fig:focus-visible .team-pedestal {
+  box-shadow:
+    0 0 0 2px var(--tm-lime),
+    0 24px 36px rgba(6, 14, 9, 0.56);
+}
+
+/* Hover lift on figures */
+.team-root:not(.is-focus) .team-fig:hover {
+  z-index: 25;
+}
+
+.team-root:not(.is-focus) .team-fig:hover .team-fig-body {
+  transform: translateY(-9px) scale(1.045);
+  filter:
+    drop-shadow(0 26px 26px rgba(8, 20, 12, 0.44))
+    drop-shadow(0 0 22px color-mix(in srgb, var(--fig-color) 30%, transparent));
+}
+
+.team-root:not(.is-focus) .team-fig.is-static:hover .team-pedestal-top {
+  border-color: color-mix(in srgb, var(--fig-color) 55%, rgba(255, 255, 255, 0.42));
+}
+
+.team-root:not(.is-focus) .team-fig:hover .team-fig-contact {
+  transform: scale(0.88);
+  opacity: 0.45;
+}
+
+.team-root:not(.is-focus) .team-fig:hover .team-fig-name {
+  color: #ffffff;
+}
+
+.team-root:not(.is-focus) .team-lineup:has(.team-fig:hover) .team-fig:not(:hover) {
+  opacity: 0.78;
+  filter: saturate(0.86);
+}
+
+/* Focus mode — isolate the clicked figure at screen center */
+.team-root.is-focus .team-fig:not(.is-selected) {
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.team-root.is-focus .team-fig.is-selected {
+  z-index: 40;
+  cursor: grab;
+}
+
+.team-root.is-dragging .team-fig.is-selected {
+  cursor: grabbing;
+}
+
+.team-root.is-focus .team-fig.is-selected .team-pedestal {
+  opacity: 0.98;
+}
+
+/* Figure body wrapper preserving exact aspect ratio so WebGL turntable overlays accurately */
+.team-root .team-fig-body {
+  position: relative;
+  z-index: 4;
+  height: var(--fig-h, clamp(196px, 37.5vh, 336px));
+  max-height: 44vh;
+  aspect-ratio: var(--fig-ratio);
+  margin-bottom: 0;
+  overflow: visible;
+  filter: drop-shadow(0 18px 20px rgba(8, 20, 12, 0.42));
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), filter 0.24s ease;
+  will-change: transform;
+}
+
+/* Kratos stands slightly above his custom CSS pedestal so his overall height matches Pixel, Drip, and Orbit */
+.team-root .team-fig.is-static .team-fig-body {
+  height: clamp(168px, 31.8vh, 286px);
+  max-height: 37vh;
+  margin-bottom: -14px;
+}
+
+/* Centerpiece sizing for Oni — noticeably taller and more commanding than the others */
+.team-root .team-fig.is-center {
+  flex: 0 1 300px;
+  z-index: 6;
+}
+
+.team-root .team-fig.is-center .team-fig-body {
+  height: clamp(248px, 47.5vh, 424px);
+  max-height: 55vh;
+  filter: drop-shadow(0 24px 28px rgba(8, 20, 12, 0.48));
+}
+
+/* Soft grounded ambient shadow directly under Pixel, Oni, Drip, and Orbit's built-in bases */
+.team-root .team-builtin-shadow {
+  width: 82%;
+  height: 18px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(4, 10, 6, 0.68) 0%, rgba(4, 10, 6, 0.22) 56%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle interactive 3D tilt for static Kratos figure when focused */
+.team-root.is-focus .team-fig.is-static.is-selected .team-fig-body {
+  transform: perspective(900px) rotateY(var(--tilt-x, 0deg)) rotateX(var(--tilt-y, 0deg));
+  transition: transform 0.14s ease-out, filter 0.24s ease;
+}
+
+.team-root .team-fig-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.team-root .team-fig-crop img {
+  position: absolute;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.team-root .team-fig.is-static .team-fig-crop img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.team-root .team-fig.is-spin .team-fig-crop {
+  opacity: 0;
+}
+
+/* Chroma-key WebGL turntable canvas */
+.team-root .team-fig-body canvas.tt {
+  position: absolute;
+  max-width: none;
+  touch-action: none;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  cursor: grab;
+}
+
+.team-root .team-fig.is-spin .team-fig-body canvas.tt {
+  opacity: 1;
+}
+
+.team-root.is-dragging .team-fig-body canvas.tt {
+  cursor: grabbing;
+}
+
+/* Kratos's standalone pedestal styled to match the baked-in matte black vinyl bases on Pixel, Oni, Drip, and Orbit */
+.team-root .team-pedestal {
+  position: relative;
+  z-index: 2;
+  width: clamp(132px, 14.5vw, 206px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 50% / 14px;
+  transition: box-shadow 0.24s ease, opacity 0.3s ease;
+}
+
+.team-root .team-pedestal-top {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: clamp(20px, 2.5vh, 26px);
+  border-radius: 50%;
+  background:
+    radial-gradient(70% 85% at 46% 32%, rgba(255, 255, 255, 0.16) 0%, rgba(56, 56, 62, 0.4) 48%, rgba(18, 18, 22, 0.96) 100%),
+    linear-gradient(180deg, #323236 0%, #19191d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 5px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.22s ease;
+}
+
+/* Contact shadow directly beneath Kratos's boot and stone */
+.team-root .team-fig-contact {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 22%;
+  height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 60%, transparent 100%);
+  pointer-events: none;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+}
+
+/* Matte black cylindrical skirt matching the other 4 vinyl bases */
+.team-root .team-pedestal-base {
+  position: relative;
+  z-index: 2;
+  width: 98%;
+  height: clamp(28px, 3.6vh, 36px);
+  margin-top: clamp(-12px, -1.3vh, -10px);
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 50% 50% / 0 0 14px 14px;
+  background: linear-gradient(
+    90deg,
+    #0e0e11 0%,
+    #242429 22%,
+    #35353b 38%,
+    #1f1f24 68%,
+    #111114 90%,
+    #0a0a0c 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 -6px 12px rgba(0, 0, 0, 0.56),
+    0 14px 22px rgba(4, 10, 6, 0.62);
+}
+
+/* Grounded ambient shadow under the pedestal on the moss floor */
+.team-root .team-pedestal-shadow {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -10px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(4, 10, 6, 0.72) 0%, rgba(4, 10, 6, 0.24) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Bold italic white nameplate on Kratos's base matching the vinyl typography on Pixel, Oni, Drip, and Orbit */
+.team-root .team-fig-name {
+  font-family: var(--tm-sans);
+  font-size: clamp(10px, 0.9vw, 14px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f8f9fa;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+/* Subtle accent sheen line along the front base rim */
+.team-root .team-pedestal-accent {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--fig-color);
+  opacity: 0.62;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--fig-color) 65%, transparent);
+  transition: opacity 0.22s ease, left 0.22s ease, right 0.22s ease;
+}
+
+.team-root:not(.is-focus) .team-fig:hover .team-pedestal-accent,
+.team-root.is-focus .team-fig.is-selected .team-pedestal-accent {
+  opacity: 0.95;
+  left: 14%;
+  right: 14%;
+}
+
+/* Seamless exit veil */
+.team-root .team-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #e4eee0 0%, #c8dac3 52%, #a2ba9a 100%);
+  transition: opacity 0.36s ease;
+}
+
+.team-root.is-leaving .team-veil {
+  opacity: 0.92;
+}
+
+/* Responsive horizontal scaling on tablets & narrow phones */
+@media (max-width: 1024px) {
+  .team-root .team-header {
+    top: clamp(58px, 9vh, 80px);
+  }
+  .team-root .team-stage {
+    padding: 120px 12px clamp(42px, 8vh, 72px);
+  }
+  .team-root .team-lineup {
+    gap: clamp(8px, 1.5vw, 18px);
+  }
+  .team-root .team-fig-body {
+    height: clamp(150px, 31vh, 250px);
+  }
+  .team-root .team-fig.is-static .team-fig-body {
+    height: clamp(128px, 26vh, 212px);
+    margin-bottom: -11px;
+  }
+  .team-root .team-fig.is-center .team-fig-body {
+    height: clamp(192px, 40vh, 322px);
+  }
+  .team-root .team-pedestal {
+    width: clamp(96px, 14.5vw, 152px);
+  }
+}
+
+@media (max-width: 640px) {
+  .team-root .team-header {
+    top: 72px;
+  }
+  .team-root .team-title {
+    font-size: clamp(1.9rem, 8.2vw, 2.5rem);
+  }
+  .team-root .team-stage {
+    padding: 112px 6px 48px;
+  }
+  .team-root .team-lineup {
+    gap: 4px;
+    max-width: 100%;
+  }
+  .team-root .team-fig,
+  .team-root .team-fig.is-center {
+    flex: 1 1 0;
+  }
+  .team-root .team-fig-body {
+    height: min(24vh, 162px);
+    max-width: 18vw;
+    margin-bottom: 0;
+  }
+  .team-root .team-fig.is-static .team-fig-body {
+    height: min(20vh, 134px);
+    max-width: 16.5vw;
+    margin-bottom: -9px;
+  }
+  .team-root .team-fig.is-center .team-fig-body {
+    height: min(32vh, 214px);
+    max-width: 22.5vw;
+  }
+  .team-root .team-pedestal {
+    width: 17.6vw;
+    min-width: 58px;
+  }
+  .team-root .team-pedestal-top {
+    height: 14px;
+  }
+  .team-root .team-pedestal-base {
+    height: 22px;
+    margin-top: -8px;
+    padding-top: 6px;
+  }
+  .team-root .team-fig-name {
+    font-size: 7.5px;
+    letter-spacing: 0.03em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-root,
+  .team-root.is-leaving,
+  .team-root .team-mist {
+    animation: none;
+  }
+}
