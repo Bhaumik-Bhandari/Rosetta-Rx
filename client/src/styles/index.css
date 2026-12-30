@@ -750,6 +750,8 @@ input[type="checkbox"]:disabled {
 .review-layout > * { min-width: 0; }
 .review-image { position: sticky; top: 1rem; }
 .review-image img { object-fit: contain; }
+.app-shell .review-page > h1, .app-shell .review-page > [role="status"], .app-shell .review-page .crop-preview figcaption { color: #f1f5f9; }
+.app-shell .review-page .sample-reading-banner { color: #fff4cf; }
 .crop-preview { margin: 0; display: grid; gap: .75rem; }
 .crop-preview figcaption { font-weight: 700; }
 .crop-preview > img { width: 100%; max-height: 26rem; }
@@ -1712,4 +1714,9 @@ body { min-width: 320px; background: #150a05; color: #f8fafc; }
   .authenticated-video-background video { display: none; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.app-shell .page .review-page > h1,
+.app-shell .page .review-page > p[role="status"],
+.app-shell .page .review-page > .review-reading-help { color: #f8fafc; text-shadow: 0 1px 4px #000; }
+.app-shell .page .review-page > .sample-reading-banner { background: #fff1c2; color: #49320a; text-shadow: none; }
 

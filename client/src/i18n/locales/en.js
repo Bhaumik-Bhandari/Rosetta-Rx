@@ -191,6 +191,9 @@ export default {
     "banner": "Demo data. Decision support only. Confirm with a doctor or pharmacist."
   },
   "flow": {
+    "readingNextStep": "Text was read from the image. Compare each line with the image, choose the matching demo drug, then confirm each line.",
+    "recognizedStrength": "Strength read from image: {strength} mg. Check it against the selected drug.",
+    "retryReading": "Retry photo reading",
     "sampleReading": "SAMPLE READING · Fictional demo image. Check every field; nothing is confirmed automatically.",
     "parsePartial": "Some suggestions could not be prepared. Choose the demo drug and enter the frequency manually.",
     "scanAgain": "Choose another image",
