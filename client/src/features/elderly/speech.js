@@ -16,7 +16,7 @@ export function matchingVoice(voices, language) {
     || voices.find((voice) => voice.lang.toLowerCase().split('-')[0] === prefix);
 }
 
-export async function speakSchedule(text, code) {
+export async function speakSchedule(text, code, options = {}) {
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
   const synth = window.speechSynthesis;
   const language = languages.find((item) => item.code === code)?.speech || 'en-IN';
@@ -35,6 +35,13 @@ export async function speakSchedule(text, code) {
   const utterance = new window.SpeechSynthesisUtterance(text);
   utterance.lang = language;
   utterance.voice = voice;
+  if (typeof options.rate === 'number' && Number.isFinite(options.rate)) {
+    utterance.rate = Math.min(1.5, Math.max(0.6, options.rate));
+  }
+  if (typeof options.onEnd === 'function') {
+    utterance.onend = options.onEnd;
+    utterance.onerror = options.onEnd;
+  }
   synth.speak(utterance);
   return true;
 }

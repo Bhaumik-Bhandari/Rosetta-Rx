@@ -574,9 +574,14 @@ export function TeamMembersPage() {
   const handleBack = () => {
     if (leaving) return;
     if (turntableRef.current) turntableRef.current.stop();
+    try {
+      window.sessionStorage.setItem('ml_return_to_dock', '1');
+    } catch {
+      // ignore storage errors
+    }
     setLeaving(true);
     leaveTimerRef.current = window.setTimeout(() => {
-      navigate('/', { state: { seamless: true } });
+      navigate('/', { state: { seamless: true, returnToDock: true } });
     }, 360);
   };
 

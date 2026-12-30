@@ -110,20 +110,22 @@ export function PrivacyPanel() {
   }
 
   return (
-    <div className="split-panels">
-      <section className="surface-panel form-stack">
-        <div>
-          <h2>{t('privacy.consentsTitle')}</h2>
-          <p className="small">{t('privacy.consentsHelp')}</p>
+    <div className="privacy-stack">
+      <section className="surface-panel panel-fill">
+        <div className="section-heading">
+          <div>
+            <h2>{t('privacy.consentsTitle')}</h2>
+            <p className="small">{t('privacy.consentsHelp')}</p>
+          </div>
         </div>
         {onlineError && <p role="status" className="inline-error">{onlineError}</p>}
         {notice && <p role="status" className="inline-notice">{notice}</p>}
-        <div className="form-stack">
+        <div className="consent-grid">
           {PURPOSE_KEYS.map((purpose) => {
             const entry = consents.find((item) => item.purpose === purpose);
             const checked = Boolean(entry?.granted);
             return (
-              <label key={purpose}>
+              <label key={purpose} className="check-card">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -136,72 +138,74 @@ export function PrivacyPanel() {
         </div>
       </section>
 
-      <section className="surface-panel form-stack">
-        <div className="section-heading">
-          <h2>{t('privacy.logsTitle')}</h2>
-          <button type="button" className="button secondary" onClick={() => refresh()}>{t('privacy.refreshBtn')}</button>
-        </div>
-        {logs.length ? (
-          <ul className="hairline-list">
-            {logs.map((log) => (
-              <li key={log.id} className="hairline-row">
-                <div className="row-body">
-                  <strong>{formatActionLabel(log.action, t)}</strong>
-                  <span className="row-sub">{log.actorRole}{log.detail ? ` · ${log.detail}` : ''}</span>
-                </div>
-                <span className="meta-muted tabular-nums">{new Date(log.createdAt).toLocaleString()}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="empty-note">{t('privacy.logsEmpty')}</p>}
-      </section>
-
-      <section className="surface-panel form-stack">
-        <div>
-          <h2>{t('privacy.deleteTitle')}</h2>
-          <p className="small">{t('privacy.deleteHelp')}</p>
-        </div>
-        {!showDelete ? (
-          <div>
-            <button type="button" className="button secondary" onClick={() => setShowDelete(true)}>
-              {t('privacy.deleteOpenBtn')}
-            </button>
+      <div className="split-panels">
+        <section className="surface-panel panel-fill">
+          <div className="section-heading">
+            <h2>{t('privacy.logsTitle')}</h2>
+            <button type="button" className="button secondary" onClick={() => refresh()}>{t('privacy.refreshBtn')}</button>
           </div>
-        ) : (
-          <form className="form-stack" onSubmit={deleteAccount}>
-            <label>
-              <span>{t('privacy.deleteConfirmLabel')}</span>
-              <input
-                type="text"
-                required
-                autoComplete="off"
-                placeholder="DELETE"
-                value={confirmText}
-                onChange={(event) => setConfirmText(event.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t('privacy.deletePasswordLabel')}</span>
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </label>
-            {deleteError && <p role="alert" className="inline-error">{deleteError}</p>}
-            <div className="medicine-actions">
-              <button type="submit" className="button" disabled={deleting || confirmText.trim() !== 'DELETE'}>
-                {t(deleting ? 'privacy.deleting' : 'privacy.deleteSubmitBtn')}
-              </button>
-              <button type="button" className="button secondary" onClick={() => { setShowDelete(false); setConfirmText(''); setPassword(''); setDeleteError(''); }}>
-                {t('family.cancel')}
+          {logs.length ? (
+            <ul className="hairline-list access-log-list">
+              {logs.map((log) => (
+                <li key={log.id} className="hairline-row">
+                  <div className="row-body">
+                    <strong>{formatActionLabel(log.action, t)}</strong>
+                    <span className="row-sub">{log.actorRole}{log.detail ? ` · ${log.detail}` : ''}</span>
+                  </div>
+                  <span className="meta-muted tabular-nums">{new Date(log.createdAt).toLocaleString()}</span>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="empty-note">{t('privacy.logsEmpty')}</p>}
+        </section>
+
+        <section className="surface-panel panel-fill">
+          <div>
+            <h2>{t('privacy.deleteTitle')}</h2>
+            <p className="small">{t('privacy.deleteHelp')}</p>
+          </div>
+          {!showDelete ? (
+            <div className="panel-actions">
+              <button type="button" className="button secondary" onClick={() => setShowDelete(true)}>
+                {t('privacy.deleteOpenBtn')}
               </button>
             </div>
-          </form>
-        )}
-      </section>
+          ) : (
+            <form className="form-stack" onSubmit={deleteAccount}>
+              <label>
+                <span>{t('privacy.deleteConfirmLabel')}</span>
+                <input
+                  type="text"
+                  required
+                  autoComplete="off"
+                  placeholder="DELETE"
+                  value={confirmText}
+                  onChange={(event) => setConfirmText(event.target.value)}
+                />
+              </label>
+              <label>
+                <span>{t('privacy.deletePasswordLabel')}</span>
+                <input
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+              {deleteError && <p role="alert" className="inline-error">{deleteError}</p>}
+              <div className="medicine-actions">
+                <button type="submit" className="button" disabled={deleting || confirmText.trim() !== 'DELETE'}>
+                  {t(deleting ? 'privacy.deleting' : 'privacy.deleteSubmitBtn')}
+                </button>
+                <button type="button" className="button secondary" onClick={() => { setShowDelete(false); setConfirmText(''); setPassword(''); setDeleteError(''); }}>
+                  {t('family.cancel')}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

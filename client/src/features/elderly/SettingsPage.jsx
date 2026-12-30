@@ -83,12 +83,12 @@ export function SettingsPage() {
         <p className="page-lead">{t('settings.aboutText')}</p>
       </div>
     </header>
-    <div className="split-panels">
-      <section className="surface-panel form-stack">
+    <div className="split-panels settings-grid">
+      <section className="surface-panel panel-fill">
         <h2>{t('settings.display')}</h2>
         {isPatient ? (
-          <>
-            <label>
+          <div className="panel-body">
+            <label className="check-card">
               <input type="checkbox" checked={simple} onChange={(event) => {
                 const enabled = event.target.checked;
                 setSimple(enabled);
@@ -98,33 +98,39 @@ export function SettingsPage() {
             </label>
             <p className="small">{t('settings.displayHelp')}</p>
             <p className="small">{t('settings.displayScope', { name: activePatientName || t('family.myProfile') })}</p>
-          </>
+          </div>
         ) : (
           <p className="small">{t('settings.displayPatientOnly')}</p>
         )}
       </section>
-      <section className="surface-panel form-stack">
+      <section className="surface-panel panel-fill">
         <h2>{t('settings.language')}</h2>
-        <LanguagePicker />
-        <p className="small">{t('settings.translationNote')}</p>
-      </section>
-      <section className="surface-panel form-stack">
-        <h2>{t('settings.reminders')}</h2>
-        <p className="small">{t('settings.remindersHelp')}</p>
-        <div>
-          <button className="button secondary" onClick={toggleReminders}>{t(reminders ? 'settings.disable' : 'settings.enable')}</button>
+        <div className="panel-body">
+          <LanguagePicker />
+          <p className="small">{t('settings.translationNote')}</p>
         </div>
-        {notice && <p role="status" className="inline-notice">{notice}</p>}
       </section>
-      <section className="surface-panel form-stack">
+      <section className="surface-panel panel-fill">
+        <h2>{t('settings.reminders')}</h2>
+        <div className="panel-body">
+          <p className="small">{t('settings.remindersHelp')}</p>
+          <div className="panel-actions">
+            <button type="button" className="button secondary" onClick={toggleReminders}>{t(reminders ? 'settings.disable' : 'settings.enable')}</button>
+          </div>
+          {notice && <p role="status" className="inline-notice">{notice}</p>}
+        </div>
+      </section>
+      <section className="surface-panel panel-fill">
         <h2>{t('settings.read')}</h2>
-        <ReadScheduleControls />
+        <div className="panel-body">
+          <ReadScheduleControls />
+        </div>
       </section>
     </div>
     <PrivacyPanel />
-    <section className="surface-panel">
+    <section className="surface-panel panel-compact">
       <h2>{t('settings.about')}</h2>
-      <p>{t('settings.aboutText')}</p>
+      <p className="small">{t('settings.aboutText')}</p>
     </section>
   </section>;
 }

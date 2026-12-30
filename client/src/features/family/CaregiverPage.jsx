@@ -58,6 +58,11 @@ export function CaregiverPage() {
     } catch { setNotice('caregiver.revokeError'); }
     finally { setBusy(false); }
   }
+  function applyExpiryPreset(days) {
+    const target = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    const local = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setExpiry(local);
+  }
   const dateLabel = (value) => new Date(value).toLocaleString(i18n.resolvedLanguage);
   return <section className="form-stack">
     <h1>{t('caregiver.title')}</h1><p>{t('caregiver.note')}</p>
@@ -65,13 +70,22 @@ export function CaregiverPage() {
     <form className="card form-stack" onSubmit={grant}>
       <h2>{t('caregiver.grant')}</h2>
       <label>{t('caregiver.email')}<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-      <label>{t('caregiver.expiry')}<input type="datetime-local" required value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label>
+      <div className="form-stack">
+        <label>{t('caregiver.expiry')}<input type="datetime-local" required value={expiry} onChange={(event) => setExpiry(event.target.value)} /></label>
+        <div className="preset-row" role="group" aria-label={t('family.expiryLabel')}>
+          {[1, 7, 30].map((days) => (
+            <button key={days} type="button" className="button secondary" onClick={() => applyExpiryPreset(days)}>
+              {days === 1 ? t('caregiver.presetOneDay') : t('family.expiryDays', { days })}
+            </button>
+          ))}
+        </div>
+      </div>
       <label><input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} /> {t('caregiver.consent')}</label>
       <button className="button" disabled={busy || !consent}>{t('caregiver.grant')}</button>
     </form>
     {!shares && <button className="button secondary" onClick={refresh}>{t('caregiver.retry')}</button>}
     <section className="card form-stack"><h2>{t('caregiver.outgoing')}</h2>
-      {shares?.outgoing.length ? shares.outgoing.map((share) => <div key={share.id}>
+      {shares?.outgoing.length ? shares.outgoing.map((share) => <div key={share.id} className="caregiver-share-row">
         <p>{share.recipient} · {dateLabel(share.expiresAt)}</p>
         <button className="button secondary" disabled={busy} onClick={() => revoke(share.id)}>{t('caregiver.revoke')}</button>
       </div>) : <p>{t('caregiver.noOutgoing')}</p>}
@@ -81,7 +95,7 @@ export function CaregiverPage() {
         {share.patientName} · {dateLabel(share.expiresAt)}
       </Link>) : <p>{t('caregiver.noIncoming')}</p>}
     </section>
-    <Link to="/family">{t('family.title')}</Link>
+    <Link to="/home">{t('notFound.home')}</Link>
   </section>;
 }
 

@@ -11,7 +11,11 @@ export async function apiRequest(path, options = {}) {
   if (session?.token) headers.set('Authorization', `Bearer ${session.token}`);
   if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   const response = await fetch(`${baseUrl}/api${path}`, { ...options, headers });
-  const body = response.status === 204 ? null : await response.json();
+  const text = response.status === 204 ? '' : await response.text();
+  let body = null;
+  if (text) {
+    try { body = JSON.parse(text); } catch { body = null; }
+  }
   if (!response.ok) {
     const error = new Error(body?.error?.message || 'The server could not complete the request.');
     error.status = response.status;
