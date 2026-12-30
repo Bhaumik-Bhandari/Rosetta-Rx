@@ -26,6 +26,12 @@ export function readPrescription(image) {
   return send('/ocr/read', { method: 'POST', body: form });
 }
 
+export function extractPrescription(image) {
+  const form = new FormData();
+  form.append('image', image);
+  return send('/extract/prescription', { method: 'POST', body: form });
+}
+
 export function parsePrescription(text) {
   return send('/parse/prescription', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
 }

@@ -18,6 +18,7 @@ from app.matching.kb import load_drugs
 from app.matching.candidates import load_ranker, match_drug
 from app.parsing.prescription_parser import parse_prescription
 from app.ocr.reader import read_image_bytes, selected_engine, comparison_available
+from app.ocr.medgemma_reader import medgemma_configured, read_medgemma_bytes
 from starlette.concurrency import run_in_threadpool
 from app.duplicates.model import duplicate_score
 
@@ -30,7 +31,17 @@ async def invalid_request(_request, _error):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "models": {"ocr": selected_engine(), "ocrComparison": comparison_available(), "ranker": load_ranker() is not None, "duplicates": False}, "kbRows": len(load_drugs())}
+    return {
+        "status": "ok",
+        "models": {
+            "ocr": selected_engine(),
+            "ocrComparison": comparison_available(),
+            "medgemma2": medgemma_configured(),
+            "ranker": load_ranker() is not None,
+            "duplicates": False,
+        },
+        "kbRows": len(load_drugs()),
+    }
 
 @app.post("/ocr/read")
 async def read_image(image: UploadFile = File(...)):
@@ -40,11 +51,48 @@ async def read_image(image: UploadFile = File(...)):
     if len(image_bytes) > 5 * 1024 * 1024:
         return JSONResponse(status_code=400, content={"error": {"code": "IMAGE_TOO_LARGE", "message": "Image exceeds 5 MB."}})
     try:
-        return await run_in_threadpool(read_image_bytes, image_bytes)
+        return await run_in_threadpool(read_image_bytes, image_bytes, image.content_type)
     except ValueError:
         return JSONResponse(status_code=400, content={"error": {"code": "INVALID_IMAGE", "message": "The image could not be read."}})
     except Exception:
         return JSONResponse(status_code=503, content={"error": {"code": "READER_UNAVAILABLE", "message": "The image reader is unavailable. Enter the lines manually."}})
+
+
+def _extract_and_enrich(image_bytes: bytes, content_type: str):
+    result = read_medgemma_bytes(image_bytes, mime_type=content_type)
+    enriched_medicines = []
+    for med in result["extraction"]["medicines"]:
+        query_name = (med.get("name") or med.get("rawText") or "").strip()
+        raw_text = (med.get("rawText") or query_name).strip()
+        candidates = match_drug(query_name) if query_name else []
+        parsed = parse_prescription(raw_text) if raw_text else None
+        enriched_medicines.append({
+            **med,
+            "candidates": candidates,
+            "parsed": parsed,
+        })
+    return {
+        "engine": result["engine"],
+        "model": result["model"],
+        "lines": result["lines"],
+        "diagnosis": result["extraction"]["diagnosis"],
+        "medicines": enriched_medicines,
+    }
+
+
+@app.post("/extract/prescription")
+async def extract_prescription(image: UploadFile = File(...)):
+    if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        return JSONResponse(status_code=400, content={"error": {"code": "INVALID_IMAGE", "message": "Choose a JPEG, PNG, or WebP image."}})
+    image_bytes = await image.read(5 * 1024 * 1024 + 1)
+    if len(image_bytes) > 5 * 1024 * 1024:
+        return JSONResponse(status_code=400, content={"error": {"code": "IMAGE_TOO_LARGE", "message": "Image exceeds 5 MB."}})
+    try:
+        return await run_in_threadpool(_extract_and_enrich, image_bytes, image.content_type)
+    except ValueError:
+        return JSONResponse(status_code=422, content={"error": {"code": "EXTRACTION_INVALID", "message": "MedGemma 2 output could not be validated. Enter the lines manually."}})
+    except Exception:
+        return JSONResponse(status_code=503, content={"error": {"code": "READER_UNAVAILABLE", "message": "MedGemma 2 is unavailable. Enter the lines manually."}})
 
 @app.post("/match/drug")
 def match(request: TextRequest):

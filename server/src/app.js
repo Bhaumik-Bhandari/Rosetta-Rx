@@ -31,7 +31,7 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(cors({ origin: config.corsOrigin }));
   if (process.env.MOCK_AI !== 'true') {
-    app.use(['/ocr', '/parse', '/match', '/patients/duplicate-score'], aiProxy);
+    app.use(['/ocr', '/extract', '/parse', '/match', '/patients/duplicate-score'], aiProxy);
   }
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', healthRouter);

@@ -45,6 +45,7 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 5173, fs: { allow: ['..'] }, proxy: {
     '/api': 'http://127.0.0.1:4000',
     '/ocr': 'http://127.0.0.1:8000',
+    '/extract': 'http://127.0.0.1:8000',
     '/parse': 'http://127.0.0.1:8000',
     '/match': 'http://127.0.0.1:8000',
   } },

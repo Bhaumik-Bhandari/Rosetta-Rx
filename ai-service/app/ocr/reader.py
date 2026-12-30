@@ -11,6 +11,7 @@ from functools import lru_cache
 from importlib.util import find_spec
 from threading import Lock
 from app.ocr.tesseract_reader import available as tesseract_available, read_tesseract
+from app.ocr.medgemma_reader import read_medgemma_bytes
 import os
 
 _lock = Lock()
@@ -20,6 +21,8 @@ def selected_engine():
     mode = os.environ.get("ROSETTA_OCR_ENGINE", "auto").lower()
     if mode == "mock":
         return "mock"
+    if mode == "medgemma2":
+        return "medgemma2"
     available = find_spec("rapidocr") is not None and find_spec("openvino") is not None
     if mode == "rapidocr":
         return "rapidocr" if available else "unavailable"
@@ -80,10 +83,19 @@ def comparison_available():
     return os.environ.get("ROSETTA_OCR_COMPARE", "1") != "0" and tesseract_available()
 
 
-def read_image_bytes(image_bytes):
+def read_image_bytes(image_bytes, content_type="image/png"):
     engine = selected_engine()
     if engine == "mock":
         return mock_read()
+    if engine == "medgemma2":
+        try:
+            return read_medgemma_bytes(image_bytes, mime_type=content_type)
+        except Exception:
+            if os.environ.get("ROSETTA_OCR_FALLBACK", "0") != "1":
+                raise
+            if find_spec("rapidocr") is None or find_spec("openvino") is None:
+                raise
+            engine = "rapidocr"
     if engine != "rapidocr":
         raise RuntimeError("The image reader is unavailable.")
     import cv2

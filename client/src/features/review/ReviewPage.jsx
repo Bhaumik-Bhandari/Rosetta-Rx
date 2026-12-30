@@ -33,6 +33,7 @@ export function ReviewPage() {
   const [imageUrl, setImageUrl] = useState('');
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
+  const [diagnosis, setDiagnosis] = useState(null);
   const [readerInfo, setReaderInfo] = useState(null);
   const [readerFailed, setReaderFailed] = useState(false);
   const [retrying, setRetrying] = useState(false);
@@ -58,6 +59,7 @@ export function ReviewPage() {
       }
       if (snapshot) {
         setLines(snapshot.lines);
+        setDiagnosis(snapshot.diagnosis || null);
         setReaderInfo(snapshot.readerInfo || null);
         const failed = Boolean(snapshot.readerFailed || snapshot.lines.every((line) => !line.text && !line.drugId && !line.frequency));
         setReaderFailed(failed);
@@ -75,7 +77,8 @@ export function ReviewPage() {
         const reading = await readPrescription(image.blob);
         const result = await prepareReviewLines(reading.lines, parsePrescription);
         if (!cancelled) {
-          setReaderInfo(reading.comparison ? { engine: reading.engine, comparison: reading.comparison } : null);
+          setReaderInfo(reading.comparison || reading.engine === 'medgemma2' ? { engine: reading.engine, model: reading.model, comparison: reading.comparison || [] } : null);
+          setDiagnosis(reading.extraction?.diagnosis || null);
           setLines(result.lines);
           setMessage(result.empty ? 'flow.noText' : result.parseFailed ? 'flow.parsePartial' : 'flow.suggestions');
         }
@@ -91,11 +94,11 @@ export function ReviewPage() {
   useEffect(() => {
     if (loadedId !== id) return;
     let active = true;
-    saveReviewDraft(id, lines, readerInfo, readerFailed)
+    saveReviewDraft(id, lines, readerInfo, readerFailed, diagnosis)
       .then(() => { if (active) setDraftSaveError(false); })
       .catch(() => { if (active) setDraftSaveError(true); });
     return () => { active = false; };
-  }, [id, loadedId, lines, readerInfo, readerFailed]);
+  }, [id, loadedId, lines, readerInfo, readerFailed, diagnosis]);
 
   async function retryReading() {
     if (!draft || retrying) return;
@@ -106,7 +109,8 @@ export function ReviewPage() {
       if (!image?.blob) { setMessage('flow.imageMissing'); return; }
       const reading = await readPrescription(image.blob);
       const result = await prepareReviewLines(reading.lines, parsePrescription);
-      setReaderInfo(reading.comparison ? { engine: reading.engine, comparison: reading.comparison } : null);
+      setReaderInfo(reading.comparison || reading.engine === 'medgemma2' ? { engine: reading.engine, model: reading.model, comparison: reading.comparison || [] } : null);
+      if (reading.extraction?.diagnosis) setDiagnosis(reading.extraction.diagnosis);
       // Preserve any lines entered manually while the reader was unavailable.
       setLines((current) => [...current.filter((line) => line.text || line.drugId || line.frequency), ...result.lines]);
       setReaderFailed(false);
@@ -154,16 +158,24 @@ export function ReviewPage() {
     {draftSaveError && <p role="alert">{t('flow.draftStoreError')}</p>}
     {readerInfo && <details className="card">
       <summary>{t('flow.readerDetails')}</summary>
-      <p>{t('flow.selectedReader', { engine: readerInfo.engine })}</p>
-      <ul>{readerInfo.comparison.map((reader) => <li key={reader.engine}>
+      <p>{t('flow.selectedReader', { engine: readerInfo.model ? `${readerInfo.engine} (${readerInfo.model})` : readerInfo.engine })}</p>
+      {readerInfo.comparison?.length > 0 && <ul>{readerInfo.comparison.map((reader) => <li key={reader.engine}>
         {t('flow.readerScore', { engine: reader.engine, score: Math.round(reader.score * 100) })}
-      </li>)}</ul>
+      </li>)}</ul>}
       <p>{t('flow.readerNote')}</p>
     </details>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/capture'}>{t('flow.scanAgain')}</Link>}
     <div className="review-layout">
     <div className="review-image">{imageUrl && <ImageCropPreview key={imageUrl} src={imageUrl} />}</div>
     <div className="form-stack">
+    {diagnosis && (diagnosis.primary || diagnosis.secondary?.length > 0 || diagnosis.symptoms?.length > 0 || diagnosis.notes) && <div className="card form-stack">
+      <h2>Extracted diagnosis (draft)</h2>
+      <p>Verify against the prescription image. Unconfirmed draft only.</p>
+      <label>Primary diagnosis<input value={diagnosis.primary || ''} onChange={(event) => setDiagnosis({ ...diagnosis, primary: event.target.value })} /></label>
+      <label>Secondary conditions<input value={(diagnosis.secondary || []).join(', ')} onChange={(event) => setDiagnosis({ ...diagnosis, secondary: event.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></label>
+      <label>Symptoms<input value={(diagnosis.symptoms || []).join(', ')} onChange={(event) => setDiagnosis({ ...diagnosis, symptoms: event.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></label>
+      <label>Notes<input value={diagnosis.notes || ''} onChange={(event) => setDiagnosis({ ...diagnosis, notes: event.target.value })} /></label>
+    </div>}
     {lines.map((line, index) => <div className="card form-stack" key={line.id}>
       <label>{t('flow.written')}<input value={line.text} onChange={(event) => update(index, { text: event.target.value })} /></label>
             <p>{t('flow.confidence', { count: Math.round(line.confidence * 100) })} · {t(line.confidence >= 0.8 ? 'flow.high' : line.confidence >= 0.5 ? 'flow.medium' : 'flow.low')}{line.confidence < 0.5 ? ' · ' + t('flow.lowHelp') : ''}</p>
