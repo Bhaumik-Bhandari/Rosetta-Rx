@@ -21,12 +21,13 @@ describe('review lines', () => {
     expect(parse).not.toHaveBeenCalled();
   });
 
-  it('keeps the top three candidates and requires confirmation', async () => {
+  it('keeps suggestions available but requires an explicit brand choice and confirmation', async () => {
     const candidates = ['a', 'b', 'c', 'd'].map((drugId) => ({ drugId }));
     const result = await prepareReviewLines([{ text: 'Demo line', confidence: 0.8 }], async () => ({ candidates }));
     expect(result.empty).toBe(false);
-    expect(result.lines[0]).toMatchObject({ text: 'Demo line', drugId: 'a', confidence: 0.8, confirmed: false });
+    expect(result.lines[0]).toMatchObject({ text: 'Demo line', drugId: '', confidence: 0.8, confirmed: false });
     expect(result.lines[0].candidates).toHaveLength(3);
+    expect(result.lines[0].candidates[0].drugId).toBe('a');
   });
 });
 
@@ -39,6 +40,6 @@ it('preserves recognized text when a line cannot be parsed', async () => {
     return { candidates: [{ drugId: 'demo' }] };
   });
   expect(result.parseFailed).toBe(true);
-  expect(result.lines[0]).toMatchObject({ drugId: 'demo', confirmed: false });
+  expect(result.lines[0]).toMatchObject({ drugId: '', confirmed: false });
   expect(result.lines[1]).toMatchObject({ text: 'Second demo line', drugId: '', confirmed: false });
 });

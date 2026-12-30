@@ -19,7 +19,8 @@ export async function prepareReviewLines(lines, parseLine) {
     const draft = { ...newReviewLine(), text: line.text, confidence: line.confidence, frequency: line.text };
     try {
       const result = await parseLine(line.text);
-      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: result.candidates[0]?.drugId || '' };
+      // Suggestions are for comparison only. Require the person to choose a brand.
+      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: '' };
     } catch {
       parseFailed = true;
       return draft;

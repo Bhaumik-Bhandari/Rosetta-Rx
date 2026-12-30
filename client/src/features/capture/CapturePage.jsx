@@ -29,7 +29,7 @@ export function CapturePage() {
     }).catch(() => { if (active) setError('flow.draftError'); });
     return () => { active = false; };
   }, [patientId]);
-  async function captureImage(image) {
+  async function captureImage(image, isSample = false) {
     if (!image) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.type) || image.size > 5 * 1024 * 1024) {
       setError('flow.imageInvalid');
@@ -38,7 +38,7 @@ export function CapturePage() {
     try {
       const session = await getSession();
       if (!session) throw new Error('Session unavailable.');
-      const draft = await saveCapturedDraft(image, patientId, session.user.id);
+      const draft = await saveCapturedDraft(image, patientId, session.user.id, isSample);
       navigate('/prescriptions/' + draft.id + '/review');
     } catch { setError('flow.imageError'); }
   }
@@ -46,7 +46,7 @@ export function CapturePage() {
     try {
       const response = await fetch('/demo-scan.png');
       if (!response.ok) throw new Error('Demo scan unavailable.');
-      await captureImage(await response.blob());
+      await captureImage(await response.blob(), true);
     } catch { setError('flow.imageError'); }
   }
 

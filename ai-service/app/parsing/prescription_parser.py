@@ -18,12 +18,14 @@ def parse_prescription(text):
     gap = top - (candidates[1]["score"] if len(candidates) > 1 else 0)
     tier = "high" if top >= T_HIGH and gap >= GAP_MIN else "low" if top < T_LOW else "review"
     unresolved = []
+    if tier != "high":
+        unresolved.append("Medicine name needs manual review.")
     if not frequency and not pattern:
         unresolved.append("Frequency could not be parsed.")
     if not strength:
         unresolved.append("Strength could not be parsed.")
     return {
-        "name": name or None, "strengthMg": float(strength.group(1)) if strength else None,
+        "name": name if name and tier == "high" else None, "strengthMg": float(strength.group(1)) if strength else None,
         "timesPerDay": FREQUENCIES[frequency.group(1)] if frequency else None,
         "pattern": pattern.group() if pattern else None,
         "durationDays": int(duration.group(1)) if duration else None,

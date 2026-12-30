@@ -1,4 +1,15 @@
 export default {
+  "crop": {
+    "title": "Original image and crop preview",
+    "image": "Original prescription image",
+    "region": "Selected image region",
+    "adjust": "Adjust crop preview",
+    "x": "Horizontal position",
+    "y": "Vertical position",
+    "w": "Width",
+    "h": "Height",
+    "reset": "Reset crop"
+  },
   "history": {
     "title": "Dose history",
     "note": "This history shows actions saved on this device, grouped by scheduled day.",
@@ -180,6 +191,7 @@ export default {
     "banner": "Demo data. Decision support only. Confirm with a doctor or pharmacist."
   },
   "flow": {
+    "sampleReading": "SAMPLE READING · Fictional demo image. Check every field; nothing is confirmed automatically.",
     "parsePartial": "Some suggestions could not be prepared. Choose the demo drug and enter the frequency manually.",
     "scanAgain": "Choose another image",
     "useDemo": "Use demo scan",

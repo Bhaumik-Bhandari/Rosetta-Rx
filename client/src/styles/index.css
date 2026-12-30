@@ -750,6 +750,12 @@ input[type="checkbox"]:disabled {
 .review-layout > * { min-width: 0; }
 .review-image { position: sticky; top: 1rem; }
 .review-image img { object-fit: contain; }
+.crop-preview { margin: 0; display: grid; gap: .75rem; }
+.crop-preview figcaption { font-weight: 700; }
+.crop-preview > img { width: 100%; max-height: 26rem; }
+.crop-window { position: relative; overflow: hidden; width: 100%; border: 1px solid var(--accent-teal); border-radius: .5rem; }
+.crop-window img { position: absolute; max-width: none; object-fit: fill; }
+.sample-reading-banner { margin: 0; padding: .8rem 1rem; border: 1px solid #fbbf24; border-left-width: .3rem; border-radius: .6rem; background: #3b2d12; color: #fff4cf; font-weight: 700; line-height: 1.45; }
 .family-row { padding: .75rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .dose-actions { flex: 0 0 auto; }
 .dose-actions summary { cursor: pointer; min-height: 2.5rem; display: list-item; align-content: center; color: #a7f3e8; }

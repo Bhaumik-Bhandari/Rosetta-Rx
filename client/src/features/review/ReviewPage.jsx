@@ -20,6 +20,7 @@ import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
 import { loadReviewDraft, saveReviewDraft, clearReviewDraft } from './reviewDraft.js';
 import { newReviewLine as blankLine, prepareReviewLines } from './readingLines.js';
+import { ImageCropPreview } from './ImageCropPreview.jsx';
 import { readPrescription, parsePrescription } from '../../services/aiClient.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
 import { prescriptionPriority } from '../../sync/priority.js';
@@ -33,6 +34,7 @@ export function ReviewPage() {
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
   const [readerInfo, setReaderInfo] = useState(null);
+  const [isSample, setIsSample] = useState(false);
   const [loadedId, setLoadedId] = useState('');
   const [draftSaveError, setDraftSaveError] = useState(false);
   const [message, setMessage] = useState('flow.reading');
@@ -47,6 +49,7 @@ export function ReviewPage() {
       setDrugs(await listDrugs());
       const [image, snapshot] = await Promise.all([db.images.get(record.imageRef), loadReviewDraft(id)]);
       if (cancelled) return;
+      setIsSample(Boolean(image?.isSample));
       if (image) {
         url = URL.createObjectURL(image.blob);
         setImageUrl(url);
@@ -123,6 +126,7 @@ export function ReviewPage() {
     } catch { setMessage('flow.saveError'); }
   }
   return <section className="form-stack"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
+    {isSample && <p className="sample-reading-banner" role="note">{t('flow.sampleReading')}</p>}
     {draftSaveError && <p role="alert">{t('flow.draftStoreError')}</p>}
     {readerInfo && <details className="card">
       <summary>{t('flow.readerDetails')}</summary>
@@ -134,7 +138,7 @@ export function ReviewPage() {
     </details>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/capture'}>{t('flow.scanAgain')}</Link>}
     <div className="review-layout">
-    <div className="review-image">{imageUrl && <img src={imageUrl} alt={t('flow.review')} style={{ maxWidth: '100%', maxHeight: '32rem' }} />}</div>
+    <div className="review-image">{imageUrl && <ImageCropPreview key={imageUrl} src={imageUrl} />}</div>
     <div className="form-stack">
     {lines.map((line, index) => <div className="card form-stack" key={line.id}>
       <label>{t('flow.written')}<input value={line.text} onChange={(event) => update(index, { text: event.target.value })} /></label>
