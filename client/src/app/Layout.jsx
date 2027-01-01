@@ -6,6 +6,7 @@ import { DemoBanner } from './DemoBanner.jsx';
 import { SyncChip } from './SyncChip.jsx';
 import { startSync } from '../sync/syncService.js';
 import { useTranslation } from 'react-i18next';
+import { VisitReminder } from '../features/visit/VisitReminder.jsx';
 import { ReminderRunner } from '../features/reminders/ReminderRunner.jsx';
 import { DOCTOR_MODE_EVENT, isDoctorModeActive } from '../features/doctor/doctorMode.js';
 import { db } from '../db/db.js';
@@ -156,7 +157,8 @@ export function Layout() {
       {!doctorLocked && role === 'patient' && stalePatient === session.user.patientId && <aside className="card" role="status">
         <p>{t('common.stale')}</p><button className="button secondary" onClick={signOut}>{t('nav.signOut')}</button>
       </aside>}
-      <main className="page">
+      {!doctorLocked && role === 'patient' && <VisitReminder session={session} />}
+       <main className="page">
         <SectionTabs role={role} doctorLocked={doctorLocked} />
         <Outlet />
       </main>

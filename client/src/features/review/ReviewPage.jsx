@@ -1,5 +1,5 @@
 /**
- * @file client/src/features/review/ReviewPage.jsx - Reviews reader suggestions beside the saved image.
+ * @file client/src/features/review/ReviewPage.jsx - Reviews reader suggestions beside the selected image.
  * @explain The screen asks the demo reader for suggestions and leaves every line pending. If it is unavailable, users can enter lines manually and confirm each one.
  * @dependsOn AI client, Dexie, demo knowledge base and engine
  * @usedBy app/routes.jsx
@@ -10,16 +10,15 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db.js';
+import { getPhotoDraft, removePhotoDraft } from '../capture/photoDrafts.js';
 import { listDrugs, listInteractions } from '../../db/repos/kb.js';
 import { nextDeviceClock } from '../../db/repos/meta.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
-import { loadReviewDraft, saveReviewDraft, clearReviewDraft } from './reviewDraft.js';
 import { newReviewLine as blankLine, prepareReviewLines } from './readingLines.js';
 import { readPrescription, parsePrescription } from '../../services/aiClient.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
-import { prescriptionPriority } from '../../sync/priority.js';
 
 export function ReviewPage() {
   const { t } = useTranslation();
@@ -30,39 +29,22 @@ export function ReviewPage() {
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
   const [readerInfo, setReaderInfo] = useState(null);
-  const [loadedId, setLoadedId] = useState('');
-  const [draftSaveError, setDraftSaveError] = useState(false);
   const [message, setMessage] = useState('flow.reading');
   useEffect(() => {
     let url;
     let cancelled = false;
     async function load() {
-      const record = await db.prescriptions.get(id);
+      const memoryDraft = getPhotoDraft(id);
+      const record = memoryDraft?.record || await db.prescriptions.get(id);
       if (!record) { setMessage('flow.draftMissing'); return; }
-      if (record.status !== 'draft') { setMessage('flow.draftMissing'); return; }
       setDraft(record);
       setDrugs(await listDrugs());
-      const [image, snapshot] = await Promise.all([db.images.get(record.imageRef), loadReviewDraft(id)]);
-      if (cancelled) return;
-      if (image) {
-        url = URL.createObjectURL(image.blob);
-        setImageUrl(url);
-      }
-      if (snapshot) {
-        setLines(snapshot.lines);
-        setReaderInfo(snapshot.readerInfo || null);
-        setMessage('flow.restored');
-        setLoadedId(id);
-        return;
-      }
-      if (!image) {
-        setMessage('flow.imageMissing');
-        setLines([blankLine()]);
-        setLoadedId(id);
-        return;
-      }
+      const image = memoryDraft ? { blob: memoryDraft.image } : await db.images.get(record.imageRef);
+      if (!image) { setMessage('flow.imageMissing'); setLines([blankLine()]); return; }
+      url = URL.createObjectURL(image.blob);
+      setImageUrl(url);
       try {
-        const reading = await readPrescription(image.blob);
+        const reading = await readPrescription(image.blob, record.patientId);
         const result = await prepareReviewLines(reading.lines, parsePrescription);
         if (!cancelled) {
           setReaderInfo(reading.comparison ? { engine: reading.engine, comparison: reading.comparison } : null);
@@ -72,20 +54,10 @@ export function ReviewPage() {
       } catch {
         if (!cancelled) { setLines([blankLine()]); setMessage('flow.readerMissing'); }
       }
-      if (!cancelled) setLoadedId(id);
     }
     load().catch(() => setMessage('flow.draftError'));
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [id]);
-
-  useEffect(() => {
-    if (loadedId !== id) return;
-    let active = true;
-    saveReviewDraft(id, lines, readerInfo)
-      .then(() => { if (active) setDraftSaveError(false); })
-      .catch(() => { if (active) setDraftSaveError(true); });
-    return () => { active = false; };
-  }, [id, loadedId, lines, readerInfo]);
 
   function update(index, fields) {
     setLines((current) => current.map((line, i) => i === index ? { ...line, ...fields, confirmed: fields.confirmed ?? false } : line));
@@ -96,7 +68,7 @@ export function ReviewPage() {
       const items = lines.map((line) => {
         const drug = drugs.find((row) => row.drugId === line.drugId);
         const parsed = parseFrequency(line.frequency);
-        return { id: line.id, rawText: line.text || drug.brand, resolvedDrugId: drug.drugId, brandName: drug.brand, salts: drug.salts,
+        return { id: line.id, status: line.status || 'unsure', rawText: line.text || drug.brand, resolvedDrugId: drug.drugId, brandName: drug.brand, salts: drug.salts,
           dose: { perTakeCount: parsed.perTakeCount, timesPerDay: parsed.timesPerDay, pattern: parsed.slots, asNeeded: parsed.asNeeded, ...(parsed.durationDays ? { durationDays: parsed.durationDays } : {}) },
           readConfidence: line.confidence, candidates: line.candidates, readStatus: 'confirmed' };
       });
@@ -105,22 +77,31 @@ export function ReviewPage() {
       const interactions = await listInteractions();
       const record = { ...draft, items, status: 'confirmed' };
       record.safety = buildSafetyReport([record], patient, { drugs, interactions });
+      const memoryDraft = getPhotoDraft(id);
+      async function saveImage() {
+        if (!memoryDraft) return;
+        await db.images.put({ id: record.imageRef, prescriptionId: id, blob: memoryDraft.image });
+        await db.meta.put({ key: 'photoConsent:' + record.imageRef, value: memoryDraft.consentAt });
+      }
       if (await isLocalFamilyProfile(draft.patientId)) {
-        await db.prescriptions.put(record);
-        await clearReviewDraft(id).catch(() => {});
+        await db.transaction('rw', db.prescriptions, db.images, db.meta, async () => {
+          await saveImage(); await db.prescriptions.put(record);
+        });
+        removePhotoDraft(id);
         navigate('/medicines');
         return;
       }
       const clock = await nextDeviceClock();
-      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: new Date().toISOString(), priority: prescriptionPriority(record), synced: false };
-      await db.transaction('rw', db.prescriptions, db.changes, async () => { await db.prescriptions.put(record); await db.changes.add(change); });
-      await clearReviewDraft(id).catch(() => {});
+      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: new Date().toISOString(), priority: record.safety.overallSeverity === 'severe' ? 'urgent' : 'normal', synced: false };
+      await db.transaction('rw', db.prescriptions, db.changes, db.images, db.meta, async () => {
+        await saveImage(); await db.prescriptions.put(record); await db.changes.add(change);
+      });
+      removePhotoDraft(id);
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
     } catch { setMessage('flow.saveError'); }
   }
   return <section className="form-stack"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
-    {draftSaveError && <p role="alert">{t('flow.draftStoreError')}</p>}
     {readerInfo && <details className="card">
       <summary>{t('flow.readerDetails')}</summary>
       <p>{t('flow.selectedReader', { engine: readerInfo.engine })}</p>
@@ -129,6 +110,7 @@ export function ReviewPage() {
       </li>)}</ul>
       <p>{t('flow.readerNote')}</p>
     </details>}
+    {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/prescription'}>Enter medicines manually</Link>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/capture'}>{t('flow.scanAgain')}</Link>}
     <div className="review-layout">
     <div className="review-image">{imageUrl && <img src={imageUrl} alt={t('flow.review')} style={{ maxWidth: '100%', maxHeight: '32rem' }} />}</div>
@@ -141,6 +123,9 @@ export function ReviewPage() {
         {[...line.candidates, ...drugs.filter((drug) => !line.candidates.some((candidate) => candidate.drugId === drug.drugId)).map((drug) => ({ drugId: drug.drugId, label: drug.brand }))].map((candidate) => <option key={candidate.drugId} value={candidate.drugId}>{candidate.label}{candidate.score !== undefined ? ` · ${Math.round(candidate.score * 100)}%` : ''}</option>)}
       </select></label>
       <label>{t('flow.frequency')}<input value={line.frequency} onChange={(event) => update(index, { frequency: event.target.value })} placeholder={t('flow.frequencyExample')} /></label>
+      <label>Still taking this?<select value={line.status || 'unsure'} onChange={(event) => update(index, { status: event.target.value })}>
+        <option value="active">Yes</option><option value="stopped">No</option><option value="unsure">Not sure</option>
+      </select></label>
       <label><input type="checkbox" disabled={!valid(line)} checked={line.confirmed} onChange={(event) => update(index, { confirmed: event.target.checked })} /> {t('flow.confirmLine')}</label>
       <button className="button secondary" onClick={() => setLines(lines.filter((_, i) => i !== index))}>{t('flow.removeLine')}</button>
     </div>)}

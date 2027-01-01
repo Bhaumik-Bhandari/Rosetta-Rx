@@ -10,7 +10,7 @@ export async function canAccessPatient(user, patient) {
   if (user.role === 'patient') return patient.id === user.patientId;
   if (user.role === 'doctor') {
     const [hasAppointment, hasShare] = await Promise.all([
-      Appointment.exists({ patientId: patient.id, doctorId: user.id }),
+      Appointment.exists({ patientId: patient.id, doctorId: user.id, samePhone: { $ne: true } }),
       Share.exists({ patientId: patient.id, doctorId: user.id }),
     ]);
     return Boolean(hasAppointment || hasShare);

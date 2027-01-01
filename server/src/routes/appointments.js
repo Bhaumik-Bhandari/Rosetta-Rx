@@ -36,7 +36,7 @@ appointmentsRouter.post('/appointments', requireRole('patient'), async (request,
     if (!data.doctorId || !data.slotStart || !data.slotEnd || !['video', 'inperson'].includes(data.mode)) {
       return response.status(400).json({ error: { code: 'INVALID_APPOINTMENT', message: 'Doctor, slot, and mode are required.' } });
     }
-    const appointment = await bookAppointment({ ...data, patientId: request.user.patientId }, request.user);
+    const appointment = await bookAppointment({ ...data, samePhone: false, patientId: request.user.patientId }, request.user);
     return response.status(201).json({ appointment: appointment.toObject() });
   } catch (error) {
     if (error.code === 11000 || error.code === 'SLOT_TAKEN') return response.status(409).json({ error: { code: 'SLOT_TAKEN', message: 'That doctor slot is already booked.' } });
@@ -46,7 +46,7 @@ appointmentsRouter.post('/appointments', requireRole('patient'), async (request,
 
 appointmentsRouter.get('/appointments', requireRole('doctor', 'patient', 'supervisor'), async (request, response, next) => {
   try {
-    const query = request.user.role === 'doctor' ? { doctorId: request.user.id }
+    const query = request.user.role === 'doctor' ? { doctorId: request.user.id, samePhone: { $ne: true } }
       : request.user.role === 'patient' ? { patientId: request.user.patientId } : {};
     response.json({ appointments: await Appointment.find(query).sort({ slotStart: 1 }).lean() });
   } catch (error) { next(error); }
@@ -54,7 +54,7 @@ appointmentsRouter.get('/appointments', requireRole('doctor', 'patient', 'superv
 
 appointmentsRouter.patch('/appointments/:id', requireRole('doctor'), async (request, response, next) => {
   try {
-    const appointment = await Appointment.findOne({ id: request.params.id, doctorId: request.user.id });
+    const appointment = await Appointment.findOne({ id: request.params.id, doctorId: request.user.id, samePhone: { $ne: true } });
     if (!appointment) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Appointment not found.' } });
     if (['confirmed', 'completed', 'cancelled'].includes(request.body?.status)) appointment.status = request.body.status;
     appointment.version += 1;
@@ -65,7 +65,7 @@ appointmentsRouter.patch('/appointments/:id', requireRole('doctor'), async (requ
 
 appointmentsRouter.post('/appointments/:id/notes', requireRole('doctor'), async (request, response, next) => {
   try {
-    const appointment = await Appointment.findOne({ id: request.params.id, doctorId: request.user.id });
+    const appointment = await Appointment.findOne({ id: request.params.id, doctorId: request.user.id, samePhone: { $ne: true } });
     if (!appointment) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Appointment not found.' } });
     appointment.doctorNotes = String(request.body?.note || '').slice(0, 4000);
     appointment.version += 1;

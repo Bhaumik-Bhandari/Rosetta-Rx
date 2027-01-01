@@ -14,6 +14,7 @@ export async function listPatients() {
       await rememberPatientAccess(session, patients);
       await db.transaction('rw', db.patients, db.changes, async () => {
         for (const patient of patients) {
+          if (await db.meta.get('deletedPatient:' + patient.id)) continue;
           const pending = await db.changes.where('recordId').equals(patient.id).filter((change) => change.entity === 'patient' && !change.synced).count();
           if (!pending) await db.patients.put(patient);
         }

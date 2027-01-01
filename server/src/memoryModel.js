@@ -189,6 +189,9 @@ export function createMemoryModel(name, { defaults = {}, timestamps = false, uni
     if (update.$set) {
       for (const [k, v] of Object.entries(update.$set)) setPath(next, k, cloneValue(v));
     }
+    if (update.$inc) {
+      for (const [k, v] of Object.entries(update.$inc)) setPath(next, k, Number(getPath(next, k) || 0) + Number(v));
+    }
     if (isInsert && update.$setOnInsert) {
       for (const [k, v] of Object.entries(update.$setOnInsert)) setPath(next, k, cloneValue(v));
     }
@@ -270,6 +273,9 @@ export function createMemoryModel(name, { defaults = {}, timestamps = false, uni
     },
     async countDocuments(query = {}) {
       return [...store.values()].filter((d) => matchesQuery(d, query)).length;
+    },
+    async distinct(field, query = {}) {
+      return [...new Set([...store.values()].filter((d) => matchesQuery(d, query)).map((d) => getPath(d, field)).filter((v) => v !== undefined))];
     },
     async exists(query = {}) {
       const found = [...store.values()].find((d) => matchesQuery(d, query));

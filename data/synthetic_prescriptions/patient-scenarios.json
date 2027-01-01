@@ -65,11 +65,11 @@
       "duplicates": [
         {
           "salt": "paracetamol",
-          "totalDailyMg": 4650,
           "items": [
             "00000000-0000-4000-8000-000000000001",
             "00000000-0000-4000-8000-000000000002"
           ],
+          "totalDailyMg": 4650,
           "limitMg": 4000,
           "exceedsLimit": true
         }
@@ -199,7 +199,16 @@
           "time": "08:00"
         }
       ],
-      "unresolved": [],
+      "unresolved": [
+        {
+          "itemId": "00000000-0000-4000-8000-000000000011",
+          "reason": "No demo daily limit is available for one or more ingredients."
+        },
+        {
+          "itemId": "00000000-0000-4000-8000-000000000012",
+          "reason": "No demo daily limit is available for one or more ingredients."
+        }
+      ],
       "overallSeverity": "severe",
       "needsReview": true
     }
@@ -332,34 +341,21 @@
         }
       ],
       "allergyHits": [],
-      "schedule": [
+      "schedule": [],
+      "unresolved": [
         {
           "itemId": "00000000-0000-4000-8000-000000000031",
-          "slot": "morning",
-          "time": "08:00"
-        },
-        {
-          "itemId": "00000000-0000-4000-8000-000000000031",
-          "slot": "night",
-          "time": "21:00"
+          "reason": "Cannot satisfy spacing; needs doctor or pharmacist review."
         },
         {
           "itemId": "00000000-0000-4000-8000-000000000032",
-          "slot": "afternoon",
-          "time": "14:00"
+          "reason": "Cannot satisfy spacing; needs doctor or pharmacist review."
         },
         {
           "itemId": "00000000-0000-4000-8000-000000000032",
-          "slot": "afternoon",
-          "time": "14:00"
-        },
-        {
-          "itemId": "00000000-0000-4000-8000-000000000032",
-          "slot": "evening",
-          "time": "18:00"
+          "reason": "No demo daily limit is available for one or more ingredients."
         }
       ],
-      "unresolved": [],
       "overallSeverity": "moderate",
       "needsReview": true
     }

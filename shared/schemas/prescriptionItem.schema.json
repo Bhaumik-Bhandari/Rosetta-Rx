@@ -5,52 +5,150 @@
   "title": "PrescriptionItem",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "rawText", "salts", "dose", "readConfidence", "candidates", "readStatus"],
+  "required": [
+    "id",
+    "rawText",
+    "salts",
+    "dose",
+    "readConfidence",
+    "candidates",
+    "readStatus"
+  ],
   "properties": {
-    "id": { "type": "string", "format": "uuid" },
-    "rawText": { "type": "string", "minLength": 1 },
-    "resolvedDrugId": { "type": "string", "minLength": 1 },
-    "brandName": { "type": "string" },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "rawText": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolvedDrugId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "brandName": {
+      "type": "string"
+    },
     "salts": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["salt", "strengthMg"],
+        "required": [
+          "salt"
+        ],
         "properties": {
-          "salt": { "type": "string", "minLength": 1 },
-          "strengthMg": { "type": "number", "exclusiveMinimum": 0 }
+          "salt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "strengthMg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         }
       }
     },
     "dose": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["perTakeCount", "timesPerDay", "asNeeded"],
+      "required": [
+        "perTakeCount",
+        "timesPerDay",
+        "asNeeded"
+      ],
       "properties": {
-        "perTakeCount": { "type": "number", "exclusiveMinimum": 0 },
-        "timesPerDay": { "type": "integer", "minimum": 0, "maximum": 24 },
-        "pattern": { "type": "array", "items": { "enum": ["morning", "afternoon", "evening", "night"] }, "uniqueItems": true },
-        "asNeeded": { "type": "boolean" },
-        "durationDays": { "type": "integer", "minimum": 1 }
+        "perTakeCount": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "timesPerDay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "pattern": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "morning",
+              "afternoon",
+              "evening",
+              "night"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "asNeeded": {
+          "type": "boolean"
+        },
+        "durationDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxDosesPerDay": {
+          "minimum": 1,
+          "maximum": 24,
+          "type": "integer"
+        }
       }
     },
-    "instructions": { "type": "string" },
-    "readConfidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "instructions": {
+      "type": "string"
+    },
+    "readConfidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "candidates": {
       "type": "array",
       "maxItems": 5,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["drugId", "label", "score"],
+        "required": [
+          "drugId",
+          "label",
+          "score"
+        ],
         "properties": {
-          "drugId": { "type": "string", "minLength": 1 },
-          "label": { "type": "string", "minLength": 1 },
-          "score": { "type": "number", "minimum": 0, "maximum": 1 }
+          "drugId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
         }
       }
     },
-    "readStatus": { "enum": ["pending", "confirmed"] }
+    "readStatus": {
+      "enum": [
+        "pending",
+        "confirmed"
+      ]
+    },
+    "status": {
+      "enum": [
+        "active",
+        "stopped",
+        "unsure"
+      ]
+    },
+    "food": {
+      "enum": [
+        "before",
+        "after",
+        "any"
+      ]
+    }
   }
 }

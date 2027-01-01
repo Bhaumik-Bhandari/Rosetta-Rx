@@ -5,18 +5,69 @@
   "title": "Patient",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "dob", "village", "allergies", "conditions", "createdBy", "createdAt", "updatedAt", "version"],
+  "required": [
+    "id",
+    "name",
+    "dob",
+    "village",
+    "allergies",
+    "conditions",
+    "createdBy",
+    "createdAt",
+    "updatedAt",
+    "version"
+  ],
   "properties": {
-    "id": { "type": "string", "format": "uuid" },
-    "name": { "type": "string", "minLength": 1 },
-    "dob": { "type": "string", "format": "date" },
-    "village": { "type": "string", "minLength": 1 },
-    "phone": { "type": "string", "minLength": 1 },
-    "allergies": { "type": "array", "items": { "type": "string" } },
-    "conditions": { "type": "array", "items": { "type": "string" } },
-    "createdBy": { "type": "string", "format": "uuid" },
-    "createdAt": { "type": "string", "format": "date-time" },
-    "updatedAt": { "type": "string", "format": "date-time" },
-    "version": { "type": "integer", "minimum": 1 }
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dob": {
+      "type": "string",
+      "format": "date"
+    },
+    "village": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allergies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "createdBy": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "caregiverName": {
+      "type": "string"
+    }
   }
 }

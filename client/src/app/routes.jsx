@@ -2,6 +2,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { VisitsPage } from '../features/visit/VisitsPage.jsx';
+import { LockedVisitPage } from '../features/visit/LockedVisitPage.jsx';
 import { Layout } from './Layout.jsx';
 import { RequireAuth } from './Guards.jsx';
 import { PatientAccessGuard } from './PatientAccessGuard.jsx';
@@ -79,9 +81,11 @@ export function AppRoutes() {
       <Route path="/team" element={<TeamMembersPage />} />
       <Route path="/project" element={<ProjectDetailsPage />} />
       <Route path="/login" element={<LoginPage />} />
+       <Route path="/visit/locked" element={<LockedVisitPage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/patients" element={<PatientsPage />} />
         <Route path="/today" element={<TodayPage />} />
+         <Route path="/visits" element={<VisitsPage />} />
         <Route path="/scan" element={<PatientScanRedirect />} />
         <Route path="/medicines" element={<MedicinesPage />} />
         <Route path="/records" element={<RecordsPage />} />

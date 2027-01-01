@@ -1,16 +1,15 @@
 /**
- * @file client/src/features/capture/CapturePage.jsx - Saves a demo image and draft locally.
- * @explain The image is saved before review so it remains available on the device.
+ * @file client/src/features/capture/CapturePage.jsx - Opens an in-memory photo draft for review.
+ * @explain The image remains in memory until each line is confirmed.
  * @dependsOn Dexie, session service and React Router
  * @usedBy app/routes.jsx
  * @contract Prescription
  * @status real
  */
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { saveCapturedDraft } from '../../db/repos/images.js';
-import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
+import { putPhotoDraft } from './photoDrafts.js';
 import { getSession } from '../../auth/session.js';
 
 export function CapturePage() {
@@ -18,17 +17,10 @@ export function CapturePage() {
   const { id: patientId } = useParams();
   const navigate = useNavigate();
   const [error, setError] = useState('');
-  const [drafts, setDrafts] = useState([]);
-  useEffect(() => {
-    let active = true;
-    listPatientPrescriptions(patientId).then((records) => {
-      if (active) setDrafts(records.filter((record) => record.status === 'draft')
-        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-    }).catch(() => { if (active) setError('flow.draftError'); });
-    return () => { active = false; };
-  }, [patientId]);
+  const [consent, setConsent] = useState(false);
   async function captureImage(image) {
     if (!image) return;
+    if (!consent) { setError('Please consent before sending a photo to the reader.'); return; }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.type) || image.size > 5 * 1024 * 1024) {
       setError('flow.imageInvalid');
       return;
@@ -36,8 +28,11 @@ export function CapturePage() {
     try {
       const session = await getSession();
       if (!session) throw new Error('Session unavailable.');
-      const draft = await saveCapturedDraft(image, patientId, session.user.id);
-      navigate('/prescriptions/' + draft.id + '/review');
+      const id = crypto.randomUUID();
+      const imageId = crypto.randomUUID();
+      const draft = { id, patientId, source: 'photo', imageRef: imageId, items: [], status: 'draft', createdBy: session.user.id, createdAt: new Date().toISOString(), version: 1 };
+      putPhotoDraft(draft, image, new Date().toISOString());
+      navigate('/prescriptions/' + id + '/review');
     } catch { setError('flow.imageError'); }
   }
   async function useDemoScan() {
@@ -50,17 +45,10 @@ export function CapturePage() {
 
   return <section className="card form-stack"><h1>{t('flow.capture')}</h1>
     <p>{t('flow.synthetic')}</p>
-    <button className="button secondary" onClick={useDemoScan}>{t('flow.useDemo')}</button>
-    <label>{t('flow.photo')}<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
-    <label>{t('flow.upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
-    {drafts.length > 0 && <section className="card form-stack">
-      <h2>{t('flow.unfinished')}</h2>
-      <ul>{drafts.map((draft) => <li key={draft.id}>
-        <Link to={'/prescriptions/' + draft.id + '/review'}>
-          {t('flow.resume', { date: new Date(draft.createdAt).toLocaleString() })}
-        </Link>
-      </li>)}</ul>
-    </section>}
+    <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} /> I consent to sending this photo to the reading service for draft extraction.</label>
+    <button disabled={!consent} className="button secondary" onClick={useDemoScan}>{t('flow.useDemo')}</button>
+    <label>{t('flow.photo')}<input disabled={!consent} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
+    <label>{t('flow.upload')}<input disabled={!consent} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
     {error && <p role="alert">{t(error)}</p>}
   </section>;
 }

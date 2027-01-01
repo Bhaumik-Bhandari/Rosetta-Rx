@@ -41,9 +41,10 @@ export const PATIENT_NAV_GROUPS = [
   {
     id: 'visits',
     labelKey: 'nav.visits',
-    to: '/booking',
-    prefixes: ['/booking', '/doctor-mode'],
+    to: '/visits',
+    prefixes: ['/visits', '/booking', '/doctor-mode'],
     tabs: [
+      { to: '/visits', labelKey: 'nav.book' },
       { to: '/booking', labelKey: 'nav.book' },
       { to: '/doctor-mode', labelKey: 'nav.showDoctor' },
     ],

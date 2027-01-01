@@ -5,9 +5,9 @@
  * @usedBy capture and review screens
  * @contract docs/CONTRACTS.md#ai-service-api
  */
-const configuredUrl = (import.meta.env.VITE_AI_URL || '').trim();
-const isLocalLoopbackAi = /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(configuredUrl);
-const baseUrl = isLocalLoopbackAi ? '' : configuredUrl.replace(/\/$/, '');
+import { apiRequest } from './apiClient.js';
+
+const baseUrl = (import.meta.env.VITE_AI_URL || '').replace(/\/$/, '');
 
 async function send(path, options) {
   const response = await fetch(`${baseUrl}${path}`, options);
@@ -16,10 +16,12 @@ async function send(path, options) {
   return body;
 }
 
-export function readPrescription(image) {
+export function readPrescription(image, patientId) {
   const form = new FormData();
+  form.append('patientId', patientId);
+  form.append('consent', 'true');
   form.append('image', image);
-  return send('/ocr/read', { method: 'POST', body: form });
+  return apiRequest('/read-photo', { method: 'POST', body: form });
 }
 
 export function parsePrescription(text) {

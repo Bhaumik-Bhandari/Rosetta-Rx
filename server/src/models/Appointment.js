@@ -5,6 +5,8 @@ const appointmentSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   patientId: { type: String, required: true, index: true },
   doctorId: { type: String, required: true },
+  doctorName: String,
+  samePhone: { type: Boolean, default: false },
   slotStart: { type: String, required: true },
   slotEnd: { type: String, required: true },
   mode: { type: String, enum: ['video', 'inperson'], required: true },
@@ -22,7 +24,7 @@ import { createMemoryModel } from '../memoryModel.js';
 
 export const Appointment = usingMemoryDb
   ? createMemoryModel('Appointment', {
-      defaults: { status: 'requested', version: 1 },
+      defaults: { samePhone: false, status: 'requested', version: 1 },
       timestamps: true,
       uniqueIndexes: [['id'], ['doctorId', 'slotStart']],
     })

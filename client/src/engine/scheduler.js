@@ -1,33 +1,43 @@
-/**
- * @file client/src/engine/scheduler.js - Assigns demo items to the four named slots.
- * @explain This prototype maps the supplied frequency fields to fixed display slots. When a demo interaction specifies spacing, it tries another slot and reports unresolved cases for human review.
- * @dependsOn shared/constants/enums.js
- * @usedBy safetyReport.js
- * @contract safetyReport schema
- */
+/** Preserve recorded demo slots. Flag spacing conflicts for review. */
 import { Slot, SLOT_TIMES } from '../../../shared/constants/enums.js';
 
 const defaults = { 1: ['morning'], 2: ['morning', 'night'], 3: ['morning', 'afternoon', 'night'], 4: Slot };
-const hour = (slot) => Number(SLOT_TIMES[slot]?.slice(0, 2));
-const gap = (a, b) => Math.min(Math.abs(hour(a) - hour(b)), 24 - Math.abs(hour(a) - hour(b)));
+const hour = (slot) => {
+  const [h, m] = SLOT_TIMES[slot].split(':').map(Number);
+  return h + m / 60;
+};
+const gap = (a, b) => {
+  const delta = Math.abs(hour(a) - hour(b));
+  return Math.min(delta, 24 - delta);
+};
 
 export function buildSchedule(items, interactions) {
-  const schedule = [];
-  const unresolved = [];
+  const schedule = [], unresolved = [];
   for (const item of items || []) {
-    const slots = item.dose?.pattern?.length ? item.dose.pattern : defaults[item.dose?.timesPerDay];
-    if (!slots || !slots.every((slot) => Slot.includes(slot))) {
+    if (item.status === 'stopped' || item.dose?.asNeeded) continue;
+    const count = item.dose?.timesPerDay;
+    const slots = item.dose?.pattern?.length ? item.dose.pattern : defaults[count];
+    if (!Number.isInteger(count) || count < 1 || count > 4 || !slots ||
+        slots.length !== count || new Set(slots).size !== count ||
+        !slots.every((slot) => Slot.includes(slot))) {
       unresolved.push({ itemId: item.id, reason: 'Frequency could not be mapped to demo slots.' });
       continue;
     }
-    const constraints = (interactions || []).filter((hit) => hit.spacingHours && hit.itemIds[1] === item.id);
-    for (const slot of slots) {
-      const fits = (candidate) => constraints.every((hit) => schedule.filter((entry) => entry.itemId === hit.itemIds[0]).every((entry) => gap(candidate, entry.slot) >= hit.spacingHours));
-      const selected = [slot, ...Slot.filter((candidate) => candidate !== slot).sort((a, b) => gap(a, slot) - gap(b, slot))].find(fits);
-      if (!selected) unresolved.push({ itemId: item.id, reason: 'cannot satisfy spacing; needs doctor or pharmacist review' });
-      const finalSlot = selected || slot;
-      schedule.push({ itemId: item.id, slot: finalSlot, time: SLOT_TIMES[finalSlot] });
+    for (const slot of slots) schedule.push({ itemId: item.id, slot, time: SLOT_TIMES[slot] });
+  }
+  const blocked = new Set();
+  for (const hit of interactions || []) {
+    if (!Number.isFinite(hit.spacingHours) || hit.spacingHours <= 0) continue;
+    const [a, b] = hit.itemIds;
+    const first = schedule.filter((row) => row.itemId === a);
+    const second = schedule.filter((row) => row.itemId === b);
+    if (first.some((x) => second.some((y) => gap(x.slot, y.slot) < hit.spacingHours))) {
+      blocked.add(a);
+      blocked.add(b);
     }
   }
-  return { schedule, unresolved };
+  for (const itemId of blocked) {
+    unresolved.push({ itemId, reason: 'Cannot satisfy spacing; needs doctor or pharmacist review.' });
+  }
+  return { schedule: schedule.filter((row) => !blocked.has(row.itemId)), unresolved };
 }
