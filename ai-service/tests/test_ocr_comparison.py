@@ -1,6 +1,4 @@
 """@file ai-service/tests/test_ocr_comparison.py - Checks OCR comparison.
-@owner A
-@author A (written with ChatGPT)
 @explain Synthetic text checks both engines and their selection.
 @dependsOn OCR readers and Pillow
 @usedBy pytest

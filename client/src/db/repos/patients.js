@@ -1,4 +1,4 @@
-/** @file client/src/db/repos/patients.js - Stores patients locally and queues new records for sync. @owner A @author A (written with ChatGPT during the foundation task) @explain Patient creation and its outbox entry share an IndexedDB transaction, so offline work cannot be lost between writes. Server reads can refresh the local cache when connected. @dependsOn db.js, meta.js, apiClient.js @usedBy patient screens @contract patient and change schemas @status real */
+/** @file client/src/db/repos/patients.js - Stores patients locally and queues new records for sync. @explain Patient creation and its outbox entry share an IndexedDB transaction, so offline work cannot be lost between writes. Server reads can refresh the local cache when connected. @dependsOn db.js, meta.js, apiClient.js @usedBy patient screens @contract patient and change schemas @status real */
 import { db } from '../db.js';
 import { nextDeviceClock } from './meta.js';
 import { apiRequest } from '../../services/apiClient.js';

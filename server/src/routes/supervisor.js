@@ -1,4 +1,4 @@
-/** @file server/src/routes/supervisor.js - Provides basic supervisor counts and sync activity. @owner A @author A (written with ChatGPT during the foundation task) @explain The dashboard aggregates demo record counts and the latest device change timestamp. It exposes counts only to supervisor accounts. @dependsOn Patient, Prescription, Conflict, Change models and role middleware @usedBy server/src/app.js @contract supervisor API in docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/routes/supervisor.js - Provides basic supervisor counts and sync activity. @explain The dashboard aggregates demo record counts and the latest device change timestamp. It exposes counts only to supervisor accounts. @dependsOn Patient, Prescription, Conflict, Change models and role middleware @usedBy server/src/app.js @contract supervisor API in docs/CONTRACTS.md @status real */
 import { Router } from 'express';
 import { Patient } from '../models/Patient.js';
 import { Prescription } from '../models/Prescription.js';

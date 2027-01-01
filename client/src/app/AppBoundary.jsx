@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/AppBoundary.jsx - Keeps a render failure recoverable.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The fallback offers a page reload. Local records remain in IndexedDB.
  * @dependsOn React and patient translations
  * @usedBy App.jsx

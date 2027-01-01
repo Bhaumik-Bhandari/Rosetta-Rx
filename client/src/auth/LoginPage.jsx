@@ -1,4 +1,4 @@
-/** @file client/src/auth/LoginPage.jsx - Signs in demo users and caches their sessions. @owner A @author A (written with ChatGPT during the foundation task) @explain Spatial Blood Lab login screen distributing brand context, floating review notes, sign-in card, quick-fill demo accounts, and a 3-step workflow bar across the viewport while keeping the 3D hero cell clear. @dependsOn apiClient.js, session.js, BloodstreamBackground, React Router @usedBy app/routes.jsx @contract auth API in docs/CONTRACTS.md @status real */
+/** @file client/src/auth/LoginPage.jsx - Signs in demo users and caches their sessions. @explain Spatial Blood Lab login screen distributing brand context, floating review notes, sign-in card, quick-fill demo accounts, and a 3-step workflow bar across the viewport while keeping the 3D hero cell clear. @dependsOn apiClient.js, session.js, BloodstreamBackground, React Router @usedBy app/routes.jsx @contract auth API in docs/CONTRACTS.md @status real */
 import { useTranslation } from 'react-i18next';
 import { LanguagePicker } from '../i18n/LanguagePicker.jsx';
 import { useState } from 'react';

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/capture/CapturePage.jsx - Saves a demo image and draft locally.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The image is saved before review so it remains available on the device.
  * @dependsOn Dexie, session service and React Router
  * @usedBy app/routes.jsx

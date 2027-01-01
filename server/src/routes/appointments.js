@@ -1,4 +1,4 @@
-/** @file server/src/routes/appointments.js - Lists doctors, slots, and role-scoped appointment requests. @owner A @author A (written with ChatGPT during the foundation task) @explain Patients can request a demo slot, doctors can see and update their requests, and the unique index rejects double booking. Appointment requests create an in-app notice for the doctor. @dependsOn Appointment, Slot, User, Patient models and booking service @usedBy server/src/app.js @contract shared/schemas/appointment.schema.json @status real @nextOwner B */
+/** @file server/src/routes/appointments.js - Lists doctors, slots, and role-scoped appointment requests. @explain Patients can request a demo slot, doctors can see and update their requests, and the unique index rejects double booking. Appointment requests create an in-app notice for the doctor. @dependsOn Appointment, Slot, User, Patient models and booking service @usedBy server/src/app.js @contract shared/schemas/appointment.schema.json @status real */
 import { Router } from 'express';
 import { Appointment } from '../models/Appointment.js';
 import { Slot } from '../models/Slot.js';

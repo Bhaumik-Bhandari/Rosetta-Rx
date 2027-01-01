@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/BagCheckPage.jsx - Temporary offline medicine bag checker without modifying saved prescriptions.
- * @owner A (interim; nextOwner C/D)
- * @author A (written with AI assistance)
  * @explain Lets patients add demo brands or unknown manual items into a temporary bag (persisted locally for pause/resume), asks before duplicating an identical box, and runs the offline safety engine to preview findings and unchecked items without saving.
  * @dependsOn db/repos/kb.js, engine/index.js, MedicineReport.jsx, react-i18next
  * @usedBy app/routes.jsx
@@ -57,7 +55,7 @@ export function BagCheckPage() {
   }, []);
 
   useEffect(() => {
-    try { globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(bag)); } catch { /* ignore quota errors */ }
+    try { globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(bag)); } catch {}
   }, [bag]);
 
   const filteredDrugs = useMemo(() => {

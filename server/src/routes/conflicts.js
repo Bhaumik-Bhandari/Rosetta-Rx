@@ -1,4 +1,4 @@
-/** @file server/src/routes/conflicts.js - Lists and resolves same-field sync conflicts. @owner A @author A (written with ChatGPT during the foundation task) @explain Only supervisors or users who can access the patient can list a conflict. Resolution applies the selected value to the patient and records who made the choice. @dependsOn Conflict and Patient models, auth and role middleware @usedBy server/src/app.js @contract shared/schemas/conflict.schema.json @status real @nextOwner B */
+/** @file server/src/routes/conflicts.js - Lists and resolves same-field sync conflicts. @explain Only supervisors or users who can access the patient can list a conflict. Resolution applies the selected value to the patient and records who made the choice. @dependsOn Conflict and Patient models, auth and role middleware @usedBy server/src/app.js @contract shared/schemas/conflict.schema.json @status real */
 import { Router } from 'express';
 import { Conflict } from '../models/Conflict.js';
 import { Patient } from '../models/Patient.js';

@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/syncService.js - Sends queued changes and refreshes patient data.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The client sends local changes in priority and clock order. It retains failed changes for retry and refreshes scoped patient timelines after a successful connection.
  * @dependsOn Dexie, API client, existing patient and sync endpoints
  * @usedBy Layout.jsx and RecordsPage.jsx

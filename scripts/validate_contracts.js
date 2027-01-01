@@ -1,7 +1,5 @@
 /**
  * @file    scripts/validate_contracts.js - Validates the documented JSON contract examples.
- * @owner   A
- * @author  A (written with ChatGPT during the foundation task)
  * @explain This script reads the JSON examples embedded in docs/CONTRACTS.md and checks each one against its matching schema. It catches documentation and schema drift before a teammate builds an API or screen on the wrong shape.
  * @dependsOn docs/CONTRACTS.md, shared/schemas/*.schema.json, shared/validate.js
  * @usedBy    Stage 1 contract check

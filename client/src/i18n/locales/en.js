@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/locales/en.js - English patient interface text.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These strings provide the fallback for patient screens. Clinical names and saved report values remain unchanged.
  * @dependsOn none
  * @usedBy i18n/index.js

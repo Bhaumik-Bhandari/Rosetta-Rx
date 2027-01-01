@@ -1,13 +1,9 @@
 /**
  * @file client/src/engine/__tests__/engine.test.js - Checks the demo engine against the supplied cases.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain These tests use only the illustrative knowledge-base rows from the brief. They show how the pure functions report duplicate totals, interactions, allergies, and spacing for review.
  * @dependsOn engine/index.js and generated demo JSON
  * @usedBy Vitest
  * @contract task brief sections 8.4 and 9.2
- * @status STUB v0 - owner C will deepen; keep exports
- * @nextOwner C
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/reminders/__tests__/browserReminders.test.js - Checks reminder timing.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Only recently due, unrecorded doses are eligible for browser reminders. Snoozed doses use their effective due time.
  * @dependsOn browserReminders.js and Vitest
  * @usedBy client test command

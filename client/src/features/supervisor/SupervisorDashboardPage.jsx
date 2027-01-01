@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/supervisor/SupervisorDashboardPage.jsx - Supervisor summary dashboard for demo record counts and sync status.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Shows aggregate patient, prescription, urgent-flag, and open-conflict counts plus the latest synced change timestamp for supervisor accounts.
  * @dependsOn apiClient.js, react-i18next
  * @usedBy app/routes.jsx

@@ -1,4 +1,4 @@
-/** @file client/src/features/patients/PatientForm.jsx - Captures a synthetic patient into the local outbox. @owner A @author A (written with ChatGPT during the foundation task) @explain The form collects basic fields and saves locally even without a network connection. The repository creates the UUID and sync change. @dependsOn patient repository @usedBy PatientsPage.jsx @contract shared/schemas/patient.schema.json @status real */
+/** @file client/src/features/patients/PatientForm.jsx - Captures a synthetic patient into the local outbox. @explain The form collects basic fields and saves locally even without a network connection. The repository creates the UUID and sync change. @dependsOn patient repository @usedBy PatientsPage.jsx @contract shared/schemas/patient.schema.json @status real */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createPatient } from '../../db/repos/patients.js';

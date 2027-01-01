@@ -1,7 +1,5 @@
 /**
  * @file server/tests/auditAccess.test.js - Checks history verification access.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain History verification must follow patient visibility. These tests use fictional accounts and an isolated database to check access.
  * @dependsOn Jest, Supertest, MongoMemoryServer and the API app
  * @usedBy npm test --workspace server

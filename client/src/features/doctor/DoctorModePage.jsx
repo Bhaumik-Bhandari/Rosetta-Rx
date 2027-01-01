@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/doctor/DoctorModePage.jsx - Patient share/consent setup and PIN-locked Doctor mode summary.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Lets patients choose what to share, confirm consent, set a demo PIN, and lock the app onto a single doctor summary screen until the PIN is entered. Never displays "safe" and keeps unverified visit notices explicit.
  * @dependsOn doctorMode.js, Dexie repositories, patientReport.js, safety messages
  * @usedBy app/routes.jsx
@@ -29,7 +27,6 @@ export function DoctorModePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  // Setup state
   const [patientId, setPatientId] = useState('');
   const [shares, setShares] = useState({ allergies: true, medicines: true, warnings: true, unchecked: true });
   const [question, setQuestion] = useState('');
@@ -40,7 +37,6 @@ export function DoctorModePage() {
   const [setupError, setSetupError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Unlock state
   const [unlockPin, setUnlockPin] = useState('');
   const [unlockError, setUnlockError] = useState('');
 

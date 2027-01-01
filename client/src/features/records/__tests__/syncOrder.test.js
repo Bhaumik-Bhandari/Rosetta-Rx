@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/__tests__/syncOrder.test.js - Checks pending change order.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The tests confirm priority and clock ordering. The test protects the patient records workflow.
  * @dependsOn Vitest and the patient records modules
  * @usedBy client test command

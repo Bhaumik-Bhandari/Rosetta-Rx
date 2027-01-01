@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/review/__tests__/readingLines.test.js - Checks editable reader suggestions.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Empty scans offer manual entry and parsed lines remain unconfirmed.
  * @dependsOn readingLines.js and Vitest
  * @usedBy client tests

@@ -1,4 +1,4 @@
-/** @file client/src/features/patients/PatientsPage.jsx - Lists cached patients and opens the create form. @owner A @author A (written with ChatGPT during the foundation task) @explain The page reads through the local repository so previously loaded patients remain available offline. Workers and supervisors can add fictional records to the outbox. @dependsOn patient repository, PatientForm, session service @usedBy app/routes.jsx @contract patient schema @status real */
+/** @file client/src/features/patients/PatientsPage.jsx - Lists cached patients and opens the create form. @explain The page reads through the local repository so previously loaded patients remain available offline. Workers and supervisors can add fictional records to the outbox. @dependsOn patient repository, PatientForm, session service @usedBy app/routes.jsx @contract patient schema @status real */
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

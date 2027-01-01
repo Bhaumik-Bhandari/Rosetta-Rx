@@ -1,1 +1,1 @@
-"""Owner: A. Groups the mock reading module."""
+"""Groups the mock reading module."""

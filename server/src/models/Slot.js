@@ -1,4 +1,4 @@
-/** @file server/src/models/Slot.js - Stores generated demo doctor availability. @owner A @author A (written with ChatGPT during the foundation task) @explain Slots are synthetic 30-minute openings tied to seeded doctors. The appointment unique index remains the final double-booking guard. @dependsOn mongoose @usedBy doctor availability route and seed script @contract appointment and doctor API in docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/models/Slot.js - Stores generated demo doctor availability. @explain Slots are synthetic 30-minute openings tied to seeded doctors. The appointment unique index remains the final double-booking guard. @dependsOn mongoose @usedBy doctor availability route and seed script @contract appointment and doctor API in docs/CONTRACTS.md @status real */
 import mongoose from 'mongoose';
 
 const slotSchema = new mongoose.Schema({

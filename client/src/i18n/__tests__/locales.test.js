@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/__tests__/locales.test.js - Checks patient locale coverage.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Draft translations retain the English keys and interpolation values. This keeps patient screens usable when the language changes.
  * @dependsOn locale files and i18n
  * @usedBy client test command

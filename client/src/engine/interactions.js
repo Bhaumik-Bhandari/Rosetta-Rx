@@ -1,12 +1,9 @@
 /**
  * @file client/src/engine/interactions.js - Looks up pairs in the supplied demo interaction rows.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain This lookup compares ingredient names against the provided illustrative rows. It returns the matching item ids so a review screen can show the source lines.
  * @dependsOn shared/constants/enums.js
  * @usedBy client/src/engine/safetyReport.js
  * @contract shared/schemas/safetyReport.schema.json
- * @status STUB v0 - owner C will deepen; keep exports
  */
 import { Severity } from '../../../shared/constants/enums.js';
 

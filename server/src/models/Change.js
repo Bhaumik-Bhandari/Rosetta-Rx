@@ -1,4 +1,4 @@
-/** @file server/src/models/Change.js - Stores idempotent sync changes and their patient hash-chain metadata. @owner A @author A (written with ChatGPT during the foundation task) @explain The unique change id makes repeated pushes safe. `patientId` and `cursor` support per-patient history verification and ordered pull requests. @dependsOn mongoose @usedBy sync service, audit route @contract shared/schemas/change.schema.json @status real @nextOwner B */
+/** @file server/src/models/Change.js - Stores idempotent sync changes and their patient hash-chain metadata. @explain The unique change id makes repeated pushes safe. `patientId` and `cursor` support per-patient history verification and ordered pull requests. @dependsOn mongoose @usedBy sync service, audit route @contract shared/schemas/change.schema.json @status real */
 import mongoose from 'mongoose';
 
 const changeSchema = new mongoose.Schema({

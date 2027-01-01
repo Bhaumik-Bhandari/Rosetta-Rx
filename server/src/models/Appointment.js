@@ -1,4 +1,4 @@
-/** @file server/src/models/Appointment.js - Stores demo appointment requests and status. @owner A @author A (written with ChatGPT during the foundation task) @explain UUID identifiers match client-created records, and the unique doctor/start pair prevents double booking. Status and notes stay in the same record for the thin prototype. @dependsOn mongoose @usedBy appointment route and booking service @contract shared/schemas/appointment.schema.json @status real @nextOwner B */
+/** @file server/src/models/Appointment.js - Stores demo appointment requests and status. @explain UUID identifiers match client-created records, and the unique doctor/start pair prevents double booking. Status and notes stay in the same record for the thin prototype. @dependsOn mongoose @usedBy appointment route and booking service @contract shared/schemas/appointment.schema.json @status real */
 import mongoose from 'mongoose';
 
 const appointmentSchema = new mongoose.Schema({

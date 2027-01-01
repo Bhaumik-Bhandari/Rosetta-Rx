@@ -1,12 +1,9 @@
 /**
  * @file client/src/engine/duplicates.js - Summarizes repeated demo ingredients and totals.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain This function multiplies the supplied strength and dose fields for each active item. It compares totals only with the illustrative limits in the supplied knowledge base.
  * @dependsOn supplied items and knowledge-base rows
  * @usedBy client/src/engine/safetyReport.js
  * @contract shared/schemas/safetyReport.schema.json
- * @status STUB v0 - owner C will deepen; keep exports
  */
 export function findDuplicates(items, _patient, kb) {
   const totals = new Map();

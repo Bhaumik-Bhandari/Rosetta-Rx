@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/NotFoundPage.jsx - Handles unknown application routes.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain An unknown link offers a route back to the signed-in home page.
  * @dependsOn React Router and patient translations
  * @usedBy app/routes.jsx

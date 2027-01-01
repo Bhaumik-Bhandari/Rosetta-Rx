@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/patients/PatientEditPage.jsx - Edits a cached patient record.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Simple mode presents one question at a time. Family edits stay on the device, and account edits enter the sync queue.
  * @dependsOn patient repositories, session service and QuestionSteps
  * @usedBy app/routes.jsx

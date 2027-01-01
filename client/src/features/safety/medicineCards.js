@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/medicineCards.js - Presents saved findings and schedule rows.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This module turns existing report fields into display cards. It preserves the report's findings and does not calculate medical limits or interactions.
  * @dependsOn messages.js and shared slot names
  * @usedBy MedicineReport.jsx

@@ -1,7 +1,5 @@
 /**
  * @file    shared/validate.js - Validates data against a shared JSON Schema.
- * @owner   A
- * @author  A (written with ChatGPT during the foundation task)
  * @explain This helper gives server routes and scripts one Ajv-based validation function. It returns validation details instead of throwing so callers can create the project's standard error response. Ajv validators are cached per schema object.
  * @dependsOn ajv, ajv-formats, prescription item and safety report schemas
  * @usedBy    scripts/validate_contracts.js, server request middleware

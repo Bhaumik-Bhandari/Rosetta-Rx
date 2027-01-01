@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/verifyHistory.js - Requests server history verification.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Only synchronized patient histories have a server hash chain. Local family profiles remain on the device.
  * @dependsOn familyProfiles.js and apiClient.js
  * @usedBy HistoryVerification.jsx

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/__tests__/capsuleMesh.test.js - Checks the decorative mesh.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The mesh contains finite positions, unit normals and material colours.
  * @dependsOn capsuleMesh.js and Vitest
  * @usedBy client test command

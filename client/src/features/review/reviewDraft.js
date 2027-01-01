@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/review/reviewDraft.js - Stores unfinished review edits locally.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Review snapshots stay in IndexedDB with the existing draft. Reopened lines require confirmation again.
  * @dependsOn Dexie
  * @usedBy ReviewPage.jsx

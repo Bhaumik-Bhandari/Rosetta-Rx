@@ -1,12 +1,9 @@
 /**
  * @file client/src/engine/doseParser.js - Parses the brief's simple frequency notation.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The parser recognizes only the listed patterns and returns null for unknown input. The caller can then mark the line unresolved for human review.
  * @dependsOn shared/constants/enums.js
  * @usedBy client/src/engine/index.js
  * @contract task brief section 9.2
- * @status STUB v0 - owner C will deepen; keep exports
  */
 import { PATTERN_ORDER, Slot } from '../../../shared/constants/enums.js';
 

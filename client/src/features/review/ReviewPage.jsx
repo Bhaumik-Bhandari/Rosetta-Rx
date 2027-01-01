@@ -1,13 +1,10 @@
 /**
  * @file client/src/features/review/ReviewPage.jsx - Reviews reader suggestions beside the saved image.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The screen asks the demo reader for suggestions and leaves every line pending. If it is unavailable, users can enter lines manually and confirm each one.
  * @dependsOn AI client, Dexie, demo knowledge base and engine
  * @usedBy app/routes.jsx
  * @contract prescription and prescriptionItem schemas
  * @status real
- * @nextOwner B
  */
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,4 +1,4 @@
-/** @file server/src/middleware/patientAccess.js - Shared role- and ownership-based patient access checks. @owner A @author A (written with AI assistance) @explain Centralizes patient scoping so patients, sync, conflicts, and audit verification refuse access to another user's patient ID consistently. @dependsOn Patient, Appointment, Share models @usedBy audit.js, sync.js @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/middleware/patientAccess.js - Shared role- and ownership-based patient access checks. @explain Centralizes patient scoping so patients, sync, conflicts, and audit verification refuse access to another user's patient ID consistently. @dependsOn Patient, Appointment, Share models @usedBy audit.js, sync.js @contract docs/CONTRACTS.md @status real */
 import { Patient } from '../models/Patient.js';
 import { Appointment } from '../models/Appointment.js';
 import { Share } from '../models/Share.js';
@@ -20,7 +20,7 @@ export async function canAccessPatient(user, patient) {
 
 export async function accessiblePatientIds(user) {
   if (!user) return [];
-  if (user.role === 'supervisor') return null; // unrestricted
+  if (user.role === 'supervisor') return null;
   if (user.role === 'worker') return Patient.find({ createdBy: user.id }).distinct('id');
   if (user.role === 'patient') return user.patientId ? [user.patientId] : [];
   if (user.role === 'doctor') {

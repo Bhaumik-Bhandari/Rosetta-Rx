@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/booking/BookingPage.jsx - Patient demo doctor discovery and appointment booking screen.
- * @owner A (interim; nextOwner B)
- * @author A (written with AI assistance)
  * @explain Lets patients browse fictional demo doctors, inspect open slots by date, book an appointment (handling 409 double-booking), and see upcoming booked visits as an in-app reminder.
  * @dependsOn apiClient.js, react-i18next
  * @usedBy app/routes.jsx

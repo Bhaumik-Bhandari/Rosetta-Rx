@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/SyncChip.jsx - Shows connection and pending changes.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The authenticated shell links to sync details. Login shows the same status without a link.
  * @dependsOn Dexie, browser events and React Router
  * @usedBy Layout.jsx and LoginPage.jsx

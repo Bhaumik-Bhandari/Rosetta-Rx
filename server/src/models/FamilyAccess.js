@@ -1,4 +1,4 @@
-/** @file server/src/models/FamilyAccess.js - Stores patient-granted caregiver access records. @owner A @author A (written with AI assistance) @explain Allows a patient to invite a caregiver account and withdraw access immediately on the server. @dependsOn mongoose, memoryModel @usedBy server/src/routes/family.js @contract Agent Guide F12 @status real */
+/** @file server/src/models/FamilyAccess.js - Stores patient-granted caregiver access records. @explain Allows a patient to invite a caregiver account and withdraw access immediately on the server. @dependsOn mongoose, memoryModel @usedBy server/src/routes/family.js @contract Agent Guide F12 @status real */
 import mongoose from 'mongoose';
 import { usingMemoryDb } from '../db.js';
 import { createMemoryModel } from '../memoryModel.js';

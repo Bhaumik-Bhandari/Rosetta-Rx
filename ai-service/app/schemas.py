@@ -1,4 +1,4 @@
-"""Owner: A. Defines input fields for the demo API."""
+"""Defines input fields for the demo API."""
 from pydantic import BaseModel, Field
 
 class TextRequest(BaseModel):

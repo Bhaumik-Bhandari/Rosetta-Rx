@@ -1,4 +1,4 @@
-/** @file client/src/app/Guards.jsx - Protects app pages with the cached login session. @owner A @author A (written with ChatGPT during the foundation task) @explain A protected route redirects to the login page if the stored session has expired or is missing. @dependsOn react-router-dom, auth/session.js @usedBy app/routes.jsx @contract none @status real */
+/** @file client/src/app/Guards.jsx - Protects app pages with the cached login session. @explain A protected route redirects to the login page if the stored session has expired or is missing. @dependsOn react-router-dom, auth/session.js @usedBy app/routes.jsx @contract none @status real */
 import { Navigate, useLocation } from 'react-router-dom';
 import { getSession } from '../auth/session.js';
 import { useEffect, useState } from 'react';

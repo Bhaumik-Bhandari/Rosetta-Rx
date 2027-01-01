@@ -39,9 +39,6 @@
   to { opacity: 1; }
 }
 
-/* ============================================================================
-   Seamless Blood Lab Login (harmonized obsidian-burgundy-pearl palette)
-   ============================================================================ */
 @keyframes loginSettle {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }

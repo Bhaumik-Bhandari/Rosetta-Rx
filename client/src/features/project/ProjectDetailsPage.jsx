@@ -90,7 +90,6 @@ export function ProjectDetailsPage() {
     try {
       window.sessionStorage.setItem('ml_return_to_dock', '1');
     } catch {
-      // ignore storage errors
     }
     window.setTimeout(() => {
       navigate('/', { state: { seamless: true, returnToDock: true } });
@@ -106,7 +105,6 @@ export function ProjectDetailsPage() {
     try {
       window.sessionStorage.setItem('ml_return_to_dock', '1');
     } catch {
-      // ignore storage errors
     }
     window.scrollTo(0, 0);
     navigate('/team', { state: { seamless: true } });
@@ -144,7 +142,6 @@ export function ProjectDetailsPage() {
       </header>
 
       <main className="proj-main">
-        {/* Row 1: Editorial Bento Hero Split (7 / 5) */}
         <section className="proj-bento proj-hero-grid" aria-labelledby="proj-title">
           <article className="proj-card proj-hero-copy span-7">
             <p className="proj-kicker">Project overview · Offline-first care workspace</p>
@@ -171,7 +168,6 @@ export function ProjectDetailsPage() {
           </figure>
         </section>
 
-        {/* Row 2: What Rosetta Rx Does — Asymmetric BoardUI Bento */}
         <section className="proj-section" aria-labelledby="proj-what-heading">
           <div className="proj-section-head">
             <h2 id="proj-what-heading">What Rosetta Rx does</h2>
@@ -189,7 +185,6 @@ export function ProjectDetailsPage() {
           </div>
         </section>
 
-        {/* Row 3: Why It Is Different */}
         <section className="proj-section" aria-labelledby="proj-diff-heading">
           <div className="proj-section-head">
             <h2 id="proj-diff-heading">Why it is different</h2>
@@ -211,7 +206,6 @@ export function ProjectDetailsPage() {
           </div>
         </section>
 
-        {/* Row 4: Roles built into the workspace */}
         <section className="proj-section" aria-labelledby="proj-roles-heading">
           <div className="proj-section-head">
             <h2 id="proj-roles-heading">Built for the people around each prescription</h2>
@@ -227,7 +221,6 @@ export function ProjectDetailsPage() {
           </div>
         </section>
 
-        {/* Row 5: Quiet honesty note */}
         <section className="proj-card proj-note-band">
           <div>
             <h2>Decision support, never a replacement for clinical care</h2>

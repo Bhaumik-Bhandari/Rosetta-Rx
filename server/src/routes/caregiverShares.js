@@ -1,7 +1,5 @@
 /**
  * @file server/src/routes/caregiverShares.js - Manages consented caregiver views.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Patients can grant and revoke an online, read-only view for another demo patient account. Every view checks consent and expiry on the server.
  * @dependsOn Share, Patient, Prescription, User and auth middleware
  * @usedBy server/src/app.js

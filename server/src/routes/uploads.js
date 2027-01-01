@@ -1,4 +1,4 @@
-/** @file server/src/routes/uploads.js - Stores bounded prescription image uploads. @owner A @author A (written with ChatGPT during the foundation task) @explain Multer accepts only common image formats and caps each file at five megabytes. The endpoint returns an opaque reference and never logs image bytes or names. @dependsOn multer and server config @usedBy server/src/app.js @contract uploads API in docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/routes/uploads.js - Stores bounded prescription image uploads. @explain Multer accepts only common image formats and caps each file at five megabytes. The endpoint returns an opaque reference and never logs image bytes or names. @dependsOn multer and server config @usedBy server/src/app.js @contract uploads API in docs/CONTRACTS.md @status real */
 import { Router } from 'express';
 import multer from 'multer';
 import { randomUUID } from 'node:crypto';

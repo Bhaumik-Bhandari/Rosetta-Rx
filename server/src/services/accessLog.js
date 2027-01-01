@@ -1,4 +1,4 @@
-/** @file server/src/services/accessLog.js - Records scrubbed access and privacy events. @owner A @author A (written with AI assistance) @explain Centralizes best-effort access log writes without throwing on non-critical audit errors or storing private clinical content. @dependsOn AccessLog model @usedBy auth, patients, audit, family, privacy routes @contract Agent Guide F15 @status real */
+/** @file server/src/services/accessLog.js - Records scrubbed access and privacy events. @explain Centralizes best-effort access log writes without throwing on non-critical audit errors or storing private clinical content. @dependsOn AccessLog model @usedBy auth, patients, audit, family, privacy routes @contract Agent Guide F15 @status real */
 import { randomUUID } from 'node:crypto';
 import { AccessLog } from '../models/AccessLog.js';
 

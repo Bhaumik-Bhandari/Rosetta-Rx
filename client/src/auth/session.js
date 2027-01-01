@@ -1,4 +1,4 @@
-/** @file client/src/auth/session.js - Caches a fixed-expiry login session in Dexie. @owner A @author A (written with ChatGPT during the foundation task) @explain The session stores the token and user in IndexedDB rather than localStorage. Expired sessions are deleted before the app returns them. @dependsOn client/src/db/db.js @usedBy LoginPage, Guards, Layout, API client @contract none @status real */
+/** @file client/src/auth/session.js - Caches a fixed-expiry login session in Dexie. @explain The session stores the token and user in IndexedDB rather than localStorage. Expired sessions are deleted before the app returns them. @dependsOn client/src/db/db.js @usedBy LoginPage, Guards, Layout, API client @contract none @status real */
 import { db } from '../db/db.js';
 
 const SESSION_KEY = 'session';

@@ -389,7 +389,6 @@ export function TeamMembersPage() {
           try {
             e.target.setPointerCapture(e.pointerId);
           } catch {
-            // ignore pointer capture failure
           }
         }
         setIsDragging(true);
@@ -577,7 +576,6 @@ export function TeamMembersPage() {
     try {
       window.sessionStorage.setItem('ml_return_to_dock', '1');
     } catch {
-      // ignore storage errors
     }
     setLeaving(true);
     leaveTimerRef.current = window.setTimeout(() => {

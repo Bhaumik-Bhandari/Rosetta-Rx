@@ -1,7 +1,5 @@
 /**
  * @file    shared/constants/enums.js - Shared enum values and schedule defaults.
- * @owner   A
- * @author  A (written with ChatGPT during the foundation task)
  * @explain This module exports the exact values used by the schemas and UI. Keeping them here prevents client and server code from inventing slightly different spellings. Four-part frequency patterns add evening before night.
  * @dependsOn none
  * @usedBy    shared schemas, client engine, server routes

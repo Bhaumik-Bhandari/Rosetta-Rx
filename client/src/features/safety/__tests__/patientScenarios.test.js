@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/__tests__/patientScenarios.test.js - Checks the four saved demo cases.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These cases reuse the unverified demo knowledge base. They check the saved reports and a combined prescription view.
  * @dependsOn generated patient scenarios, safety engine, patientReport.js
  * @usedBy npm test

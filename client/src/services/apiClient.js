@@ -1,4 +1,4 @@
-/** @file client/src/services/apiClient.js - Sends authenticated requests to the Express API. @owner A @author A (written with ChatGPT during the foundation task) @explain This wrapper adds the cached bearer token and turns API errors into readable exceptions. The base URL can be changed in the client environment file. @dependsOn auth/session.js @usedBy login and client repositories @contract docs/CONTRACTS.md @status real */
+/** @file client/src/services/apiClient.js - Sends authenticated requests to the Express API. @explain This wrapper adds the cached bearer token and turns API errors into readable exceptions. The base URL can be changed in the client environment file. @dependsOn auth/session.js @usedBy login and client repositories @contract docs/CONTRACTS.md @status real */
 import { getSession } from '../auth/session.js';
 
 const configuredUrl = (import.meta.env.VITE_API_URL || '').trim();

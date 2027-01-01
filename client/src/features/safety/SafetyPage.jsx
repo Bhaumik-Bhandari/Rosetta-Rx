@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/SafetyPage.jsx - Displays one saved report in patient language.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The page reads the saved prescription and uses the same cards and schedule as My medicines. This keeps the explanation consistent with the patient view.
  * @dependsOn prescription and knowledge base repositories, MedicineReport.jsx
  * @usedBy app/routes.jsx

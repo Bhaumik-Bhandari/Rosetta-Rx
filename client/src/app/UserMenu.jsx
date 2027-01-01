@@ -1,6 +1,5 @@
 /**
  * @file client/src/app/UserMenu.jsx - Circular avatar dropdown containing account settings, caregiver access, sync status, and sign out.
- * @owner A
  * @explain Replaces standalone Settings, role text, and Sign out controls in the topbar with a compact,
  * keyboard-accessible circular user menu.
  */

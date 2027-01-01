@@ -1,4 +1,4 @@
-/* Owner: A | Styles the local demo QR card and its print view. */
+/* Styles the local demo QR card and its print view. */
 .qr-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0; padding: 1rem; border: 1px solid #cbd5d1; border-radius: 0.5rem; background: #f7faf9; color: #18312e; line-height: 1.5; }
 .qr-print img { display: block; width: min(100%, 20rem); height: auto; background: #ffffff; padding: 0.5rem; border: 1px solid #cbd5d1; border-radius: 0.5rem; }
 .rx-shell.rx-has-video .qr-preview { background: rgba(8, 16, 23, 0.65); color: #e2e8f0; border-color: rgba(255, 255, 255, 0.2); }

@@ -1,4 +1,4 @@
-/** @file server/src/routes/family.js - Manages patient-controlled caregiver invites and withdrawals. @owner A @author A (written with AI assistance) @explain Patients can invite an existing account by email to view a daily summary and can withdraw access immediately. Only the owning patient can manage their grants. @dependsOn FamilyAccess, User, Patient models and auth middleware @usedBy server/src/app.js @contract Agent Guide F12 @status real */
+/** @file server/src/routes/family.js - Manages patient-controlled caregiver invites and withdrawals. @explain Patients can invite an existing account by email to view a daily summary and can withdraw access immediately. Only the owning patient can manage their grants. @dependsOn FamilyAccess, User, Patient models and auth middleware @usedBy server/src/app.js @contract Agent Guide F12 @status real */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { FamilyAccess } from '../models/FamilyAccess.js';

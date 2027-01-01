@@ -1,4 +1,4 @@
-/** @file server/src/models/AccessLog.js - Stores scrubbed privacy and access audit entries. @owner A @author A (written with AI assistance) @explain Records who accessed or changed patient records, consents, caregiver grants, or account deletion without storing passwords, tokens, or prescription text. @dependsOn mongoose, memoryModel @usedBy accessLog service and privacy/family/patient/audit routes @contract Agent Guide F15 @status real */
+/** @file server/src/models/AccessLog.js - Stores scrubbed privacy and access audit entries. @explain Records who accessed or changed patient records, consents, caregiver grants, or account deletion without storing passwords, tokens, or prescription text. @dependsOn mongoose, memoryModel @usedBy accessLog service and privacy/family/patient/audit routes @contract Agent Guide F15 @status real */
 import mongoose from 'mongoose';
 import { usingMemoryDb } from '../db.js';
 import { createMemoryModel } from '../memoryModel.js';

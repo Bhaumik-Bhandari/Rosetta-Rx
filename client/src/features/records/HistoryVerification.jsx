@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/HistoryVerification.jsx - Shows history verification results.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The patient can check the server hash chain from Records. Offline and local-only profiles receive a clear explanation.
  * @dependsOn verifyHistory.js and react-i18next
  * @usedBy RecordsPage.jsx

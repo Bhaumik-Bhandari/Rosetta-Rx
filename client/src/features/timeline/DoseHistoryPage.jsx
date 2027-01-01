@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/timeline/DoseHistoryPage.jsx - Shows recorded local dose actions.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The history reads saved dose logs for the selected patient. The date range can be changed on the device.
  * @dependsOn patient repositories, dose logs and doseHistory.js
  * @usedBy app/routes.jsx

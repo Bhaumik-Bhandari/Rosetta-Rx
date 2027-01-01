@@ -1,1 +1,1 @@
-"""Owner: A. Marks the local demo service package."""
+"""Marks the local demo service package."""

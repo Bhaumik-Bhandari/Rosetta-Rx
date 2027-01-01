@@ -1,4 +1,4 @@
-/** @file client/src/features/patients/PatientDetail.jsx - Displays a patient from IndexedDB. @owner A @author A (written with ChatGPT during the foundation task) @explain The detail view reads the same local record as the list, so it works after an offline reload. @dependsOn patient repository and React Router @usedBy app/routes.jsx @contract shared/schemas/patient.schema.json @status real */
+/** @file client/src/features/patients/PatientDetail.jsx - Displays a patient from IndexedDB. @explain The detail view reads the same local record as the list, so it works after an offline reload. @dependsOn patient repository and React Router @usedBy app/routes.jsx @contract shared/schemas/patient.schema.json @status real */
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

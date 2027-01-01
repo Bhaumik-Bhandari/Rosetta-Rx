@@ -1,4 +1,4 @@
-/** @file client/src/app/routes.jsx - Maps URLs to login, patient and role placeholder screens. @owner A @author A (written with ChatGPT during the foundation task) @explain Public login and protected screens share a role-aware route table. Patient navigation starts at Today and future screens remain clear placeholders. @dependsOn React Router, Layout, Guards, LoginPage, TodayPage and patient feature @usedBy client/src/App.jsx @contract DoseLog and shared client records @status real */
+/** @file client/src/app/routes.jsx - Maps URLs to login, patient and role placeholder screens. @explain Public login and protected screens share a role-aware route table. Patient navigation starts at Today and future screens remain clear placeholders. @dependsOn React Router, Layout, Guards, LoginPage, TodayPage and patient feature @usedBy client/src/App.jsx @contract DoseLog and shared client records @status real */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

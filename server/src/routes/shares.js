@@ -1,4 +1,4 @@
-/** @file server/src/routes/shares.js - Creates and removes patient-authorized doctor shares. @owner A @author A (written with ChatGPT during the foundation task) @explain A patient can grant a doctor case access and later revoke it. Share records are unique per patient and doctor. @dependsOn Share, Patient, User models and auth middleware @usedBy server/src/app.js @contract shares API in docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/routes/shares.js - Creates and removes patient-authorized doctor shares. @explain A patient can grant a doctor case access and later revoke it. Share records are unique per patient and doctor. @dependsOn Share, Patient, User models and auth middleware @usedBy server/src/app.js @contract shares API in docs/CONTRACTS.md @status real */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Share } from '../models/Share.js';

@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/kb.js - Loads the generated demo knowledge base into IndexedDB.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The browser reads the generated JSON once and stores it in Dexie. Later screens can read the same rows while offline. Every supplied row remains marked unverified.
  * @dependsOn db.js and client/public/data JSON files
  * @usedBy client/src/main.jsx and future prescription screens

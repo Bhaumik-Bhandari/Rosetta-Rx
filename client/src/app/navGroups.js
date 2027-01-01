@@ -1,6 +1,5 @@
 /**
  * @file client/src/app/navGroups.js - Defines grouped patient navigation and avatar helpers.
- * @owner A
  * @explain Keeps topbar navigation calm by grouping Today, My medicines, and Bag check under Health,
  * record views under Records, and visit tools under Visits. Removes Family and Settings from the primary
  * patient bar (Settings and Caregiver access live in the circular user menu; Caregiver access is also

@@ -1,7 +1,5 @@
 /**
  * @file server/src/seed/patientScenarios.js - Adds the four fictional patient examples.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This seed adds a saved demo prescription only when the matching demo patient has none. Reports are generated from the existing unverified demo knowledge base.
  * @dependsOn patient-scenarios.json, Patient and Prescription models
  * @usedBy seed.js

@@ -1,6 +1,4 @@
 """@file ai-service/training/make_demo_scan.py - Creates a fictional scan fixture.
-@owner A
-@author A (written with ChatGPT)
 @explain The image uses existing demo text for repeatable OCR checks.
 @dependsOn Pillow
 @usedBy manual patient scan tests

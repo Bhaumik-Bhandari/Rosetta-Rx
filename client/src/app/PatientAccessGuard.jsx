@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/PatientAccessGuard.jsx - Guards cached patient links.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Direct links must pass the same account check as the patient list. Prescription links use the patient ID on the saved record.
  * @dependsOn React Router, Dexie and patient repository
  * @usedBy app/routes.jsx

@@ -1,4 +1,4 @@
-/* Owner: A | explain: Styles the demo schedule table and its printed view. Print output hides navigation and keeps the report readable. */
+/* explain: Styles the demo schedule table and its printed view. Print output hides navigation and keeps the report readable. */
 .schedule-print table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 .schedule-print th, .schedule-print td { border: 1px solid #94a3b8; padding: .65rem; text-align: left; }
 @media print {

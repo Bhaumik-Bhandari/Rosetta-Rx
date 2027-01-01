@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/__tests__/familyProfiles.test.js - Checks local profile selection.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The tests exercise profile creation and switching with in-memory storage. The selected profile falls back to the account profile when unavailable.
  * @dependsOn familyProfiles.js and Vitest
  * @usedBy client test command

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/doctor/DoctorDashboardPage.jsx - Demo doctor inbox, case view, and visit notes screen.
- * @owner A (interim; nextOwner B)
- * @author A (written with AI assistance)
  * @explain Signed-in demo doctors view scoped appointment requests, notifications, and shared patient records, inspect saved demo safety findings, update appointment status, and record unverified visit notes. Never displays "safe".
  * @dependsOn apiClient.js, doctorDashboard.js, medicineCards.js
  * @usedBy app/routes.jsx

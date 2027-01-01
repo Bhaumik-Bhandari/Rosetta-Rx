@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/__tests__/MedicineReport.test.jsx - Checks the rendered patient report.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This test renders the patient report with a fictional saved schedule. It checks the visible labels and disabled sharing control.
  * @dependsOn MedicineReport.jsx, React server rendering, Vitest
  * @usedBy npm test

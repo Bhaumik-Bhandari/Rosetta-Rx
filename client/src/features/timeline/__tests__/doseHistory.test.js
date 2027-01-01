@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/timeline/__tests__/doseHistory.test.js - Checks local history grouping.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The tests cover calendar boundaries and missing saved names.
  * @dependsOn doseHistory.js and Vitest
  * @usedBy client tests

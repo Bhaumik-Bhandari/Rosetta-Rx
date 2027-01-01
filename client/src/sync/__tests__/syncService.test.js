@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/__tests__/syncService.test.js - Exercises the local sync queue.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain In-memory tables and a simulated API let the queue run without a browser. The tests check ordering, acknowledgements and retry behavior.
  * @dependsOn syncService.js and Vitest
  * @usedBy client test command

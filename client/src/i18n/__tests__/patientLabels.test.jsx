@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/__tests__/patientLabels.test.jsx - Checks translated display labels.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This test renders the login labels and language picker in the selected language.
  * @dependsOn LoginPage.jsx, LanguagePicker.jsx and locale resources
  * @usedBy client tests

@@ -1,4 +1,4 @@
-# Owner: A | explain: Shares basic whitespace and line-ending rules across editors. Consistent formatting makes changes easier for the team to review.
+# explain: Shares basic whitespace and line-ending rules across editors. Consistent formatting makes changes easier for the team to review.
 root = true
 
 [*]

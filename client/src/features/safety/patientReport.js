@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/patientReport.js - Combines saved prescriptions for display.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The existing safety engine can review more than one prescription. This helper uses that output for the patient view and keeps each schedule row with its prescription.
  * @dependsOn client/src/engine/index.js
  * @usedBy MedicinesPage.jsx and TodayPage.jsx

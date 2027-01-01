@@ -1,4 +1,4 @@
-/** @file server/src/routes/auth.js - Handles demo user login and current-user lookup. @owner A @author A (written with ChatGPT during the foundation task) @explain Login compares the supplied password with a bcrypt hash and issues a short-lived JWT. The route never returns the stored password hash. @dependsOn Express, bcryptjs, jsonwebtoken, User model @usedBy server/src/app.js @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/routes/auth.js - Handles demo user login and current-user lookup. @explain Login compares the supplied password with a bcrypt hash and issues a short-lived JWT. The route never returns the stored password hash. @dependsOn Express, bcryptjs, jsonwebtoken, User model @usedBy server/src/app.js @contract docs/CONTRACTS.md @status real */
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';

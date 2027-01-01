@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/qr/cardText.js - Formats a local demo card.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The card uses confirmed saved lines. The patient name is included only when selected.
  * @dependsOn confirmed prescription data
  * @usedBy QrCardPage.jsx

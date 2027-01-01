@@ -1,13 +1,9 @@
 /**
  * @file client/src/services/aiClient.js - Calls the local demo reading service.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The browser sends a selected demo image directly to the mock reader. Failed requests are returned to the review screen so manual entry remains available.
  * @dependsOn FastAPI demo service
  * @usedBy capture and review screens
  * @contract docs/CONTRACTS.md#ai-service-api
- * @status STUB v0 - owner B will maintain the client integration
- * @nextOwner B
  */
 const configuredUrl = (import.meta.env.VITE_AI_URL || '').trim();
 const isLocalLoopbackAi = /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(configuredUrl);

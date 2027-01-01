@@ -1,4 +1,4 @@
-/** @file server/eslint.config.js - Enables basic ESLint checks for server modules and tests. @owner A @author A (written with ChatGPT during the foundation task) @explain The config checks modern JavaScript syntax and catches unused names and undefined variables. Node and Jest globals are declared for the server test files. @dependsOn ESLint @usedBy npm run lint --workspace server @contract none @status real @nextOwner B */
+/** @file server/eslint.config.js - Enables basic ESLint checks for server modules and tests. @explain The config checks modern JavaScript syntax and catches unused names and undefined variables. Node and Jest globals are declared for the server test files. @dependsOn ESLint @usedBy npm run lint --workspace server @contract none @status real */
 export default [{
   files: ['**/*.js'],
   languageOptions: {

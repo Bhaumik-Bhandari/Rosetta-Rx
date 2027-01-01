@@ -1,4 +1,4 @@
-"""Owner: A. Reads the supplied demo drug names and aliases."""
+"""Reads the supplied demo drug names and aliases."""
 import csv
 from app.config import DRUGS_CSV
 

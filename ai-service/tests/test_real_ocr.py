@@ -1,6 +1,4 @@
 """@file ai-service/tests/test_real_ocr.py - Exercises the optional CPU reader.
-@owner A
-@author A (written with ChatGPT)
 @explain Images are drawn from existing fictional demo text.
 @dependsOn RapidOCR, Pillow and the OCR endpoint
 @usedBy pytest

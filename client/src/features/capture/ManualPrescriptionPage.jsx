@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/capture/ManualPrescriptionPage.jsx - Creates a reviewed demo prescription locally.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The form selects only supplied demo rows and asks the user to confirm each line. Saving calculates the local demo report and queues the prescription for sync.
  * @dependsOn knowledge-base repository, engine, Dexie, session service
  * @usedBy app/routes.jsx

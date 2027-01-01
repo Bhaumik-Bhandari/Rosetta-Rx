@@ -1,4 +1,4 @@
-/** @file server/src/config/index.js - Reads server settings from the environment. @owner A @author A (written with ChatGPT during the foundation task) @explain This module centralizes ports, CORS, JWT, and upload settings so routes do not read process.env directly. It supplies safe local defaults but requires a non-default JWT secret outside demo mode. @dependsOn dotenv @usedBy server/src/index.js, server/src/db.js, server/src/app.js @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/config/index.js - Reads server settings from the environment. @explain This module centralizes ports, CORS, JWT, and upload settings so routes do not read process.env directly. It supplies safe local defaults but requires a non-default JWT secret outside demo mode. @dependsOn dotenv @usedBy server/src/index.js, server/src/db.js, server/src/app.js @contract docs/CONTRACTS.md @status real */
 import dotenv from 'dotenv';
 import { fileURLToPath, URL } from 'node:url';
 

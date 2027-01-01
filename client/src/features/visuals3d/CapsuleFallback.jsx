@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/CapsuleFallback.jsx - Draws a static capsule illustration.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This decorative image remains available when 3D rendering or motion is unavailable. It carries no medical information.
  * @dependsOn React
  * @usedBy MedicineIllustration.jsx and CapsuleScene.jsx

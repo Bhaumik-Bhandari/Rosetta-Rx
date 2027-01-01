@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/ConflictsPage.jsx - Resolves patient field conflicts.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A person chooses a saved value or enters another one. The existing endpoint records the choice, and a new local change carries a custom value.
  * @dependsOn conflict endpoint, patientEdits.js, sync service
  * @usedBy app/routes.jsx and RecordsPage.jsx

@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/doseLogs.js - Stores local dose actions for the patient Today screen.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Dose actions are written to IndexedDB so taken status survives an offline reload. This repository deliberately does not add them to the sync outbox.
  * @dependsOn client/src/db/db.js
  * @usedBy client/src/features/today/TodayPage.jsx

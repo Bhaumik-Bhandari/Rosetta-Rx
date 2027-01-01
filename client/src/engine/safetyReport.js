@@ -1,12 +1,9 @@
 /**
  * @file client/src/engine/safetyReport.js - Composes the demo checks into a report.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain This function combines the supplied illustrative checks for all active items. Missing data is surfaced for human review and the result is decision support only.
  * @dependsOn duplicates.js, interactions.js, scheduler.js, shared enums
  * @usedBy engine/index.js and safety screens
  * @contract safetyReport schema
- * @status STUB v0 - owner C will deepen; keep exports
  */
 import { Severity } from '../../../shared/constants/enums.js';
 import { findDuplicates } from './duplicates.js';

@@ -1,4 +1,4 @@
-/** @file server/src/routes/sync.js - Pushes and pulls ordered device changes. @owner A @author A (written with ChatGPT during the foundation task) @explain The push path acknowledges duplicate ids, applies independent patient-field edits, and opens conflicts for stale same-field edits. Accepted changes are appended to a server hash chain in urgent, normal, then bulk priority order. @dependsOn Change and Conflict models, Patient model, hashChain service @usedBy server/src/app.js @contract shared/schemas/change.schema.json @status real @nextOwner B */
+/** @file server/src/routes/sync.js - Pushes and pulls ordered device changes. @explain The push path acknowledges duplicate ids, applies independent patient-field edits, and opens conflicts for stale same-field edits. Accepted changes are appended to a server hash chain in urgent, normal, then bulk priority order. @dependsOn Change and Conflict models, Patient model, hashChain service @usedBy server/src/app.js @contract shared/schemas/change.schema.json @status real */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { authenticate } from '../middleware/auth.js';

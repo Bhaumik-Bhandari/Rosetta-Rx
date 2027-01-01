@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/today/DoseActions.jsx - Records local schedule actions.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Each scheduled row offers local recording and an undo for a saved action.
  * @dependsOn react-i18next
  * @usedBy TodayPage.jsx

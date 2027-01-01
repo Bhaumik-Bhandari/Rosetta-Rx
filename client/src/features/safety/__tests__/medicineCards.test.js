@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/__tests__/medicineCards.test.js - Checks patient report presentation.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The examples use fictional report values. They check labels, wording and grouping without changing the safety engine.
  * @dependsOn medicineCards.js, Vitest
  * @usedBy npm test

@@ -1,4 +1,4 @@
-/** @file client/src/db/db.js - Defines the versioned offline database. @owner A @author A (written with ChatGPT during the foundation task) @explain Dexie stores patient and prescription records, image blobs, sync outbox entries, conflicts, appointments, notifications, knowledge-base rows, metadata, and local dose logs. Version 2 adds an empty dose log table for existing installs. @dependsOn Dexie @usedBy client repositories, session, sync status and Today @contract shared schemas and docs/CONTRACTS.md @status real */
+/** @file client/src/db/db.js - Defines the versioned offline database. @explain Dexie stores patient and prescription records, image blobs, sync outbox entries, conflicts, appointments, notifications, knowledge-base rows, metadata, and local dose logs. Version 2 adds an empty dose log table for existing installs. @dependsOn Dexie @usedBy client repositories, session, sync status and Today @contract shared schemas and docs/CONTRACTS.md @status real */
 import Dexie from 'dexie';
 
 export const db = new Dexie('rosetta-rx');

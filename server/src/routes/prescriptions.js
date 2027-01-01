@@ -1,4 +1,4 @@
-/** @file server/src/routes/prescriptions.js - Creates and retrieves scoped prescription records. @owner A @author A (written with ChatGPT during the foundation task) @explain A prescription can be created only by a signed-in worker, patient, or doctor. Its body is checked against the shared schema and patient access is checked before returning it. @dependsOn Prescription and Patient models, auth middleware, shared schemas @usedBy server/src/app.js @contract shared/schemas/prescription.schema.json @status real @nextOwner B */
+/** @file server/src/routes/prescriptions.js - Creates and retrieves scoped prescription records. @explain A prescription can be created only by a signed-in worker, patient, or doctor. Its body is checked against the shared schema and patient access is checked before returning it. @dependsOn Prescription and Patient models, auth middleware, shared schemas @usedBy server/src/app.js @contract shared/schemas/prescription.schema.json @status real */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Prescription } from '../models/Prescription.js';

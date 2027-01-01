@@ -1,4 +1,4 @@
-/** @file server/src/seed/seed.js - Seeds fake users, patients, and doctor slots. @owner A @author A (written with ChatGPT during the foundation task) @explain This reusable seed function creates synthetic demo accounts with bcrypt hashes and four fictional patients. The command wrapper connects and disconnects, while the dev server can call the function against its own in-memory database. @dependsOn database, User, Patient and Slot models, bcryptjs @usedBy npm run seed and server/src/index.js @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/seed/seed.js - Seeds fake users, patients, and doctor slots. @explain This reusable seed function creates synthetic demo accounts with bcrypt hashes and four fictional patients. The command wrapper connects and disconnects, while the dev server can call the function against its own in-memory database. @dependsOn database, User, Patient and Slot models, bcryptjs @usedBy npm run seed and server/src/index.js @contract docs/CONTRACTS.md @status real */
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';

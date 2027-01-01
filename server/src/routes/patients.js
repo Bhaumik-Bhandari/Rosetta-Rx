@@ -1,4 +1,4 @@
-/** @file server/src/routes/patients.js - Creates and lists role-scoped patient records. @owner A @author A (written with ChatGPT during the foundation task) @explain Workers see patients they registered, patients see only their linked record, and supervisors can list all records. New records must pass the shared patient schema. @dependsOn Patient model, auth and role middleware, patient JSON Schema @usedBy server/src/app.js @contract shared/schemas/patient.schema.json @status real @nextOwner B */
+/** @file server/src/routes/patients.js - Creates and lists role-scoped patient records. @explain Workers see patients they registered, patients see only their linked record, and supervisors can list all records. New records must pass the shared patient schema. @dependsOn Patient model, auth and role middleware, patient JSON Schema @usedBy server/src/app.js @contract shared/schemas/patient.schema.json @status real */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Patient } from '../models/Patient.js';

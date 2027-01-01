@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/schedule/SchedulePage.jsx - Shows a printable saved schedule.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This view displays saved schedule entries in the selected language. Printing uses the browser dialog.
  * @dependsOn prescription repository, React Router and patient translations
  * @usedBy app/routes.jsx

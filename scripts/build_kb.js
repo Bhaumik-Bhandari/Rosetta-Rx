@@ -1,7 +1,5 @@
 /**
  * @file scripts/build_kb.js - Converts the supplied demo CSV rows into browser knowledge-base JSON.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain The browser needs JSON to load the demo knowledge base offline. This script reads the two CSV files, checks their source and severity fields, and writes the browser copies. The supplied rows remain marked unverified.
  * @dependsOn data/drugs.source.csv, data/interactions.source.csv
  * @usedBy client public data and npm run build:kb

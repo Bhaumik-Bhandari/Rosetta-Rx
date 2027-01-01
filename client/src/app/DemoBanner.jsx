@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/DemoBanner.jsx - Displays the demo limitation.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The banner stays visible on every page. Its wording follows the selected interface language.
  * @dependsOn react-i18next
  * @usedBy Layout.jsx and LoginPage.jsx

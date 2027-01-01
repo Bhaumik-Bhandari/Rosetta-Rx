@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/reminders/ReminderRunner.jsx - Checks for due doses while the app is open.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The runner shows an in-app reminder on patient screens. Browser delivery remains optional.
  * @dependsOn patient repositories, todaySchedule.js and browserReminders.js
  * @usedBy Layout.jsx

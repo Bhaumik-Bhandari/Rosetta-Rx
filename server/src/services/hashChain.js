@@ -1,4 +1,4 @@
-/** @file server/src/services/hashChain.js - Canonicalizes and hashes accepted sync changes. @owner A @author A (written with ChatGPT during the foundation task) @explain Object keys are sorted recursively before JSON serialization so devices and servers hash the same content. Each new hash includes the previous hash and the change without its hash fields. @dependsOn Node crypto @usedBy sync service, audit routes @contract shared/schemas/change.schema.json @status real @nextOwner B */
+/** @file server/src/services/hashChain.js - Canonicalizes and hashes accepted sync changes. @explain Object keys are sorted recursively before JSON serialization so devices and servers hash the same content. Each new hash includes the previous hash and the change without its hash fields. @dependsOn Node crypto @usedBy sync service, audit routes @contract shared/schemas/change.schema.json @status real */
 import { createHash } from 'node:crypto';
 
 export const GENESIS_HASH = '0'.repeat(64);

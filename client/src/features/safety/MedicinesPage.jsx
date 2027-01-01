@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/MedicinesPage.jsx - Loads the patient's saved medicine reports.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The page displays cached records first. A failed online refresh leaves the saved report visible with a retry option.
  * @dependsOn session, prescription and knowledge base repositories, MedicineReport.jsx
  * @usedBy app/routes.jsx

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/review/__tests__/reviewDraft.test.js - Checks local review recovery.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Snapshots survive reopening and require fresh confirmation. Clearing a completed draft removes its snapshot.
  * @dependsOn fake-indexeddb, Dexie and reviewDraft.js
  * @usedBy client tests

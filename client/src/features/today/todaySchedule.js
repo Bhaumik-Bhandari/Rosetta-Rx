@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/today/todaySchedule.js - Formats saved schedules for Today.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This module maps saved schedule entries onto local calendar days. It joins local dose actions to those entries for the Today and weekly views.
  * @dependsOn SafetyReport.schedule and DoseLog
  * @usedBy TodayPage.jsx

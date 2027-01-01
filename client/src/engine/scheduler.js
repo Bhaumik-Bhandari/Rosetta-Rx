@@ -1,12 +1,9 @@
 /**
  * @file client/src/engine/scheduler.js - Assigns demo items to the four named slots.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain This prototype maps the supplied frequency fields to fixed display slots. When a demo interaction specifies spacing, it tries another slot and reports unresolved cases for human review.
  * @dependsOn shared/constants/enums.js
  * @usedBy safetyReport.js
  * @contract safetyReport schema
- * @status STUB v0 - owner C will deepen; keep exports
  */
 import { Slot, SLOT_TIMES } from '../../../shared/constants/enums.js';
 

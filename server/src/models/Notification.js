@@ -1,4 +1,4 @@
-/** @file server/src/models/Notification.js - Stores in-app demo notifications. @owner A @author A (written with ChatGPT during the foundation task) @explain Notifications have a user id and optional read time so the inbox can list and mark them read. No SMS is sent by this model. @dependsOn mongoose @usedBy notification service and notification routes @contract shared/schemas/notification.schema.json @status real @nextOwner B */
+/** @file server/src/models/Notification.js - Stores in-app demo notifications. @explain Notifications have a user id and optional read time so the inbox can list and mark them read. No SMS is sent by this model. @dependsOn mongoose @usedBy notification service and notification routes @contract shared/schemas/notification.schema.json @status real */
 import mongoose from 'mongoose';
 
 const notificationSchema = new mongoose.Schema({

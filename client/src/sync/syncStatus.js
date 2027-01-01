@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/syncStatus.js - Summarizes the local sync queue.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The status view reads counts and the last successful sync time from IndexedDB.
  * @dependsOn Dexie
  * @usedBy SyncStatusPage.jsx

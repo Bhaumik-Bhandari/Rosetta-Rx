@@ -1,4 +1,4 @@
-/** @file client/eslint.config.js - Enables basic ESLint checks for client JavaScript and JSX. @owner A @author A (written with ChatGPT during the foundation task) @explain The client lint command checks syntax and common JavaScript mistakes without adding a separate React lint package. Browser and module globals are listed explicitly. @dependsOn ESLint @usedBy npm run lint --workspace client @contract none @status real */
+/** @file client/eslint.config.js - Enables basic ESLint checks for client JavaScript and JSX. @explain The client lint command checks syntax and common JavaScript mistakes without adding a separate React lint package. Browser and module globals are listed explicitly. @dependsOn ESLint @usedBy npm run lint --workspace client @contract none @status real */
 export default [{
   ignores: ['dist/**'],
 }, {
