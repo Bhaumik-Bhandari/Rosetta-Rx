@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { db } from '../db/db.js';
+import { readSyncStatus } from '../sync/syncStatus.js';
 
 export function SyncChip({ link = false }) {
   const { t } = useTranslation();
@@ -19,7 +19,7 @@ export function SyncChip({ link = false }) {
   const [pending, setPending] = useState(0);
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
-    const refresh = () => db.changes.filter((change) => !change.synced).count().then(setPending).catch(() => {});
+    const refresh = () => readSyncStatus().then((status) => setPending(status.pending)).catch(() => {});
     const events = ['online', 'offline'];
     const changes = ['rosetta-sync', 'rosetta-queued'];
     events.forEach((event) => window.addEventListener(event, update));

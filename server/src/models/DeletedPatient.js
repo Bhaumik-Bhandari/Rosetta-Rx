@@ -5,4 +5,6 @@ const schema = new mongoose.Schema({
   createdBy: { type: String, required: true },
   deletedAt: { type: Date, default: Date.now }
 }, { versionKey: false });
-export const DeletedPatient = mongoose.models.DeletedPatient || mongoose.model('DeletedPatient', schema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+export const DeletedPatient = usingMemoryDb ? createMemoryModel('DeletedPatient', { uniqueIndexes: [['id']] }) : mongoose.models.DeletedPatient || mongoose.model('DeletedPatient', schema);

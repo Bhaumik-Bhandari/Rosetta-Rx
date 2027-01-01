@@ -1,7 +1,6 @@
-import { beforeAll, afterAll, beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 import request from 'supertest';
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { resetMemoryDb } from '../src/memoryModel.js';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { createApp } from '../src/app.js';
@@ -10,13 +9,9 @@ import { Patient } from '../src/models/Patient.js';
 import { DeletedPatient } from '../src/models/DeletedPatient.js';
 
 const app = createApp();
-let mongo, token, otherToken, patient;
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri());
-}, 120000);
+let token, otherToken, patient;
 beforeEach(async () => {
-  await mongoose.connection.dropDatabase();
+  resetMemoryDb();
   const hash = await bcrypt.hash('demo1234', 4);
   const owner = await User.create({ id: randomUUID(), email: 'owner@test.invalid', name: 'Owner', role: 'worker', passwordHash: hash });
   const other = await User.create({ id: randomUUID(), email: 'other@test.invalid', name: 'Other', role: 'worker', passwordHash: hash });
@@ -24,7 +19,6 @@ beforeEach(async () => {
   token = (await request(app).post('/api/auth/login').send({ email: owner.email, password: 'demo1234' })).body.token;
   otherToken = (await request(app).post('/api/auth/login').send({ email: other.email, password: 'demo1234' })).body.token;
 });
-afterAll(async () => { await mongoose.disconnect(); if (mongo) await mongo.stop(); });
 const auth = (value) => ({ Authorization: 'Bearer ' + value });
 
 describe('patient lifecycle', () => {
@@ -74,7 +68,6 @@ import { Appointment } from '../src/models/Appointment.js';
 import { VisitNote } from '../src/models/VisitNote.js';
 
 it('books only available slots and rejects double booking', async () => {
-  await Appointment.createIndexes();
   const doctor = await User.create({ id: randomUUID(), email: 'doctor@test.invalid', name: 'Demo Doctor',
     role: 'doctor', passwordHash: await bcrypt.hash('demo1234', 4) });
   const start = new Date(Date.now() + 86400000).toISOString();

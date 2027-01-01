@@ -20,4 +20,9 @@ const changeSchema = new mongoose.Schema({
   cursor: { type: Number, required: true },
 }, { versionKey: false });
 
-export const Change = mongoose.models.Change || mongoose.model('Change', changeSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Change = usingMemoryDb
+  ? createMemoryModel('Change', { uniqueIndexes: [['id']] })
+  : (mongoose.models.Change || mongoose.model('Change', changeSchema));

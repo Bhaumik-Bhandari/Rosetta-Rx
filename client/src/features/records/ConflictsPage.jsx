@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { getSession } from '../../auth/session.js';
 import { db } from '../../db/db.js';
 import { editableFields, queuePatientFields } from '../../db/repos/patientEdits.js';
+import { getPatient } from '../../db/repos/patients.js';
 import { apiRequest } from '../../services/apiClient.js';
 import { syncNow } from '../../sync/syncService.js';
 
@@ -30,7 +31,8 @@ export function ConflictsPage() {
     const session = await getSession();
     const patientId = params.get('patientId') || session?.user.patientId;
     const rows = await db.conflicts.filter((row) => row.status === 'open' && (!patientId || row.patientId === patientId || row.recordId === patientId)).toArray();
-    setConflicts(rows);
+    const access = await Promise.all(rows.map((row) => getPatient(row.patientId || row.recordId)));
+    setConflicts(rows.filter((_, index) => Boolean(access[index])));
   }, [params]);
   useEffect(() => {
     refresh().catch(() => setError('conflicts.error'));

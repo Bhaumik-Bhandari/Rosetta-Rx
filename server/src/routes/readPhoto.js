@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
+import { mockReading } from './ai.js';
 import { authenticate } from '../middleware/auth.js';
 import { accessiblePatient, mayManagePatient, notFound } from '../services/patientAccess.js';
 
@@ -14,13 +15,17 @@ photoRouter.post('/read-photo', authenticate, (req, res, next) => {
       if (req.body.consent !== 'true') return res.status(400).json({ error: { code: 'CONSENT_REQUIRED', message: 'Photo consent is required.' } });
       const patient = await accessiblePatient(req.user, req.body.patientId);
       if (!mayManagePatient(req.user, patient)) return notFound(res);
+      let reading;
+      if (process.env.MOCK_AI === 'true') reading = mockReading();
+      else {
       const form = new globalThis.FormData();
       form.append('image', new globalThis.Blob([req.file.buffer], { type: req.file.mimetype }), 'demo-image');
-      const result = await globalThis.fetch((process.env.READER_URL || 'http://localhost:8000') + '/ocr/read', {
+      const result = await globalThis.fetch((process.env.READER_URL || process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000') + '/ocr/read', {
         method: 'POST', body: form, signal: globalThis.AbortSignal.timeout(60000)
       });
       if (!result.ok) throw new Error('Reader unavailable');
-      const reading = await result.json();
+      reading = await result.json();
+      }
       // The current reader does not return line coordinates. Mark the full image
       // as uncertain rather than inventing a bounding box for a line.
       const draftLines = (reading.lines || []).map((line) => ({

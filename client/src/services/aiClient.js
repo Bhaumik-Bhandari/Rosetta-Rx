@@ -11,7 +11,7 @@
  */
 import { apiRequest } from './apiClient.js';
 
-const baseUrl = import.meta.env.VITE_AI_URL || 'http://localhost:8000';
+const baseUrl = (import.meta.env.VITE_AI_URL || '').replace(/\/$/, '');
 
 async function send(path, options) {
   const response = await fetch(`${baseUrl}${path}`, options);

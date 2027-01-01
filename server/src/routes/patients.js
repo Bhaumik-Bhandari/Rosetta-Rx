@@ -1,15 +1,20 @@
+import { DeletedPatient } from '../models/DeletedPatient.js';
+import { accessiblePatient, notFound } from '../services/patientAccess.js';
+import { deletePatientData } from '../services/deletePatient.js';
+import { mayManagePatient } from '../services/patientAccess.js';
 /** @file server/src/routes/patients.js - Creates and lists role-scoped patient records. @owner A @author A (written with ChatGPT during the foundation task) @explain Workers see patients they registered, patients see only their linked record, and supervisors can list all records. New records must pass the shared patient schema. @dependsOn Patient model, auth and role middleware, patient JSON Schema @usedBy server/src/app.js @contract shared/schemas/patient.schema.json @status real @nextOwner B */
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
-import { DeletedPatient } from '../models/DeletedPatient.js';
 import { Patient } from '../models/Patient.js';
 import { Prescription } from '../models/Prescription.js';
 import { Change } from '../models/Change.js';
 import { Appointment } from '../models/Appointment.js';
 import { Share } from '../models/Share.js';
 import { authenticate } from '../middleware/auth.js';
+import { canAccessPatient } from '../middleware/patientAccess.js';
 import { requireRole } from '../middleware/roles.js';
 import { validateBody } from '../middleware/validate.js';
+import { recordAccessLog } from '../services/accessLog.js';
 import patientSchema from '../../../shared/schemas/patient.schema.json' with { type: 'json' };
 
 export const patientsRouter = Router();
@@ -58,10 +63,8 @@ patientsRouter.post('/patients', requireRole('worker', 'supervisor'), (request, 
 patientsRouter.get('/patients/:id', async (request, response, next) => {
   try {
     const patient = await Patient.findOne({ id: request.params.id }).lean();
-    const allowed = patient && (request.user.role === 'supervisor'
-      || (request.user.role === 'worker' && patient.createdBy === request.user.id)
-      || (request.user.role === 'patient' && patient.id === request.user.patientId));
-    if (!allowed) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    await recordAccessLog({ actor: request.user, patientId: patient.id, action: 'view_patient', targetId: patient.id });
     return response.json({ patient });
   } catch (error) { return next(error); }
 });
@@ -69,18 +72,12 @@ patientsRouter.get('/patients/:id', async (request, response, next) => {
 patientsRouter.get('/patients/:id/timeline', async (request, response, next) => {
   try {
     const patient = await Patient.findOne({ id: request.params.id }).lean();
-    if (!patient) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: patient.id, doctorId: request.user.id, samePhone: { $ne: true } }) || await Share.exists({ patientId: patient.id, doctorId: request.user.id }));
-    const allowed = request.user.role === 'supervisor' || doctorAccess || (request.user.role === 'worker' && patient.createdBy === request.user.id) || (request.user.role === 'patient' && patient.id === request.user.patientId);
-    if (!allowed) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
     const [prescriptions, changes] = await Promise.all([Prescription.find({ patientId: patient.id }).sort({ createdAt: -1 }).lean(), Change.find({ patientId: patient.id, ...(request.user.role === 'doctor' ? { entity: { $ne: 'note' } } : {}) }).sort({ cursor: -1 }).lean()]);
+    await recordAccessLog({ actor: request.user, patientId: patient.id, action: 'view_timeline', targetId: patient.id });
     return response.json({ patient, prescriptions, changes });
   } catch (error) { return next(error); }
 });
-
-import { accessiblePatient, mayManagePatient, notFound } from '../services/patientAccess.js';
-import { deletePatientData } from '../services/deletePatient.js';
-
 
 const editable = ['name','dob','village','phone','caregiverName','allergies','conditions'];
 const updateSchema = { type: 'object', additionalProperties: false,

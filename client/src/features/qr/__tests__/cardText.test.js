@@ -12,16 +12,17 @@ import { describe, expect, it } from 'vitest';
 import QRCode from 'qrcode';
 import { buildCardText, cardFits } from '../cardText.js';
 
-const labels = { title: 'Demo card', patient: 'Patient', lines: 'Saved lines' };
+const labels = { title: 'Demo card', patient: 'Patient', lines: 'Saved lines', printed: 'Print date' };
 const record = { status: 'confirmed', items: [{ rawText: 'Tab FeverEase 500 mg BD' }] };
 
 describe('demo QR card', () => {
-  it('includes only confirmed lines and includes the name when selected', () => {
-    expect(buildCardText({ ...record, status: 'draft' }, 'Demo Patient', true, labels)).toBe('');
-    const withoutName = buildCardText(record, 'Demo Patient', false, labels);
+  it('includes only confirmed lines, print date when supplied, and the name when selected', () => {
+    expect(buildCardText({ ...record, status: 'draft' }, 'Demo Patient', true, labels, '2026-12-28')).toBe('');
+    const withoutName = buildCardText(record, 'Demo Patient', false, labels, '2026-12-28');
     expect(withoutName).not.toContain('Demo Patient');
+    expect(withoutName).toContain('Print date: 2026-12-28');
     expect(withoutName).toContain(record.items[0].rawText);
-    expect(buildCardText(record, 'Demo Patient', true, labels)).toContain('Patient: Demo Patient');
+    expect(buildCardText(record, 'Demo Patient', true, labels, '2026-12-28')).toContain('Patient: Demo Patient');
   });
 
   it('checks byte length and generates an image for a short card', async () => {

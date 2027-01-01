@@ -14,4 +14,6 @@ const schema = new mongoose.Schema({
   confirmedAt: { type: String, required: true },
   createdBy: { type: String, required: true },
 }, { timestamps: true, versionKey: false });
-export const VisitNote = mongoose.models.VisitNote || mongoose.model('VisitNote', schema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+export const VisitNote = usingMemoryDb ? createMemoryModel('VisitNote', { defaults: { changes: [] }, timestamps: true, uniqueIndexes: [['id']] }) : mongoose.models.VisitNote || mongoose.model('VisitNote', schema);

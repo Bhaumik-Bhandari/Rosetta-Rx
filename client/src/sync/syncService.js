@@ -11,6 +11,7 @@
 import { db } from '../db/db.js';
 import { apiRequest } from '../services/apiClient.js';
 import { removePatientLocally } from '../db/repos/deletePatient.js';
+import { rememberPatientAccess } from '../db/repos/patientAccess.js';
 import { getSession } from '../auth/session.js';
 
 const rank = { urgent: 0, normal: 1, bulk: 2 };
@@ -118,6 +119,7 @@ async function pullPatientData() {
     await db.meta.put({ key: 'staleDemoPatient', value: session.user.patientId });
     throw new Error('The demo patient is no longer on this server.');
   }
+  await rememberPatientAccess(session, patients);
   const { ids: deletedIds = [] } = await apiRequest('/deleted-patients');
   for (const id of deletedIds) {
     if (!(await db.meta.get('deletedPatient:' + id))) await removePatientLocally(id, session?.user.id, { remote: true });
@@ -163,7 +165,9 @@ async function pullPatientData() {
 async function runSync() {
   if (!navigator.onLine) return false;
   let succeeded = true;
-  const pending = orderPending(await db.changes.toArray());
+  const session = await getSession();
+  if (!session?.user?.id) return false;
+  const pending = orderPending((await db.changes.toArray()).filter((change) => change.userId === session.user.id));
   const processed = new Set();
   for (const change of pending) {
     if (processed.has(change.id)) continue;
@@ -181,7 +185,7 @@ async function runSync() {
   }
   try {
     await pullPatientData();
-    if (succeeded) await db.meta.put({ key: 'lastSync', value: new Date().toISOString() });
+    if (succeeded) await db.meta.put({ key: 'lastSync:' + session.user.id, value: new Date().toISOString() });
   } catch { succeeded = false; }
   return succeeded;
 }
@@ -190,8 +194,9 @@ export function syncNow() {
   if (!inFlight) {
     inFlight = runSync().catch(() => false).then(async (ok) => {
       try {
-        await db.meta.put({
-          key: 'lastSyncAttempt',
+        const session = await getSession();
+        if (session?.user?.id) await db.meta.put({
+          key: 'lastSyncAttempt:' + session.user.id,
           value: { at: new Date().toISOString(), outcome: ok ? 'complete' : navigator.onLine ? 'failed' : 'offline' },
         });
       } catch { /* A missing status update leaves the sync result unchanged. */ }

@@ -1,6 +1,6 @@
-<!-- Owner: A | explain: Reserves the prescription review feature for B. It records the human-confirmation rule and the contract this flow must preserve. -->
+<!-- Owner: A | explain: Documents the implemented prescription review flow and its handoff boundary. It records the human-confirmation rule and the contract this flow must preserve. -->
 # Prescription review
 
-Owner after handoff: B. Review OCR suggestions here and require a person to confirm or remove every line before saving. Follow the `PrescriptionItem` contract in `docs/CONTRACTS.md`.
+Owner after handoff: B. `ReviewPage.jsx` displays OCR suggestions and requires a person to confirm or remove every line before saving. If the reader is unavailable, the flow preserves the entered text and offers manual entry. Follow the `PrescriptionItem` contract in `docs/CONTRACTS.md`.
 
-TODO(B): Add the photo and line review flow; never auto-accept a reading.
+TODO(B): Review the current AI fallback and acceptance states. Preserve explicit line confirmation; never auto-accept a reading.

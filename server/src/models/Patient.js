@@ -15,4 +15,13 @@ const patientSchema = new mongoose.Schema({
   fieldVersions: { type: mongoose.Schema.Types.Mixed, default: {} },
 }, { timestamps: true, versionKey: false });
 
-export const Patient = mongoose.models.Patient || mongoose.model('Patient', patientSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Patient = usingMemoryDb
+  ? createMemoryModel('Patient', {
+      defaults: { allergies: [], conditions: [], version: 1, fieldVersions: {} },
+      timestamps: true,
+      uniqueIndexes: [['id']],
+    })
+  : (mongoose.models.Patient || mongoose.model('Patient', patientSchema));

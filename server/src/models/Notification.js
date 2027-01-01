@@ -13,4 +13,9 @@ const notificationSchema = new mongoose.Schema({
   link: String,
 }, { versionKey: false });
 
-export const Notification = mongoose.models.Notification || mongoose.model('Notification', notificationSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Notification = usingMemoryDb
+  ? createMemoryModel('Notification', { defaults: { channel: 'inapp' }, uniqueIndexes: [['id']] })
+  : (mongoose.models.Notification || mongoose.model('Notification', notificationSchema));

@@ -33,9 +33,12 @@ async function loadEntries() {
 export function ReadScheduleControls({ entries }) {
   const { t, i18n } = useTranslation();
   const [notice, setNotice] = useState('');
+  const [speaking, setSpeaking] = useState(false);
+  const [rate, setRate] = useState(0.9);
   const started = useRef(false);
   useEffect(() => () => { if (started.current) stopSpeech(); }, []);
   async function read() {
+    setNotice('');
     try {
       const rows = entries || await loadEntries();
       const spoken = rows.map((entry) => t('today.spokenEntry', {
@@ -43,17 +46,36 @@ export function ReadScheduleControls({ entries }) {
         amount: Number.isFinite(entry.item.dose?.perTakeCount)
           ? t('today.amount', { count: entry.item.dose.perTakeCount }) : t('today.amountUnknown'),
       })).join(' ');
-      const available = await speakSchedule(spoken ? t('today.spoken', { entries: spoken }) : t('today.spokenEmpty'), i18n.resolvedLanguage || 'en');
+      const available = await speakSchedule(
+        spoken ? t('today.spoken', { entries: spoken }) : t('today.spokenEmpty'),
+        i18n.resolvedLanguage || 'en',
+        { rate, onEnd: () => { started.current = false; setSpeaking(false); } },
+      );
       started.current = available;
-      setNotice(available ? '' : 'settings.voiceMissing');
-    } catch { setNotice('settings.voiceMissing'); }
+      setSpeaking(available);
+      setNotice(available ? 'settings.readingNow' : 'settings.voiceMissing');
+    } catch {
+      started.current = false;
+      setSpeaking(false);
+      setNotice('settings.voiceMissing');
+    }
   }
-  function stop() { stopSpeech(); started.current = false; }
-  return <div>
+  function stop() {
+    stopSpeech();
+    started.current = false;
+    setSpeaking(false);
+    setNotice('');
+  }
+  return <div className="read-controls-bar">
     <div className="medicine-actions">
-      <button className="button secondary" onClick={read}>{t('settings.read')}</button>
-      <button className="button secondary" onClick={stop}>{t('settings.stop')}</button>
+      <button type="button" className="button secondary" onClick={read}>{t('settings.read')}</button>
+      <button type="button" className="button secondary" onClick={stop} disabled={!speaking}>{t('settings.stop')}</button>
     </div>
-    {notice && <p role="status">{t(notice)}</p>}
+    <div className="read-rate-row" role="group" aria-label={t('settings.readSpeed')}>
+      <span className="small">{t('settings.readSpeed')}:</span>
+      <button type="button" className={'button secondary' + (rate === 0.75 ? ' is-active' : '')} aria-pressed={rate === 0.75} onClick={() => setRate(0.75)}>{t('settings.speedSlow')}</button>
+      <button type="button" className={'button secondary' + (rate === 0.9 ? ' is-active' : '')} aria-pressed={rate === 0.9} onClick={() => setRate(0.9)}>{t('settings.speedNormal')}</button>
+    </div>
+    {notice && <p role="status" aria-live="polite" className="small">{t(notice)}</p>}
   </div>;
 }

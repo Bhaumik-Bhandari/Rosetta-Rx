@@ -41,12 +41,14 @@ export function QrCardPage() {
     return () => { active = false; };
   }, []);
   const record = data?.records.find((item) => item.id === selected);
+  const printedDate = new Date().toISOString().slice(0, 10);
   const text = buildCardText(record, data?.patient?.name || '', includeName, {
-    title: t('qr.title'), patient: t('qr.patient'), lines: t('qr.lines'),
-  });
+    title: t('qr.title'), patient: t('qr.patient'), lines: t('qr.lines'), printed: t('qr.printed'),
+  }, printedDate);
+  const fits = cardFits(text);
   useEffect(() => { setImage(''); }, [text]);
   async function generate() {
-    if (!cardFits(text)) { setError('qr.tooLong'); return; }
+    if (!fits) { setError('qr.tooLong'); return; }
     setBusy(true); setError('');
     try {
       const { default: QRCode } = await import('qrcode');
@@ -66,7 +68,9 @@ export function QrCardPage() {
         </select></label>
         <label><input type="checkbox" checked={includeName} disabled={busy} onChange={(event) => { setIncludeName(event.target.checked); setImage(''); }} /> {t('qr.includeName')}</label>
         <h2>{t('qr.preview')}</h2><pre className="qr-preview">{text}</pre>
-        <button className="button" disabled={busy || !text} onClick={generate}>{t('qr.generate')}</button>
+        {fits
+          ? <button className="button" disabled={busy || !text} onClick={generate}>{t('qr.generate')}</button>
+          : <p role="status">{t('qr.printFallback')}</p>}
       </>}
     </div>
     {image && <div className="card qr-print">
@@ -75,6 +79,15 @@ export function QrCardPage() {
       <p>{t('qr.demo')}</p>
       <div className="medicine-actions no-print">
         <a className="button secondary" href={image} download="rosetta-rx-demo-card.png">{t('qr.download')}</a>
+        <button className="button secondary" onClick={() => window.print()}>{t('qr.print')}</button>
+      </div>
+    </div>}
+    {!image && text && !fits && <div className="card qr-print">
+      <h2>{t('qr.title')}</h2>
+      <p>{t('qr.printFallback')}</p>
+      <pre className="qr-preview">{text}</pre>
+      <p>{t('qr.demo')}</p>
+      <div className="medicine-actions no-print">
         <button className="button secondary" onClick={() => window.print()}>{t('qr.print')}</button>
       </div>
     </div>}

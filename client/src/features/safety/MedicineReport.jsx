@@ -22,32 +22,68 @@ const levels = {
 };
 
 export function MedicineReport({ records, drugs, report }) {
-  useTranslation();
+  const { t } = useTranslation();
   const cards = medicineCards(report ? [{ id: 'combined', items: records.flatMap((record) => record.items || []), safety: report }] : records);
   const schedule = medicineSchedule(records, drugs);
   const hasReport = Boolean(report || records.some((record) => record.safety));
   const hasSchedule = Object.values(schedule).some((rows) => rows.length);
   return <section className="medicine-page">
-    <header className="medicine-heading no-print"><div><h1>{message('title')}</h1><p>{message('savedNote')}</p></div><MedicineIllustration /></header>
+    <header className="page-header no-print">
+      <div>
+        <p className="page-kicker">{message('demo')}</p>
+        <h1>{message('title')}</h1>
+        <p className="page-lead">{message('savedNote')}</p>
+      </div>
+      <MedicineIllustration />
+    </header>
     <div className="medicine-columns">
       <section className="medicine-findings no-print">
-        <h2>{message('findings')}</h2>
-        {!records.length && <p className="card">{message('empty')}</p>}
-        {records.length > 0 && !hasReport && <p className="card">{message('noReport')}</p>}
-        {hasReport && !cards.length && <p className="card">{message('noFindings')}</p>}
-        {cards.map((card) => <article className={'card medicine-card level-' + card.level} key={card.id}>
-          <strong><span aria-hidden="true">{levels[card.level].icon} </span>{message(levels[card.level].label)}</strong>
-          <p>{card.text}</p><span className="demo-badge">{message('demo')}</span>
-        </article>)}
+        <div className="section-heading">
+          <h2>{message('findings')}</h2>
+          <span className="meta-muted tabular-nums">{cards.length}</span>
+        </div>
+        {!records.length && <p className="empty-note">{message('empty')}</p>}
+        {records.length > 0 && !hasReport && <p className="empty-note">{message('noReport')}</p>}
+        {hasReport && !cards.length && <p className="empty-note">{message('noFindings')}</p>}
+        {cards.map((card) => (
+          <article className={'finding-item level-' + card.level} key={card.id}>
+            <div className="finding-meta">
+              <strong className="finding-level"><span aria-hidden="true">{levels[card.level].icon} </span>{message(levels[card.level].label)}</strong>
+              <span aria-hidden="true">·</span>
+              <span className="demo-tag">{message('demo')}</span>
+            </div>
+            <p>{card.text}</p>
+            {card.why && (
+              <details className="why-details">
+                <summary>{t('bagCheck.showWhy')}</summary>
+                <div className="why-body">
+                  <p>{card.why.detail}</p>
+                  <p className="small">{t('bagCheck.whySource', { source: card.why.source })} · {t('bagCheck.whyUnverified')}</p>
+                </div>
+              </details>
+            )}
+          </article>
+        ))}
       </section>
-      <section className="schedule-print">
+      <section className="schedule-print surface-panel">
         <h2>{message('schedule')}</h2>
-        {!hasSchedule && <p>{message('noSchedule')}</p>}
-        {Object.entries(schedule).filter(([, rows]) => rows.length).map(([slot, rows]) => <div className="card schedule-group" key={slot}>
-          <h3>{message(slot)}</h3><ul>{rows.map((row) => <li key={row.id}>
-            <strong>{row.time} · {row.name}</strong> <span>{row.amount}</span> {row.demo && <span className="demo-badge">{message('demo')}</span>}
-          </li>)}</ul>
-        </div>)}
+        {!hasSchedule && <p className="empty-note">{message('noSchedule')}</p>}
+        {Object.entries(schedule).filter(([, rows]) => rows.length).map(([slot, rows]) => (
+          <div className="schedule-group" key={slot}>
+            <h3>{message(slot)}</h3>
+            <ul className="hairline-list">
+              {rows.map((row) => (
+                <li key={row.id} className="hairline-row schedule-row">
+                  <time className="row-time tabular-nums">{row.time}</time>
+                  <div className="row-body">
+                    <strong>{row.name}</strong>
+                    <span className="row-sub">{row.amount}{row.demo ? ` · ${message('demo')}` : ''}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <div className="medicine-actions no-print">
           <button className="button" disabled={!hasSchedule} onClick={() => window.print()}>{message('print')}</button>
           <button className="button secondary" disabled>{message('share')}</button>

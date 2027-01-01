@@ -8,12 +8,17 @@
  * @contract Prescription
  * @status real
  */
-export function buildCardText(record, patientName, includeName, labels) {
+export function buildCardText(record, patientName, includeName, labels, printedDate = '') {
   if (!record || record.status !== 'confirmed') return '';
   const lines = (record.items || []).map((item) => (item.rawText || item.brandName || '').trim()).filter(Boolean);
   if (!lines.length) return '';
-  return [labels.title, ...(includeName ? [labels.patient + ': ' + patientName] : []),
-    labels.lines, ...lines].join('\n');
+  return [
+    labels.title,
+    ...(printedDate && labels.printed ? [labels.printed + ': ' + printedDate] : []),
+    ...(includeName ? [labels.patient + ': ' + patientName] : []),
+    labels.lines,
+    ...lines,
+  ].join('\n');
 }
 
 export function cardFits(text) {

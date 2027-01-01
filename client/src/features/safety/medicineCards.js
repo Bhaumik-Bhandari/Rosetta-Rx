@@ -25,21 +25,47 @@ export function medicineCards(records) {
     const result = [];
     for (const [index, hit] of (report.duplicates || []).entries()) {
       const text = hit.limitMg !== undefined && hit.exceedsLimit ? message('limit', { salt: hit.salt, totalMg: hit.totalDailyMg, limitMg: hit.limitMg }) : message('repeated', { salt: hit.salt });
-      result.push({ id: record.id + '-duplicate-' + index, level: hit.exceedsLimit ? 'soon' : 'good', text });
+      const detail = hit.limitMg !== undefined && hit.exceedsLimit
+        ? `${hit.salt}: ${hit.totalDailyMg} mg/day compared with demo limit ${hit.limitMg} mg/day.`
+        : `More than one item shares ${hit.salt}.`;
+      result.push({
+        id: record.id + '-duplicate-' + index,
+        level: hit.exceedsLimit ? 'soon' : 'good',
+        text,
+        why: { kind: 'duplicate', detail, source: hit.source || 'Demo salt total rule (unverified)' },
+      });
     }
     for (const [index, hit] of (report.interactions || []).entries()) {
       if (hit.severity === 'none') continue;
       const spacing = hit.severity === 'moderate' && Boolean(hit.spacingHours);
       const text = spacing ? message('spacing', { a: hit.a, b: hit.b, hours: hit.spacingHours }) : message('interaction', hit);
-      result.push({ id: record.id + '-interaction-' + index, level: cardLevel(hit.severity, spacing), text });
+      const detail = spacing
+        ? `${hit.a} + ${hit.b} (${hit.severity}) — suggested spacing ${hit.spacingHours} hours.`
+        : `${hit.a} + ${hit.b} (${hit.severity})${hit.mechanism ? `: ${hit.mechanism}` : ''}`;
+      result.push({
+        id: record.id + '-interaction-' + index,
+        level: cardLevel(hit.severity, spacing),
+        text,
+        why: { kind: 'interaction', detail, source: hit.source || 'Demo interaction table (unverified)' },
+      });
     }
     for (const [index, hit] of (report.allergyHits || []).entries()) {
-      result.push({ id: record.id + '-allergy-' + index, level: 'soon', text: message('allergy', hit) });
+      result.push({
+        id: record.id + '-allergy-' + index,
+        level: 'soon',
+        text: message('allergy', hit),
+        why: { kind: 'allergy', detail: `Recorded allergy ${hit.allergen} matched a medicine ingredient.`, source: hit.source || 'Patient allergy record & demo ingredient map' },
+      });
     }
     for (const [index, hit] of (report.unresolved || []).entries()) {
       const rawText = itemName(hit.itemId);
       const key = hit.reason?.includes('spacing') ? 'scheduleReview' : 'unresolved';
-      result.push({ id: record.id + '-unresolved-' + index, level: 'ask', text: rawText ? message(key, { rawText }) : message('unknownLine') });
+      result.push({
+        id: record.id + '-unresolved-' + index,
+        level: 'ask',
+        text: rawText ? message(key, { rawText }) : message('unknownLine'),
+        why: { kind: 'unresolved', detail: hit.reason || 'Line was not matched in the demo drug list.', source: 'Local parser / demo drug list' },
+      });
     }
     return result;
   });
