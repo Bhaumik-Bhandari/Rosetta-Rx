@@ -10,6 +10,7 @@ import { authenticate } from '../middleware/auth.js';
 import { canAccessPatient } from '../middleware/patientAccess.js';
 import { requireRole } from '../middleware/roles.js';
 import { validateBody } from '../middleware/validate.js';
+import { recordAccessLog } from '../services/accessLog.js';
 import patientSchema from '../../../shared/schemas/patient.schema.json' with { type: 'json' };
 
 export const patientsRouter = Router();
@@ -49,6 +50,7 @@ patientsRouter.get('/patients/:id', async (request, response, next) => {
   try {
     const patient = await Patient.findOne({ id: request.params.id }).lean();
     if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    await recordAccessLog({ actor: request.user, patientId: patient.id, action: 'view_patient', targetId: patient.id });
     return response.json({ patient });
   } catch (error) { return next(error); }
 });
@@ -58,6 +60,7 @@ patientsRouter.get('/patients/:id/timeline', async (request, response, next) => 
     const patient = await Patient.findOne({ id: request.params.id }).lean();
     if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
     const [prescriptions, changes] = await Promise.all([Prescription.find({ patientId: patient.id }).sort({ createdAt: -1 }).lean(), Change.find({ patientId: patient.id }).sort({ cursor: -1 }).lean()]);
+    await recordAccessLog({ actor: request.user, patientId: patient.id, action: 'view_timeline', targetId: patient.id });
     return response.json({ patient, prescriptions, changes });
   } catch (error) { return next(error); }
 });

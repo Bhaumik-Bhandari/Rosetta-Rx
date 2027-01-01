@@ -32,6 +32,7 @@ export function DoctorDashboardPage() {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [patientQuery, setPatientQuery] = useState('');
   const initializedRef = useRef(false);
 
   const loadOverview = useCallback(async () => {
@@ -85,6 +86,14 @@ export function DoctorDashboardPage() {
   }, [selectedPatientId, loadCase]);
 
   const patientMap = useMemo(() => indexPatients(patients), [patients]);
+  const filteredPatients = useMemo(() => {
+    const term = patientQuery.trim().toLowerCase();
+    if (!term) return patients;
+    return patients.filter((pat) => (
+      (pat.name || '').toLowerCase().includes(term)
+      || (pat.village || '').toLowerCase().includes(term)
+    ));
+  }, [patients, patientQuery]);
   const unreadCount = useMemo(() => unreadNotificationCount(notifications), [notifications]);
   const confirmedPrescriptions = useMemo(
     () => (timeline?.prescriptions || []).filter((rx) => rx.status === 'confirmed'),
@@ -237,11 +246,21 @@ export function DoctorDashboardPage() {
         <section className="surface-panel form-stack" aria-labelledby="doctor-patients-heading">
           <div className="section-heading">
             <h2 id="doctor-patients-heading">Shared patients</h2>
-            <span className="meta-muted tabular-nums">{patients.length}</span>
+            <span className="meta-muted tabular-nums">{filteredPatients.length}</span>
           </div>
-          {patients.length === 0 ? <p className="empty-note">No patients are currently shared with this doctor.</p> : (
+          {patients.length > 0 && (
+            <input
+              type="search"
+              className="search-input"
+              aria-label="Search shared patients"
+              placeholder="Search by name or village…"
+              value={patientQuery}
+              onChange={(event) => setPatientQuery(event.target.value)}
+            />
+          )}
+          {patients.length === 0 ? <p className="empty-note">No patients are currently shared with this doctor.</p> : filteredPatients.length === 0 ? <p className="empty-note">No matching patients found.</p> : (
             <ul className="hairline-list">
-              {patients.map((pat) => (
+              {filteredPatients.map((pat) => (
                 <li key={pat.id}>
                   <button
                     type="button"

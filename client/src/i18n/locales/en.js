@@ -1,3 +1,13 @@
+/**
+ * @file client/src/i18n/locales/en.js - English patient interface text.
+ * @owner A
+ * @author A (written with ChatGPT)
+ * @explain These strings provide the fallback for patient screens. Clinical names and saved report values remain unchanged.
+ * @dependsOn none
+ * @usedBy i18n/index.js
+ * @contract none
+ * @status real
+ */
 export default {
   "crop": {
     "title": "Original image and crop preview",
@@ -77,7 +87,7 @@ export default {
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "tagline": "Safer prescriptions, even offline.",
-    "note": "Sign in while online to use saved data on this device.",
+    "note": "Sign in while online to cache your records on this device.",
     "navLanguages": "English, हिन्दी, ਪੰਜਾਬੀ",
     "navOffline": "Offline ready",
     "heroTitle": "Clear daily schedules from every prescription.",
@@ -237,10 +247,9 @@ export default {
     "readerMissing": "Demo reader unavailable. Enter the lines manually.",
     "draftError": "Draft could not be loaded.",
     "saveError": "Could not save the reviewed draft locally.",
-    "restored": "Review restored. Confirm each line again before saving.",
-    "draftStoreError": "Review edits could not be saved on this device.",
-    "unfinished": "Unfinished scans",
-    "resume": "Resume scan from {date}"
+    "unfinished": "Unfinished draft",
+    "resume": "Resume draft",
+    "draftStoreError": "Could not store this draft on the device."
   },
   "family": {
     "title": "Family",
@@ -272,6 +281,10 @@ export default {
     "withdrawError": "Could not withdraw caregiver access.",
     "statusActive": "Active",
     "statusWithdrawn": "Withdrawn",
+    "statusExpired": "Expired",
+    "expiryLabel": "Access duration",
+    "expiryDays": "{days} days",
+    "expiresOn": "Expires {date}",
     "withdrawBtn": "Withdraw access"
   },
   "nav": {
@@ -291,12 +304,19 @@ export default {
     "settings": "Settings",
     "signOut": "Sign out",
     "introCaption": "Preparing your Rosetta Rx workspace…",
-    "skipIntro": "Skip intro"
+    "skipIntro": "Skip intro",
+    "health": "Health",
+    "recordsTab": "Records",
+    "visits": "Visits",
+    "caregiver": "Caregiver access",
+    "patients": "Patients"
   },
   "settings": {
     "title": "Settings",
     "display": "Simple mode",
     "displayHelp": "Use larger text, stronger contrast and bigger controls.",
+    "displayScope": "Saved only for {name} on this device. It does not carry over to other patients, doctors, or Doctor mode.",
+    "displayPatientOnly": "Simple mode is available only for individual patient profiles.",
     "language": "Language",
     "translationNote": "Hindi and Punjabi translations need native-speaker review.",
     "read": "Read today’s schedule aloud",
@@ -308,7 +328,11 @@ export default {
     "disable": "Disable browser reminders",
     "denied": "Browser reminders are unavailable or permission was denied.",
     "about": "About this demo",
-    "aboutText": "Rosetta Rx uses fictional, unverified data. Confirm with a doctor or pharmacist."
+    "aboutText": "Rosetta Rx uses fictional, unverified data. Confirm with a doctor or pharmacist.",
+    "readingNow": "Reading aloud…",
+    "readSpeed": "Reading speed",
+    "speedSlow": "Slower",
+    "speedNormal": "Normal"
   },
   "today": {
     "actions": "Dose actions",
@@ -411,7 +435,8 @@ export default {
     "reviewConflicts": "Review conflicts",
     "lastSync": "Last recorded sync",
     "never": "No sync recorded yet",
-    "device": "Device: {id}"
+    "device": "Device: {id}",
+    "openPatients": "Open patient list"
   },
   "booking": {
     "title": "Book a visit",
@@ -461,69 +486,109 @@ export default {
     "whySource": "Source: {source}",
     "whyUnverified": "Demo data only. Confirm with a doctor or pharmacist."
   },
-  "caregiver": {
-    "title": "Caregiver access",
-    "note": "Share your account profile with another demo patient account. Access is read-only, online and ends at the chosen time. You can revoke it earlier.",
-    "grant": "Grant access",
-    "email": "Caregiver account email",
-    "expiry": "Access ends at",
-    "consent": "I consent to sharing my name, saved prescriptions and safety reports with this account until the time above.",
-    "outgoing": "Access I granted",
-    "incoming": "Profiles shared with me",
-    "revoke": "Revoke access",
-    "noOutgoing": "No caregiver access has been granted.",
-    "noIncoming": "No active caregiver views are shared with you.",
-    "retry": "Retry loading",
-    "invalid": "Enter an account, a future end time and your consent.",
-    "granted": "Caregiver access granted.",
-    "revoked": "Caregiver access revoked.",
-    "loadError": "Caregiver access could not be loaded. Connect and try again.",
-    "grantError": "Access could not be granted. Check the demo account and expiry.",
-    "revokeError": "Access could not be revoked. Please try again.",
-    "view": "Shared caregiver view",
-    "readOnly": "This online view is read-only. Confirm with a doctor or pharmacist.",
-    "loading": "Loading shared view…",
-    "viewError": "This view is unavailable, expired or revoked. Connect and ask the patient to check access.",
-    "until": "Access ends {date}"
+  "privacy": {
+    "consentsTitle": "Consent & privacy",
+    "consentsHelp": "Turn optional permissions on or off anytime. Changes apply online.",
+    "consentSavedOn": "Consent saved.",
+    "consentSavedOff": "Consent withdrawn.",
+    "offlineNote": "Connect while online to load or update consent choices and access logs.",
+    "logsTitle": "Recent access log",
+    "refreshBtn": "Refresh",
+    "logsEmpty": "No access events recorded yet.",
+    "deleteTitle": "Delete account & data",
+    "deleteHelp": "Removes your demo account, linked server records, and data saved on this device.",
+    "deleteOpenBtn": "Delete account",
+    "deleteConfirmLabel": "Type DELETE to confirm",
+    "deletePasswordLabel": "Current password",
+    "deleteSubmitBtn": "Permanently delete",
+    "deleting": "Deleting…",
+    "deleteError": "Could not delete this account.",
+    "purpose_data_storage": "Store my prescriptions and schedule",
+    "purpose_ai_reading": "Use demo reading assistance on uploaded scans",
+    "purpose_doctor_sharing": "Share selected summaries with doctors",
+    "purpose_caregiver_access": "Allow invited caregivers to view summaries",
+    "purpose_reminders": "Send optional medication reminders",
+    "action_view_patient": "Viewed patient record",
+    "action_view_timeline": "Viewed medicine timeline",
+    "action_audit_verify": "Verified history chain",
+    "action_consent_granted": "Consent granted",
+    "action_consent_withdrawn": "Consent withdrawn",
+    "action_family_invite": "Caregiver invited",
+    "action_family_revoke": "Caregiver access withdrawn",
+    "action_account_deleted": "Account deleted"
   },
-  "shell": {
-    "homeLoading": "Loading home…",
-    "scanLoading": "Loading scan…",
-    "scanUnavailable": "Open a patient profile to scan a prescription.",
-    "patientNavigation": "Patient navigation",
-    "doctorTitle": "Doctor view coming later",
-    "supervisorTitle": "Supervisor view coming later",
-    "doctorHelp": "The doctor view is coming later. This prototype is currently focused on patients.",
-    "supervisorHelp": "The supervisor view is coming later. This prototype is currently focused on patients.",
-    "signedInAs": "Signed in as {role}.",
-    "patient": "Patient",
-    "worker": "Worker",
-    "doctor": "Doctor",
-    "supervisor": "Supervisor",
-    "resumeMotion": "Resume background motion",
-    "pauseMotion": "Pause background motion"
+  "profileMenu": {
+    "openMenu": "Open account menu",
+    "menuLabel": "Account menu",
+    "caregiver": "Caregiver access",
+    "syncStatus": "Sync status",
+    "role_patient": "Patient",
+    "role_worker": "Caretaker / Worker",
+    "role_doctor": "Doctor",
+    "role_supervisor": "Supervisor"
   },
   "access": {
-    "loading": "Loading record…",
-    "unavailable": "This record is unavailable for the current account.",
-    "sessionLoading": "Loading session…"
+    "sessionLoading": "Checking your session…",
+    "loading": "Checking access to this record…",
+    "unavailable": "This patient record is not available for this account."
+  },
+  "shell": {
+    "scanUnavailable": "Open a patient profile to scan or enter a prescription.",
+    "homeLoading": "Loading workspace…",
+    "scanLoading": "Preparing prescription scan…",
+    "pauseMotion": "Pause motion",
+    "resumeMotion": "Resume motion",
+    "patientNav": "Patient navigation",
+    "doctorNav": "Doctor navigation",
+    "supervisorNav": "Supervisor navigation",
+    "staffNav": "Staff navigation",
+    "skipToContent": "Skip to content"
+  },
+  "caregiver": {
+    "title": "Caregiver access",
+    "note": "Grant another demo account temporary, read-only online access. Shared views are not saved to this device.",
+    "grant": "Grant access",
+    "email": "Caregiver account email",
+    "expiry": "Expires at",
+    "consent": "I consent to share a read-only online view of my confirmed prescriptions until this time.",
+    "retry": "Retry",
+    "outgoing": "Shared by me",
+    "noOutgoing": "No active caregiver shares granted yet.",
+    "incoming": "Shared with me",
+    "noIncoming": "No caregiver views are shared with this account.",
+    "revoke": "Revoke access",
+    "view": "Caregiver view",
+    "readOnly": "Read-only online view. Confirm any changes with a doctor or pharmacist.",
+    "viewError": "This caregiver view is unavailable, expired, or offline.",
+    "loading": "Loading caregiver view…",
+    "until": "Access ends {date}",
+    "loadError": "Could not load caregiver shares while offline or unavailable.",
+    "invalid": "Enter a valid email, future expiry date, and tick consent.",
+    "granted": "Caregiver access granted.",
+    "grantError": "Could not grant caregiver access.",
+    "revoked": "Caregiver access revoked.",
+    "revokeError": "Could not revoke caregiver access.",
+    "presetOneDay": "1 day"
   },
   "patientList": {
     "title": "Patients",
     "add": "Add patient",
-    "empty": "No cached patients yet.",
+    "empty": "No patients cached on this device yet.",
     "loading": "Loading patient…",
     "allergies": "Allergies",
     "none": "None recorded",
     "check": "Check medicines",
-    "name": "Demo patient name"
+    "name": "Name",
+    "searchLabel": "Search patients",
+    "searchPlaceholder": "Search by name or village…",
+    "noMatches": "No patients match your search."
   },
   "verification": {
     "button": "Verify history",
-    "checking": "Verifying history…",
-    "valid": "Server history verified. Entries checked: {count}.",
-    "broken": "History verification failed after {count} entries. Confirm with a doctor or pharmacist.",
-    "unavailable": "Verification requires an online, synchronized patient history.",
-    "error": "History could not be verified. Please try again."
+    "checking": "Checking history…",
+    "valid": "History chain verified ({count} entries checked).",
+    "broken": "History check flagged a mismatch. Review with a supervisor.",
+    "unavailable": "Connect online to verify this synced history.",
+    "error": "Could not verify history right now."
   }
 };

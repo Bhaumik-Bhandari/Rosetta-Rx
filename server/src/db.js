@@ -10,11 +10,22 @@ export async function connectDatabase() {
     return;
   }
   mongoose.set('bufferCommands', false);
-  await mongoose.connect(config.mongoUri);
+  try {
+    await mongoose.connect(config.mongoUri, {
+      serverSelectionTimeoutMS: 8000,
+      connectTimeoutMS: 8000,
+    });
+  } catch (error) {
+    console.warn('[Rosetta Rx] Could not connect to MongoDB:', error?.message || error);
+  }
 }
 
 export async function closeDatabase() {
-  if (config.mongoUri) {
-    await mongoose.disconnect();
+  if (config.mongoUri && mongoose.connection.readyState !== 0) {
+    try {
+      await mongoose.disconnect();
+    } catch {
+      /* ignore disconnect errors during shutdown */
+    }
   }
 }

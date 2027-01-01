@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './mossline.css';
 
 const HERO_PLATE_URL =
@@ -11,6 +11,9 @@ const FLY_IN_VIDEO_URL =
 
 const FALLBACK_HERO_URL = '/assets/mossline-hero.png';
 const FALLBACK_STATION_URL = '/assets/mossline-station.png';
+
+// Persist the clean text-free final fly-in video frame across route navigations
+let cachedFinalFrameBlob = null;
 
 const ROCK_SPECS = [
   { className: 'ml-rock ml-rk1', x: -0.3, y: -0.6, d: 1.3, crop: [30, 200, 260, 295] },
@@ -34,11 +37,21 @@ function vis(el, k) {
 
 export function MosslineLandingPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [activeOption, setActiveOption] = useState(null);
   const [transitionTarget, setTransitionTarget] = useState(null);
   const [plateSrc, setPlateSrc] = useState(HERO_PLATE_URL);
+  const [returnToDock] = useState(() => {
+    if (location.state?.returnToDock) return true;
+    try {
+      return window.sessionStorage.getItem('ml_return_to_dock') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const rootRef = useRef(null);
+  const returnToDockRef = useRef(returnToDock);
   const navTimerRef = useRef(0);
   const storyRef = useRef(null);
   const camRef = useRef(null);
@@ -50,9 +63,25 @@ export function MosslineLandingPage() {
   const dockLayerRef = useRef(null);
   const dockRef = useRef(null);
   const progRef = useRef(null);
+  const titleRef = useRef(null);
+  const scrollCueRef = useRef(null);
   const rockRefs = useRef([]);
   const optionSlotRefs = useRef([]);
   const optionBtnRefs = useRef([]);
+
+  // Immediately restore scroll position before paint when returning from /team or /project
+  useLayoutEffect(() => {
+    if (!returnToDockRef.current) return;
+    const story = storyRef.current;
+    if (!story) return;
+    const total = Math.max(0, story.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: total, behavior: 'instant' });
+    try {
+      window.sessionStorage.removeItem('ml_return_to_dock');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     const pv = videoRef.current;
@@ -81,7 +110,7 @@ export function MosslineLandingPage() {
     let my = 0;
     let sx = 0;
     let sy = 0;
-    let sp = 0;
+    let sp = returnToDockRef.current ? 1 : 0;
     let last = window.performance.now();
 
     function sizeCv() {
@@ -133,6 +162,7 @@ export function MosslineLandingPage() {
           (b) => {
             if (disposed || !b) return;
             frames[index] = b;
+            if (index === NF - 1) cachedFinalFrameBlob = b;
             drawWant();
           },
           'image/jpeg',
@@ -170,8 +200,28 @@ export function MosslineLandingPage() {
       NF = Math.max(2, Math.round(pv.duration * FPS));
       frames = new Array(NF);
 
+      // When returning to the dock, seed the cached final frame immediately and prioritize fetching the end frame
+      if (returnToDockRef.current) {
+        if (cachedFinalFrameBlob) {
+          frames[NF - 1] = cachedFinalFrameBlob;
+          want = NF - 1;
+          drawWant();
+        }
+        const grabEnd = () => {
+          pv.removeEventListener('seeked', grabEnd);
+          if (disposed || videoFailed) return;
+          grabIndex(NF - 1, 0.94);
+          want = NF - 1;
+          drawWant();
+        };
+        if (!cachedFinalFrameBlob) {
+          pv.addEventListener('seeked', grabEnd);
+          pv.currentTime = Math.max(0, pv.duration - 0.04);
+        }
+      }
+
       // Capture frame 0 up front for clean resting hand-off
-      grabIndex(0, 0.92);
+      if (!returnToDockRef.current) grabIndex(0, 0.92);
 
       if (!('requestVideoFrameCallback' in pv)) {
         seekIndex = 0;
@@ -191,14 +241,16 @@ export function MosslineLandingPage() {
         }
       };
 
-      pv.playbackRate = 1.75;
-      pv.requestVideoFrameCallback(onFrame);
-      pv.play().catch(() => {
-        // Fallback to seek capture if autoplay is blocked
-        seekIndex = 0;
-        pv.addEventListener('seeked', onSeeked);
-        pv.currentTime = 0;
-      });
+      if (!returnToDockRef.current) {
+        pv.playbackRate = 1.75;
+        pv.requestVideoFrameCallback(onFrame);
+        pv.play().catch(() => {
+          // Fallback to seek capture if autoplay is blocked
+          seekIndex = 0;
+          pv.addEventListener('seeked', onSeeked);
+          pv.currentTime = 0;
+        });
+      }
     }
 
     const onLoadedData = () => capture();
@@ -223,6 +275,12 @@ export function MosslineLandingPage() {
     };
 
     sizeCv();
+    if (returnToDockRef.current && cachedFinalFrameBlob) {
+      frames = new Array(NF);
+      frames[NF - 1] = cachedFinalFrameBlob;
+      want = NF - 1;
+      drawWant();
+    }
     window.addEventListener('resize', onResize);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -251,7 +309,16 @@ export function MosslineLandingPage() {
 
       const plate = plateRef.current;
       const fallbackStation = fallbackStationRef.current;
-      if (videoFailed || shown < 0) {
+      if (returnToDockRef.current && (shown >= NF - 1 || sp < 0.85)) {
+        returnToDockRef.current = false;
+      }
+      if (returnToDockRef.current) {
+        if (plate) {
+          plate.style.opacity = '0';
+          vis(plate, 0);
+        }
+        if (fallbackStation) fallbackStation.style.opacity = '0';
+      } else if (videoFailed || shown < 0) {
         if (plate) {
           const fadeOut = videoFailed ? seg(sp, 0.06, 0.84) : 0;
           plate.style.opacity = String(1 - fadeOut);
@@ -307,6 +374,23 @@ export function MosslineLandingPage() {
         slot.style.filter = `blur(${(1 - k) * 8}px)`;
       });
 
+      // Fade and lift the opening Rosetta Rx title & bottom-right scroll cue as user scrolls
+      const titleFade = ease(seg(sp, 0.02, 0.18));
+      if (titleRef.current) {
+        const op = 1 - titleFade;
+        vis(titleRef.current, op);
+        titleRef.current.style.opacity = String(op);
+        titleRef.current.style.transform = `translate3d(-50%, ${-titleFade * 36}px, 0) translate3d(${sx * -10}px, ${sy * -6}px, 0)`;
+        titleRef.current.style.filter = `blur(${titleFade * 6}px)`;
+      }
+      const cueFade = ease(seg(sp, 0.008, 0.09));
+      if (scrollCueRef.current) {
+        const op = 1 - cueFade;
+        vis(scrollCueRef.current, op);
+        scrollCueRef.current.style.opacity = String(op);
+        scrollCueRef.current.style.transform = `translate3d(0, ${cueFade * 10}px, 0)`;
+      }
+
       if (progRef.current) {
         progRef.current.style.transform = `scaleX(${sp})`;
       }
@@ -357,31 +441,38 @@ export function MosslineLandingPage() {
 
   const handleOptionClick = (optId, e) => {
     if (transitionTarget) return;
-    if (optId === 'login' || optId === 'team') {
-      setActiveOption(optId);
-      const rect = e.currentTarget.getBoundingClientRect();
-      const tx = `${Math.round(rect.left + rect.width / 2)}px`;
-      const ty = `${Math.round(rect.top + rect.height / 2)}px`;
-      if (rootRef.current) {
-        rootRef.current.style.setProperty('--tx', tx);
-        rootRef.current.style.setProperty('--ty', ty);
-      }
-      setTransitionTarget(optId);
-      const dest = optId === 'login' ? '/login' : '/team';
-      navTimerRef.current = window.setTimeout(() => {
-        window.scrollTo(0, 0);
-        navigate(dest, { state: { seamless: true } });
-      }, 480);
-      return;
+    setActiveOption(optId);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const tx = `${Math.round(rect.left + rect.width / 2)}px`;
+    const ty = `${Math.round(rect.top + rect.height / 2)}px`;
+    if (rootRef.current) {
+      rootRef.current.style.setProperty('--tx', tx);
+      rootRef.current.style.setProperty('--ty', ty);
     }
-    // Keep View Project Details unlinked for now
-    setActiveOption((prev) => (prev === optId ? null : optId));
+    try {
+      window.sessionStorage.setItem('ml_return_to_dock', '1');
+    } catch {
+      // ignore storage errors
+    }
+    setTransitionTarget(optId);
+    const dest = optId === 'login' ? '/login' : optId === 'team' ? '/team' : '/project';
+    navTimerRef.current = window.setTimeout(() => {
+      window.scrollTo(0, 0);
+      navigate(dest, { state: { seamless: true } });
+    }, 440);
+  };
+
+  const handleScrollDown = () => {
+    const story = storyRef.current;
+    if (!story) return;
+    const total = Math.max(0, story.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: Math.round(total * 0.94), behavior: 'smooth' });
   };
 
   return (
     <div
       ref={rootRef}
-      className={`mossline-root${transitionTarget ? ` is-transitioning to-${transitionTarget}` : ''}`}
+      className={`mossline-root${returnToDock ? ' is-returning-dock' : ''}${transitionTarget ? ` is-transitioning to-${transitionTarget}` : ''}`}
     >
       <section className="ml-story" ref={storyRef}>
         <div className="ml-stage">
@@ -487,16 +578,28 @@ export function MosslineLandingPage() {
             </div>
           </div>
 
+          {/* Centered hero wordmark floating in the misty sky above the middle rock */}
+          <h1 className="ml-hero-title" ref={titleRef}>
+            Rosetta Rx
+          </h1>
+
+          {/* Quiet scroll-down cue in the bottom-right corner */}
+          <button
+            type="button"
+            className="ml-scroll-cue"
+            ref={scrollCueRef}
+            onClick={handleScrollDown}
+            aria-label="Scroll down to explore Rosetta Rx"
+          >
+            <span>Scroll down</span>
+            <span className="ml-scroll-arrow" aria-hidden="true">↓</span>
+          </button>
+
           <div className="ml-prog">
             <i ref={progRef} />
           </div>
         </div>
       </section>
-      {activeOption === 'project' && <section role="dialog" aria-label="Project details" className="ml-project-details" style={{ position: 'fixed', zIndex: 100, bottom: '8%', left: '5%', maxWidth: 360, padding: 20, background: '#10251e', color: 'white', borderRadius: 12 }}>
-        <h2>Rosetta Rx</h2>
-        <p>A patient-first prescription workspace for reviewing medicines, safety findings and daily schedules.</p>
-        <button type="button" onClick={() => setActiveOption(null)}>Close</button>
-      </section>}
       <div className="ml-veil" aria-hidden="true" />
     </div>
   );

@@ -18,6 +18,34 @@
   animation: ml-enter 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.mossline-root.is-returning-dock {
+  animation: none;
+}
+
+.mossline-root.is-returning-dock .ml-hero-title,
+.mossline-root.is-returning-dock .ml-scroll-cue,
+.mossline-root.is-returning-dock .ml-rock {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.mossline-root.is-returning-dock .ml-plate {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.mossline-root.is-returning-dock .ml-fallback-station {
+  opacity: 0;
+}
+
+.mossline-root.is-returning-dock .ml-dock-layer {
+  visibility: visible;
+}
+
+.mossline-root.is-returning-dock .ml-glass-slot {
+  opacity: 1;
+}
+
 @keyframes ml-enter {
   from {
     opacity: 0;
@@ -83,6 +111,16 @@
     rgba(148, 178, 140, 0.95) 45%,
     rgba(64, 98, 68, 0.95) 82%,
     rgba(27, 51, 34, 0.97) 100%
+  );
+}
+
+.mossline-root.is-transitioning.to-project .ml-veil {
+  background: radial-gradient(
+    circle at var(--tx, 50%) var(--ty, 25%),
+    rgba(237, 242, 238, 0.98) 0%,
+    rgba(214, 225, 217, 0.96) 48%,
+    rgba(164, 184, 170, 0.94) 84%,
+    rgba(30, 56, 40, 0.96) 100%
   );
 }
 
@@ -479,6 +517,74 @@
   }
 }
 
+/* Editorial centered Rosetta Rx title hovering in the open sky above the middle rock */
+.mossline-root .ml-hero-title {
+  position: absolute;
+  top: clamp(48px, 8.8vh, 108px);
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  margin: 0;
+  padding: 0 16px;
+  z-index: 15;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: center;
+  font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: clamp(2.8rem, 6vw, 5.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #10291a;
+  text-shadow:
+    0 2px 26px rgba(246, 250, 247, 0.82),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+  will-change: transform, opacity, filter;
+}
+
+/* Quiet minimal scroll-down cue in the bottom-right corner */
+.mossline-root .ml-scroll-cue {
+  position: absolute;
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(16px, 2.6vh, 28px);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ml-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(16, 41, 26, 0.84);
+  text-shadow:
+    0 1px 14px rgba(255, 255, 255, 0.92),
+    0 0 4px rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  transition: color 0.2s ease, opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+
+.mossline-root .ml-scroll-cue:hover {
+  color: #0b1e12;
+}
+
+.mossline-root .ml-scroll-arrow {
+  display: inline-block;
+  font-size: 0.95rem;
+  line-height: 1;
+  animation: ml-scroll-bob 2.2s ease-in-out infinite;
+}
+
+@keyframes ml-scroll-bob {
+  0%, 100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
 @media (max-width: 820px) {
   .mossline-root .ml-rk1 {
     width: 16vw;
@@ -486,6 +592,23 @@
   .mossline-root .ml-rk3 {
     width: 30vw;
     top: 70%;
+  }
+  .mossline-root .ml-hero-title {
+    top: clamp(72px, 11vh, 112px);
+    font-size: clamp(2.5rem, 11vw, 3.6rem);
+  }
+  .mossline-root .ml-prog {
+    width: 84px;
+    bottom: 18px;
+  }
+  .mossline-root .ml-scroll-cue {
+    right: 14px;
+    bottom: 12px;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-shadow:
+      0 1px 10px rgba(255, 255, 255, 0.96),
+      0 0 16px rgba(255, 255, 255, 0.9);
   }
   .mossline-root .ml-dock {
     top: 20px;
@@ -506,6 +629,7 @@
   .mossline-root .ml-mist,
   .mossline-root .ml-bob,
   .mossline-root .ml-glass-float,
+  .mossline-root .ml-scroll-arrow,
   .mossline-root .ml-fog .f1,
   .mossline-root .ml-fog .f2 {
     animation: none;

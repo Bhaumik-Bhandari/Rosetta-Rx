@@ -9,6 +9,7 @@ const familyAccessSchema = new mongoose.Schema({
   userId: { type: String, required: true },
   invitedEmail: { type: String, required: true },
   grantedAt: { type: String, required: true },
+  expiresAt: { type: String, default: null },
   withdrawnAt: { type: String, default: null },
 }, { versionKey: false });
 

@@ -72,7 +72,7 @@ export function SupervisorDashboardPage() {
           <section className="surface-panel">
             <h2>{t('supervisor.urgent')}</h2>
             <p>{t('supervisor.urgentNote')}</p>
-            <Link className="text-link" to="/patients">Open patient list</Link>
+            <Link className="text-link" to="/patients">{t('supervisor.openPatients')}</Link>
           </section>
           <section className="surface-panel">
             <h2>{t('supervisor.conflicts')}</h2>
