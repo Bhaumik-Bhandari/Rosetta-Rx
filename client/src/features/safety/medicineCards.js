@@ -22,9 +22,9 @@ export function medicineCards(records) {
     const itemName = (id) => record.items?.find((item) => item.id === id)?.rawText || '';
     const result = [];
     for (const [index, hit] of (report.duplicates || []).entries()) {
-      const text = hit.limitMg !== undefined && hit.exceedsLimit ? message('limit', { salt: hit.salt, totalMg: hit.totalDailyMg, limitMg: hit.limitMg }) : message('repeated', { salt: hit.salt });
+      const text = hit.limitMg !== undefined && hit.exceedsLimit ? message(hit.incomplete ? 'limitAtLeast' : 'limit', { salt: hit.salt, totalMg: hit.totalDailyMg, limitMg: hit.limitMg }) : message('repeated', { salt: hit.salt });
       const detail = hit.limitMg !== undefined && hit.exceedsLimit
-        ? `${hit.salt}: ${hit.totalDailyMg} mg/day compared with demo limit ${hit.limitMg} mg/day.`
+        ? `${hit.salt}: ${hit.incomplete ? 'at least ' : ''}${hit.totalDailyMg} mg/day compared with demo limit ${hit.limitMg} mg/day.`
         : `More than one item shares ${hit.salt}.`;
       result.push({
         id: record.id + '-duplicate-' + index,

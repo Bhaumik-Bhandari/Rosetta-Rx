@@ -47,15 +47,15 @@ export function ingredientTotals(items, patient, kb) {
   return [...totals.values()];
 }
 
-// The schema requires a numeric total. Incomplete totals are reported through
-// unresolved notes in buildSafetyReport, so a partial sum is never displayed.
+// When a dose is missing, totalDailyMg holds only the known part (a minimum)
+// and the entry is marked incomplete. A duplicate must never be hidden.
 export function findDuplicates(items, patient, kb) {
   return ingredientTotals(items, patient, kb)
-    .filter((entry) => !entry.incomplete)
-    .map(({ salt, items: ids, total, limit }) => ({
+    .map(({ salt, items: ids, total, limit, incomplete }) => ({
       salt, items: ids, totalDailyMg: total,
       ...(limit === undefined ? {} : { limitMg: limit }),
-      exceedsLimit: limit !== undefined && total > limit
+      exceedsLimit: limit !== undefined && total > limit,
+      ...(incomplete ? { incomplete: true } : {})
     }))
     .filter((entry) => entry.items.length > 1 || entry.exceedsLimit);
 }

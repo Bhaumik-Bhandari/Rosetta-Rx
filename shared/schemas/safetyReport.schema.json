@@ -19,6 +19,7 @@
           "totalDailyMg": { "type": "number", "minimum": 0 },
           "limitMg": { "type": "number", "minimum": 0 },
           "exceedsLimit": { "type": "boolean" },
+          "incomplete": { "type": "boolean" },
           "items": { "type": "array", "items": { "type": "string", "format": "uuid" } }
         }
       }

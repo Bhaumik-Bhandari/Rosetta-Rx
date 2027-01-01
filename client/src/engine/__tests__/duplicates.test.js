@@ -192,3 +192,25 @@ describe('C - duplicate and daily total checks', () => {
     });
   });
 });
+
+describe('duplicate and limit warnings with a missing dose', () => {
+  const missing = () => makeItem('b', 'test-a', 50, { dose: { asNeeded: false } });
+  const run = (mg) => findDuplicates([makeItem('a', 'test-a', mg), missing()], adult, kb);
+
+  it('still reports the duplicate', () => {
+    expect(run(50)).toEqual([expect.objectContaining({
+      items: ['a', 'b'], totalDailyMg: 50, exceedsLimit: false, incomplete: true
+    })]);
+  });
+
+  it('warns when the known part is already above the limit', () => {
+    expect(run(150)[0]).toMatchObject({ totalDailyMg: 150, exceedsLimit: true, incomplete: true });
+  });
+
+  it('keeps the cannot-calculate note and marks the report severe', () => {
+    const items = [makeItem('a', 'test-a', 150), missing()];
+    const report = buildSafetyReport([{ items }], adult, kb);
+    expect(report.overallSeverity).toBe('severe');
+    expect(report.unresolved).toContainEqual({ itemId: 'b', reason: expect.stringContaining('Cannot calculate') });
+  });
+});

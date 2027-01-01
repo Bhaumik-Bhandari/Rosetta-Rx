@@ -391,6 +391,7 @@ export default {
     "pharmacist": "ASK A PHARMACIST",
     "good": "GOOD TO KNOW",
     "limit": "Your medicines contain {salt}. Together they add up to {totalMg} mg a day. The reference limit used here is {limitMg} mg. Please ask your doctor or pharmacist.",
+    "limitAtLeast": "Your medicines contain {salt}. The known doses alone add up to at least {totalMg} mg a day. The reference limit used here is {limitMg} mg. Some dose details are missing. Please ask your doctor or pharmacist.",
     "repeated": "More than one medicine contains {salt}. Please ask your doctor or pharmacist to check the total.",
     "interaction": "{a} and {b} may affect each other. {mechanism} Please ask your doctor or pharmacist.",
     "spacing": "The demo report suggests {hours} hours between {a} and {b}. Please check the timing with your doctor or pharmacist.",
