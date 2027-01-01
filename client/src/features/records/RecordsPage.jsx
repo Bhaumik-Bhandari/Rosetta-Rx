@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/RecordsPage.jsx - Shows the local patient timeline.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Saved prescriptions can be compared with the previous record. Local changes and open conflicts appear alongside the timeline.
  * @dependsOn patient repositories, session service, sync service and comparePrescriptions.js
  * @usedBy app/routes.jsx

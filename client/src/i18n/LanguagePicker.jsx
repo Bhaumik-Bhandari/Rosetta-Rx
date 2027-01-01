@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/LanguagePicker.jsx - Selects the patient interface language.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The picker uses the same saved language preference on login and in Settings.
  * @dependsOn i18n/index.js and react-i18next
  * @usedBy LoginPage.jsx and SettingsPage.jsx

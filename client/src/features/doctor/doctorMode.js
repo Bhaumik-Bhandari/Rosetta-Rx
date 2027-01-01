@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/doctor/doctorMode.js - Manages local share choices, consent, and demo PIN lock for Doctor mode.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Persists the active Doctor mode lock in localStorage so reloads cannot bypass the PIN check. The PIN is hashed before storage and is a demo safeguard, not strong security.
  * @dependsOn localStorage, Web Crypto when available
  * @usedBy Guards.jsx, Layout.jsx, DoctorModePage.jsx

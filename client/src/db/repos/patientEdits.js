@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/patientEdits.js - Saves patient field edits locally.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Each changed field gets its own queued change. The local patient and outbox entries are written together for offline editing.
  * @dependsOn Dexie and meta.js
  * @usedBy PatientEditPage.jsx and ConflictsPage.jsx
@@ -11,7 +9,7 @@
 import { db } from '../db.js';
 import { nextDeviceClock } from './meta.js';
 
-export const editableFields = ['name', 'dob', 'village', 'phone', 'allergies', 'conditions'];
+export const editableFields = ['name', 'dob', 'village', 'phone', 'caregiverName', 'allergies', 'conditions'];
 
 export async function queuePatientFields(patient, fields, userId) {
   const changes = [];

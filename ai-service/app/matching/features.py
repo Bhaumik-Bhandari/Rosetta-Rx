@@ -1,6 +1,4 @@
 """@file ai-service/app/matching/features.py - Computes name-matching features.
-@owner A
-@author A (written with ChatGPT)
 @explain These features compare text against supplied demo names and aliases.
 @dependsOn rapidfuzz
 @usedBy candidate ranking and training

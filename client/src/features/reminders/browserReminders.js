@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/reminders/browserReminders.js - Delivers optional open-app reminders.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A device-local preference enables browser notifications while the app is open. A saved marker prevents repeated notifications for the same scheduled dose.
  * @dependsOn Dexie and the browser Notification API
  * @usedBy SettingsPage.jsx and TodayPage.jsx

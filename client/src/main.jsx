@@ -1,4 +1,4 @@
-/** @file client/src/main.jsx - Mounts the React app and registers its PWA service worker. @owner A @author A (written with ChatGPT during the foundation task) @explain This is the browser entry point. It imports the global styles, renders the app, and enables offline shell caching through the Vite PWA plugin. @dependsOn React, App.jsx, styles/index.css, virtual:pwa-register @usedBy client/index.html @contract none @status real */
+/** @file client/src/main.jsx - Mounts the React app and registers its PWA service worker. @explain This is the browser entry point. It imports the global styles, renders the app, and enables offline shell caching through the Vite PWA plugin. @dependsOn React, App.jsx, styles/index.css, virtual:pwa-register @usedBy client/index.html @contract none @status real */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';

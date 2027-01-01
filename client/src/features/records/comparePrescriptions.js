@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/comparePrescriptions.js - Compares saved prescription lines.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Lines are paired by their resolved demo drug or written text. The comparison reports additions, removals and changes without altering either record.
  * @dependsOn PrescriptionItem
  * @usedBy RecordsPage.jsx

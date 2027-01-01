@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/QuestionSteps.jsx - Displays forms one question at a time in simple mode.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Normal mode shows all questions. Simple mode shows one question at a time and reacts immediately when the active patient's simple-mode setting changes.
  * @dependsOn preferences.js and react-i18next
  * @usedBy patient and prescription forms

@@ -1,4 +1,4 @@
-/** @file server/src/db.js - Connects Mongoose when MONGO_URI is set, otherwise uses an in-memory store. @owner A @author A (written with ChatGPT during the foundation task) @explain Local and preview runs use the in-memory store when MONGO_URI is empty so the server boots immediately without downloading a database binary. A provided URI uses Mongoose directly. @dependsOn mongoose @usedBy server/src/index.js @contract none @status real @nextOwner B */
+/** @file server/src/db.js - Connects Mongoose when MONGO_URI is set, otherwise uses an in-memory store. @explain Local and preview runs use the in-memory store when MONGO_URI is empty so the server boots immediately without downloading a database binary. A provided URI uses Mongoose directly. @dependsOn mongoose @usedBy server/src/index.js @contract none @status real */
 import mongoose from 'mongoose';
 import { config } from './config/index.js';
 
@@ -25,7 +25,6 @@ export async function closeDatabase() {
     try {
       await mongoose.disconnect();
     } catch {
-      /* ignore disconnect errors during shutdown */
     }
   }
 }

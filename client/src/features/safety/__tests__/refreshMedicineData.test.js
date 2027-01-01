@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/__tests__/refreshMedicineData.test.js - Checks cached report fallback.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These tests keep local reports available when a refresh fails.
  * @dependsOn refreshMedicineData.js and Vitest
  * @usedBy client tests

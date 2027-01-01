@@ -1,4 +1,3 @@
-/* Scoped horizontal team gallery — Nordic misty moss clearing + sculptural stone pedestals */
 .team-root {
   --tm-ink: #102418;
   --tm-cream: rgba(242, 248, 239, 0.94);
@@ -57,7 +56,6 @@
   box-sizing: border-box;
 }
 
-/* Photorealistic Nordic mossy highland clearing with subtle parallax depth */
 .team-root .team-bg-scene {
   position: absolute;
   inset: -4%;
@@ -78,7 +76,6 @@
   filter: saturate(1.06) contrast(1.02);
 }
 
-/* Balanced atmospheric contrast scrim & center sky luminosity for sharp figure legibility */
 .team-root .team-bg-scrim {
   position: absolute;
   inset: 0;
@@ -95,7 +92,6 @@
     );
 }
 
-/* Soft drifting horizon mist behind the pedestals */
 .team-root .team-mist {
   position: absolute;
   left: -10%;
@@ -121,7 +117,6 @@
   }
 }
 
-/* Subtle architectural floor haze anchoring the 5 pedestals */
 .team-root .team-floor-depth {
   position: absolute;
   left: 0;
@@ -138,7 +133,6 @@
   );
 }
 
-/* Icon-only translucent glass navigation controls (back arrow & focus close X) */
 .team-root .team-icon-btn {
   position: fixed;
   top: clamp(16px, 3vh, 28px);
@@ -197,7 +191,6 @@
   transform: scale(1);
 }
 
-/* Editorial society title positioned gracefully slightly below the top edge in the luminous misty sky */
 .team-root .team-header {
   position: fixed;
   top: clamp(46px, 8.2vh, 84px);
@@ -247,7 +240,6 @@
   transform: translateX(-50%) translateY(-10px);
 }
 
-/* Main showcase stage holding Kratos, Pixel, Oni, Drip, Orbit horizontally on pedestals */
 .team-root .team-stage {
   position: relative;
   z-index: 10;
@@ -302,7 +294,6 @@
     0 24px 36px rgba(6, 14, 9, 0.56);
 }
 
-/* Hover lift on figures */
 .team-root:not(.is-focus) .team-fig:hover {
   z-index: 25;
 }
@@ -332,7 +323,6 @@
   filter: saturate(0.86);
 }
 
-/* Focus mode — isolate the clicked figure at screen center */
 .team-root.is-focus .team-fig:not(.is-selected) {
   opacity: 0;
   filter: blur(8px);
@@ -352,7 +342,6 @@
   opacity: 0.98;
 }
 
-/* Figure body wrapper preserving exact aspect ratio so WebGL turntable overlays accurately */
 .team-root .team-fig-body {
   position: relative;
   z-index: 4;
@@ -385,7 +374,6 @@
   filter: drop-shadow(0 24px 28px rgba(8, 20, 12, 0.48));
 }
 
-/* Soft grounded ambient shadow directly under Pixel, Oni, Drip, and Orbit's built-in bases */
 .team-root .team-builtin-shadow {
   width: 82%;
   height: 18px;
@@ -396,7 +384,6 @@
   z-index: 1;
 }
 
-/* Subtle interactive 3D tilt for static Kratos figure when focused */
 .team-root.is-focus .team-fig.is-static.is-selected .team-fig-body {
   transform: perspective(900px) rotateY(var(--tilt-x, 0deg)) rotateX(var(--tilt-y, 0deg));
   transition: transform 0.14s ease-out, filter 0.24s ease;
@@ -430,7 +417,6 @@
   opacity: 0;
 }
 
-/* Chroma-key WebGL turntable canvas */
 .team-root .team-fig-body canvas.tt {
   position: absolute;
   max-width: none;
@@ -477,7 +463,6 @@
   transition: border-color 0.22s ease;
 }
 
-/* Contact shadow directly beneath Kratos's boot and stone */
 .team-root .team-fig-contact {
   position: absolute;
   left: 18%;
@@ -517,7 +502,6 @@
     0 14px 22px rgba(4, 10, 6, 0.62);
 }
 
-/* Grounded ambient shadow under the pedestal on the moss floor */
 .team-root .team-pedestal-shadow {
   position: absolute;
   left: -8%;
@@ -544,7 +528,6 @@
   transition: color 0.2s ease;
 }
 
-/* Subtle accent sheen line along the front base rim */
 .team-root .team-pedestal-accent {
   position: absolute;
   left: 22%;
@@ -565,7 +548,6 @@
   right: 14%;
 }
 
-/* Seamless exit veil */
 .team-root .team-veil {
   position: fixed;
   inset: 0;
@@ -580,7 +562,6 @@
   opacity: 0.92;
 }
 
-/* Responsive horizontal scaling on tablets & narrow phones */
 @media (max-width: 1024px) {
   .team-root .team-header {
     top: clamp(58px, 9vh, 80px);

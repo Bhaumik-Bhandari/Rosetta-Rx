@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/timeline/doseHistory.js - Groups local dose actions by day.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain History uses the scheduled day and saved prescription names. The date window follows local calendar days.
  * @dependsOn DoseLog and Prescription
  * @usedBy DoseHistoryPage.jsx

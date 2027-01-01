@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/__tests__/patientAccess.test.js - Checks account access to cached patients.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These checks cover offline access after switching accounts. Server grants and family ownership determine which records can be opened.
  * @dependsOn fake-indexeddb, Dexie and patientAccess.js
  * @usedBy client test command

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/MedicineReport.jsx - Displays patient safety cards and a printable schedule.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This view uses saved report fields and the shared patient wording. Printing focuses on the schedule and preserves the demo labels.
  * @dependsOn medicineCards.js, messages.js, schedule print styles
  * @usedBy MedicinesPage.jsx and SafetyPage.jsx

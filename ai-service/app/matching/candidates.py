@@ -1,6 +1,4 @@
 """@file ai-service/app/matching/candidates.py - Ranks supplied demo names.
-@owner A
-@author A (written with ChatGPT)
 @explain A small model trained on generated spelling variations orders suggestions.
 @dependsOn name features, demo KB and saved ranker weights
 @usedBy parsing and API

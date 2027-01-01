@@ -1,4 +1,4 @@
-/** @file client/src/db/repos/patients.js - Stores patients locally and queues new records for sync. @owner A @author A (written with ChatGPT during the foundation task) @explain Patient creation and its outbox entry share an IndexedDB transaction, so offline work cannot be lost between writes. Server reads can refresh the local cache when connected. @dependsOn db.js, meta.js, apiClient.js @usedBy patient screens @contract patient and change schemas @status real */
+/** @file client/src/db/repos/patients.js - Stores patients locally and queues new records for sync. @explain Patient creation and its outbox entry share an IndexedDB transaction, so offline work cannot be lost between writes. Server reads can refresh the local cache when connected. @dependsOn db.js, meta.js, apiClient.js @usedBy patient screens @contract patient and change schemas @status real */
 import { db } from '../db.js';
 import { nextDeviceClock } from './meta.js';
 import { apiRequest } from '../../services/apiClient.js';
@@ -14,6 +14,7 @@ export async function listPatients() {
       await rememberPatientAccess(session, patients);
       await db.transaction('rw', db.patients, db.changes, async () => {
         for (const patient of patients) {
+          if (await db.meta.get('deletedPatient:' + patient.id)) continue;
           const pending = await db.changes.where('recordId').equals(patient.id).filter((change) => change.entity === 'patient' && !change.synced).count();
           if (!pending) await db.patients.put(patient);
         }

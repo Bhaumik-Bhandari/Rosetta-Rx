@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/doctor/__tests__/doctorMode.test.js - Verifies Doctor mode consent, share selection, and PIN lock enforcement.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Tests the "Done when" criterion for Person A's Doctor mode task: other app screens cannot be opened without the PIN.
  */
 import { beforeEach, describe, expect, it } from 'vitest';

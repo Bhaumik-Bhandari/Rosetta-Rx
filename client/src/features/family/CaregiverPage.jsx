@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/family/CaregiverPage.jsx - Manages online caregiver views.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Patients explicitly consent to a time-limited read-only view for another demo account. Views are fetched online and are never saved to the device database.
  * @dependsOn API client, React Router and patient translations
  * @usedBy app/routes.jsx and FamilyPage.jsx

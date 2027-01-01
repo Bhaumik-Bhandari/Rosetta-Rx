@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/preferences.js - Stores per-patient simple-mode preferences.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Simple mode is stored per patient profile ID so toggling it for one patient never carries over to other patients, family profiles, staff/doctor accounts, Doctor mode, or the login screen.
  * @dependsOn browser localStorage
  * @usedBy SettingsPage.jsx, QuestionSteps.jsx, Layout.jsx, LoginPage.jsx, PrivacyPanel.jsx, main.jsx
@@ -73,7 +71,6 @@ export function clearSimpleModeForPatient(patientId) {
   try {
     window.localStorage.removeItem(key);
   } catch {
-    /* Ignore storage cleanup failures. */
   }
 }
 

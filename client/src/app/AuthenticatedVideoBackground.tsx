@@ -1,4 +1,3 @@
-/** @file AuthenticatedVideoBackground.tsx - Provides the signed-in page backdrop. */
 export function AuthenticatedVideoBackground() {
   return (
     <div

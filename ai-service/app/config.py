@@ -1,4 +1,4 @@
-"""Owner: A. Holds demo paths and placeholder matching thresholds."""
+"""Holds demo paths and placeholder matching thresholds."""
 import os
 from pathlib import Path
 

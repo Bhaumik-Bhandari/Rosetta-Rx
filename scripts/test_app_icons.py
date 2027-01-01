@@ -1,4 +1,4 @@
-"""Owner A. Check the dimensions and reproducibility of the install icons."""
+"""Check the dimensions and reproducibility of the install icons."""
 
 from pathlib import Path
 import struct

@@ -1,4 +1,4 @@
-/** @file server/src/services/bookingService.js - Creates unique requested appointments. @owner A @author A (written with ChatGPT during the foundation task) @explain The database unique index is the final protection against two requests taking the same doctor start time. Duplicate-key errors become a clear conflict response at the route. @dependsOn Appointment model, notification service @usedBy appointment route @contract shared/schemas/appointment.schema.json @status real @nextOwner B */
+/** @file server/src/services/bookingService.js - Creates unique requested appointments. @explain The database unique index is the final protection against two requests taking the same doctor start time. Duplicate-key errors become a clear conflict response at the route. @dependsOn Appointment model, notification service @usedBy appointment route @contract shared/schemas/appointment.schema.json @status real */
 import { randomUUID } from 'node:crypto';
 import { Appointment } from '../models/Appointment.js';
 import { createNotification } from './notificationService.js';

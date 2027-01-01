@@ -79,7 +79,6 @@ export function MosslineLandingPage() {
     try {
       window.sessionStorage.removeItem('ml_return_to_dock');
     } catch {
-      // ignore storage errors
     }
   }, []);
 
@@ -452,7 +451,6 @@ export function MosslineLandingPage() {
     try {
       window.sessionStorage.setItem('ml_return_to_dock', '1');
     } catch {
-      // ignore storage errors
     }
     setTransitionTarget(optId);
     const dest = optId === 'login' ? '/login' : optId === 'team' ? '/team' : '/project';
@@ -517,7 +515,6 @@ export function MosslineLandingPage() {
             <i className="f2" />
           </div>
 
-          {/* Floating side stones with cursor parallax */}
           {ROCK_SPECS.map((rock, idx) => {
             const [rx, ry, rw, rh] = rock.crop;
             return (
@@ -544,7 +541,6 @@ export function MosslineLandingPage() {
             );
           })}
 
-          {/* Three unlinked floating glassmorphism options in the misty upper-left sky */}
           <div className="ml-dock-layer" ref={dockLayerRef}>
             <div className="ml-dock" ref={dockRef} role="group" aria-label="Options">
               {FLOATING_OPTIONS.map((opt, idx) => (
@@ -578,12 +574,10 @@ export function MosslineLandingPage() {
             </div>
           </div>
 
-          {/* Centered hero wordmark floating in the misty sky above the middle rock */}
           <h1 className="ml-hero-title" ref={titleRef}>
             Rosetta Rx
           </h1>
 
-          {/* Quiet scroll-down cue in the bottom-right corner */}
           <button
             type="button"
             className="ml-scroll-cue"

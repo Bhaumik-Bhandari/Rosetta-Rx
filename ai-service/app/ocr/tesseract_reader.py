@@ -1,6 +1,4 @@
 """@file ai-service/app/ocr/tesseract_reader.py - Reads images with Tesseract.
-@owner A
-@author A (written with ChatGPT)
 @explain The optional English reader groups recognized words into lines.
 @dependsOn tesserocr, Pillow and the bundled English model
 @usedBy app.ocr.reader

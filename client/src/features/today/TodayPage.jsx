@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/today/TodayPage.jsx - Shows today's demo doses and local dose actions.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This screen combines saved schedules with device-local dose logs. The patient timeline is cached when connected so the screen can open offline.
  * @dependsOn patient and prescription repositories, dose log repository, session service, todaySchedule.js
  * @usedBy client/src/app/routes.jsx

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/speech.js - Reads a schedule using an available device voice.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Speech is offered only when the selected language has a device voice. Callers show a fallback message when it is unavailable.
  * @dependsOn browser speech synthesis
  * @usedBy TodayPage.jsx

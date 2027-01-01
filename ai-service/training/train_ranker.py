@@ -1,6 +1,4 @@
 """@file ai-service/training/train_ranker.py - Trains a demo name ranker.
-@owner A
-@author A (written with ChatGPT)
 @explain The training examples are spelling variations of existing fictional names.
 @dependsOn demo KB, rapidfuzz and app.matching.features
 @usedBy python -m training.train_ranker

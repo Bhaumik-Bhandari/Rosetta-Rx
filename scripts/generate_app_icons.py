@@ -1,4 +1,4 @@
-"""Owner A. Render the Rosetta Rx icon at install sizes using the Python standard library.
+"""Render the Rosetta Rx icon at install sizes using the Python standard library.
 
 The outlines match client/public/icons/app.svg. Supersampling keeps the edges
 smooth on small home-screen icons. Run from any directory with Python 3.

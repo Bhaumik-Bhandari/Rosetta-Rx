@@ -1,7 +1,9 @@
-/** @file client/src/app/routes.jsx - Maps URLs to login, patient and role placeholder screens. @owner A @author A (written with ChatGPT during the foundation task) @explain Public login and protected screens share a role-aware route table. Patient navigation starts at Today and future screens remain clear placeholders. @dependsOn React Router, Layout, Guards, LoginPage, TodayPage and patient feature @usedBy client/src/App.jsx @contract DoseLog and shared client records @status real */
+/** @file client/src/app/routes.jsx - Maps URLs to login, patient and role placeholder screens. @explain Public login and protected screens share a role-aware route table. Patient navigation starts at Today and future screens remain clear placeholders. @dependsOn React Router, Layout, Guards, LoginPage, TodayPage and patient feature @usedBy client/src/App.jsx @contract DoseLog and shared client records @status real */
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { VisitsPage } from '../features/visit/VisitsPage.jsx';
+import { LockedVisitPage } from '../features/visit/LockedVisitPage.jsx';
 import { Layout } from './Layout.jsx';
 import { RequireAuth } from './Guards.jsx';
 import { PatientAccessGuard } from './PatientAccessGuard.jsx';
@@ -79,9 +81,11 @@ export function AppRoutes() {
       <Route path="/team" element={<TeamMembersPage />} />
       <Route path="/project" element={<ProjectDetailsPage />} />
       <Route path="/login" element={<LoginPage />} />
+       <Route path="/visit/locked" element={<LockedVisitPage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/patients" element={<PatientsPage />} />
         <Route path="/today" element={<TodayPage />} />
+         <Route path="/visits" element={<VisitsPage />} />
         <Route path="/scan" element={<PatientScanRedirect />} />
         <Route path="/medicines" element={<MedicinesPage />} />
         <Route path="/records" element={<RecordsPage />} />

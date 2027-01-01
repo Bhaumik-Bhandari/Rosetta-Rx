@@ -1,4 +1,4 @@
-"""Owner: A. Checks the demo endpoints against synthetic inputs."""
+"""Checks the demo endpoints against synthetic inputs."""
 from fastapi.testclient import TestClient
 from app.main import app
 

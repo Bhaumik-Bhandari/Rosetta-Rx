@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/locales/pa.js - Punjabi patient interface draft.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These draft translations cover patient navigation, settings and schedules. A native speaker should review them before a demo.
  * @dependsOn en.js
  * @usedBy i18n/index.js

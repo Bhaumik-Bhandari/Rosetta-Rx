@@ -1,10 +1,12 @@
-/** @file server/src/models/Appointment.js - Stores demo appointment requests and status. @owner A @author A (written with ChatGPT during the foundation task) @explain UUID identifiers match client-created records, and the unique doctor/start pair prevents double booking. Status and notes stay in the same record for the thin prototype. @dependsOn mongoose @usedBy appointment route and booking service @contract shared/schemas/appointment.schema.json @status real @nextOwner B */
+/** @file server/src/models/Appointment.js - Stores demo appointment requests and status. @explain UUID identifiers match client-created records, and the unique doctor/start pair prevents double booking. Status and notes stay in the same record for the thin prototype. @dependsOn mongoose @usedBy appointment route and booking service @contract shared/schemas/appointment.schema.json @status real */
 import mongoose from 'mongoose';
 
 const appointmentSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
   patientId: { type: String, required: true, index: true },
   doctorId: { type: String, required: true },
+  doctorName: String,
+  samePhone: { type: Boolean, default: false },
   slotStart: { type: String, required: true },
   slotEnd: { type: String, required: true },
   mode: { type: String, enum: ['video', 'inperson'], required: true },
@@ -22,7 +24,7 @@ import { createMemoryModel } from '../memoryModel.js';
 
 export const Appointment = usingMemoryDb
   ? createMemoryModel('Appointment', {
-      defaults: { status: 'requested', version: 1 },
+      defaults: { samePhone: false, status: 'requested', version: 1 },
       timestamps: true,
       uniqueIndexes: [['id'], ['doctorId', 'slotStart']],
     })

@@ -1,0 +1,23 @@
+@media print {
+  .visit-mode .no-print { display: none !important; }
+  .visit-mode { color: black; background: white; }
+  .visit-summary { border: 0; box-shadow: none; }
+}
+
+.print-only { display: none; }
+@media print {
+  body:has(.visit-print-summary) * { visibility: hidden !important; }
+  body:has(.visit-print-summary) .visit-print-summary,
+  body:has(.visit-print-summary) .visit-print-summary * { visibility: visible !important; }
+  body:has(.visit-print-summary) .visit-print-summary {
+    display: block !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: black;
+    background: white;
+    border: 0;
+    box-shadow: none;
+  }
+}

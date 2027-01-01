@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/__tests__/syncStatus.test.js - Checks local sync summaries.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Counts reflect pending changes and open conflicts in the local database.
  * @dependsOn fake-indexeddb, Dexie and syncStatus.js
  * @usedBy client tests

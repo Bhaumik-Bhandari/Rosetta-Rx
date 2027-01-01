@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/prescriptions.js - Reads and writes local prescriptions records.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain This repository gives screens one place to read and save prescriptions in IndexedDB. It keeps storage details out of the UI so the records remain available offline.
  * @dependsOn client/src/db/db.js
  * @usedBy client prescriptions screens and sync

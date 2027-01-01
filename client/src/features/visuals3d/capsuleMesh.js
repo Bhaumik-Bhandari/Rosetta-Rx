@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/capsuleMesh.js - Builds a rounded capsule mesh.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Hemisphere and cylinder rings form a smooth capsule. Each vertex includes a normal and a material colour for lighting.
  * @dependsOn none
  * @usedBy CapsuleScene.jsx

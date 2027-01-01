@@ -1,7 +1,5 @@
 /**
  * @file scripts/verify_pwa_build.js - Checks the production offline shell.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This checks the generated worker's precache and navigation fallback. It also verifies that referenced local build files exist.
  * @dependsOn client/dist and Node.js
  * @usedBy npm run verify:pwa

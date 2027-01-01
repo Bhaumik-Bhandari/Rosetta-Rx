@@ -1,6 +1,5 @@
 /**
  * @file client/src/features/doctor/doctorDashboard.js - Pure helpers for the demo Doctor dashboard.
- * @owner A (interim; nextOwner B)
  * @explain Groups appointments, maps patient details, and determines valid status transitions for the doctor inbox.
  * @dependsOn none
  * @usedBy DoctorDashboardPage.jsx, doctorDashboard.test.js

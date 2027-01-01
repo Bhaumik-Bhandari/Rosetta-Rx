@@ -1,4 +1,4 @@
-"""Owner: A. Scores synthetic names and dates for human review."""
+"""Scores synthetic names and dates for human review."""
 from rapidfuzz import fuzz
 
 def duplicate_score(data):

@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/syncService.js - Sends queued changes and refreshes patient data.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The client sends local changes in priority and clock order. It retains failed changes for retry and refreshes scoped patient timelines after a successful connection.
  * @dependsOn Dexie, API client, existing patient and sync endpoints
  * @usedBy Layout.jsx and RecordsPage.jsx
@@ -10,8 +8,9 @@
  */
 import { db } from '../db/db.js';
 import { apiRequest } from '../services/apiClient.js';
-import { getSession } from '../auth/session.js';
+import { removePatientLocally } from '../db/repos/deletePatient.js';
 import { rememberPatientAccess } from '../db/repos/patientAccess.js';
+import { getSession } from '../auth/session.js';
 
 const rank = { urgent: 0, normal: 1, bulk: 2 };
 let inFlight;
@@ -31,13 +30,18 @@ async function createOrFind(path, value) {
   }
 }
 
-async function uploadImage(localId) {
+async function uploadImage(localId, patientId, record) {
+  if (record.status !== 'confirmed' || !record.items?.length || record.items.some((item) => item.readStatus !== 'confirmed')) throw new Error('Confirm every line before uploading.');
   const key = 'uploadedImage:' + localId;
+  if (!(await db.meta.get('photoConsent:' + localId))) throw new Error('Photo consent is required.');
   const saved = await db.meta.get(key);
   if (saved?.value) return saved.value;
   const image = await db.images.get(localId);
   if (!image?.blob) throw new Error('The saved image is unavailable.');
   const form = new FormData();
+  form.append('patientId', patientId);
+  form.append('consent', 'true');
+  form.append('confirmed', 'true');
   form.append('image', image.blob, 'demo-prescription');
   const result = await apiRequest('/uploads', { method: 'POST', body: form });
   await db.meta.put({ key, value: result.imageRef });
@@ -52,11 +56,30 @@ function wireChange(change) {
 }
 
 async function pushChange(change) {
+  if (change.entity === 'note' && change.op === 'create') {
+    const result = await apiRequest('/sync/push', { method: 'POST', body: JSON.stringify({ changes: [wireChange(change)] }) });
+    if (!result.acked.includes(change.id)) throw new Error('Visit note was not acknowledged.');
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
+  if (change.entity === 'prescription' && change.op === 'set' && change.field === 'status') {
+    await apiRequest('/prescriptions/' + encodeURIComponent(change.recordId) + '/status', {
+      method: 'PATCH', body: JSON.stringify({ ...change.value, baseVersion: change.baseVersion })
+    });
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
+  if (change.op === 'delete' && change.entity === 'patient') {
+    try { await apiRequest('/patients/' + encodeURIComponent(change.recordId), { method: 'DELETE' }); }
+    catch (error) { if (error.status !== 404) throw error; }
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
   if (change.op === 'create' && change.entity === 'patient') {
     await createOrFind('/patients', change.value);
   } else if (change.op === 'create' && change.entity === 'prescription') {
     const value = { ...change.value };
-    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef);
+    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef, value.patientId, value);
     await createOrFind('/prescriptions', value);
     await db.changes.update(change.id, { synced: true });
     return;
@@ -95,12 +118,29 @@ async function pullPatientData() {
     throw new Error('The demo patient is no longer on this server.');
   }
   await rememberPatientAccess(session, patients);
+  const { ids: deletedIds = [] } = await apiRequest('/deleted-patients');
+  for (const id of deletedIds) {
+    if (!(await db.meta.get('deletedPatient:' + id))) await removePatientLocally(id, session?.user.id, { remote: true });
+  }
   await db.meta.put({ key: 'staleDemoPatient', value: null });
   for (const patient of patients) {
+    if (await db.meta.get('deletedPatient:' + patient.id)) continue;
     const timeline = await apiRequest('/patients/' + encodeURIComponent(patient.id) + '/timeline');
+    if (await db.meta.get('deletedPatient:' + patient.id)) continue;
     if (!(await hasPending('patient', patient.id))) await db.patients.put(timeline.patient);
     for (const record of timeline.prescriptions) {
       if (!(await hasPending('prescription', record.id))) await db.prescriptions.put(record);
+    }
+    if (session?.user.role !== 'doctor') {
+      const { appointments } = await apiRequest('/visit-appointments?patientId=' + encodeURIComponent(patient.id));
+      await db.transaction('rw', db.visit_appointments, async () => {
+        await db.visit_appointments.where('patientId').equals(patient.id).delete();
+        await db.visit_appointments.bulkPut(appointments);
+      });
+      const { notes } = await apiRequest('/visit-notes?patientId=' + encodeURIComponent(patient.id));
+      for (const note of notes) {
+        if (!(await hasPending('note', note.id))) await db.visit_notes.put(note);
+      }
     }
     for (const change of timeline.changes) {
       const local = await db.changes.get(change.id);
@@ -122,9 +162,9 @@ async function pullPatientData() {
 
 async function runSync() {
   if (!navigator.onLine) return false;
+  let succeeded = true;
   const session = await getSession();
   if (!session?.user?.id) return false;
-  let succeeded = true;
   const pending = orderPending((await db.changes.toArray()).filter((change) => change.userId === session.user.id));
   const processed = new Set();
   for (const change of pending) {
@@ -153,12 +193,10 @@ export function syncNow() {
     inFlight = runSync().catch(() => false).then(async (ok) => {
       try {
         const session = await getSession();
-        if (session?.user?.id) {
-        await db.meta.put({
+        if (session?.user?.id) await db.meta.put({
           key: 'lastSyncAttempt:' + session.user.id,
           value: { at: new Date().toISOString(), outcome: ok ? 'complete' : navigator.onLine ? 'failed' : 'offline' },
         });
-        }
       } catch { /* A missing status update leaves the sync result unchanged. */ }
       window.dispatchEvent(new window.Event('rosetta-sync'));
       return ok;

@@ -1,4 +1,4 @@
-/** @file server/src/middleware/roles.js - Limits route access by user role. @owner A @author A (written with ChatGPT during the foundation task) @explain Role guards keep patient, worker, doctor, and supervisor routes explicit. They rely on claims added by authenticate. @dependsOn Express request and authenticate @usedBy protected server routes @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/middleware/roles.js - Limits route access by user role. @explain Role guards keep patient, worker, doctor, and supervisor routes explicit. They rely on claims added by authenticate. @dependsOn Express request and authenticate @usedBy protected server routes @contract docs/CONTRACTS.md @status real */
 export function requireRole(...roles) {
   return (request, response, next) => {
     if (!request.user || !roles.includes(request.user.role)) {

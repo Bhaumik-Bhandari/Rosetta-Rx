@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/PrivacyPanel.jsx - Consent management, access logs, and account deletion UI.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Lets signed-in users review/change consent choices, inspect recent scrubbed access logs, and permanently delete their account and local device data after typing DELETE and entering their password.
  * @dependsOn apiClient.js, db.js, session.js, React Router
  * @usedBy SettingsPage.jsx
@@ -99,7 +97,7 @@ export function PrivacyPanel() {
       try {
         window.localStorage.removeItem('rosetta_bag_check_v1');
         window.localStorage.removeItem('simpleMode');
-      } catch { /* ignore storage cleanup errors */ }
+      } catch {}
       await clearSession();
       navigate('/login', { replace: true });
     } catch (failure) {

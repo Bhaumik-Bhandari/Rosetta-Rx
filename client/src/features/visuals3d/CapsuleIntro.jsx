@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/CapsuleIntro.jsx - Optional skippable 2.5s 3D capsule intro overlay (F18).
- * @owner A
- * @author A (written with AI assistance)
  * @explain Runs once per browser session when reduced motion is off and WebGL is available. Always skippable and never blocks login or data loading.
  * @dependsOn CapsuleScene.jsx
  * @usedBy Layout.jsx
@@ -32,7 +30,7 @@ export function CapsuleIntro() {
 
   useEffect(() => {
     if (!visible) return undefined;
-    try { window.sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
+    try { window.sessionStorage.setItem(INTRO_KEY, '1'); } catch {}
     const timer = window.setTimeout(() => setVisible(false), 2500);
     return () => window.clearTimeout(timer);
   }, [visible]);

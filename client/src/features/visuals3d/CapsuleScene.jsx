@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/CapsuleScene.jsx - Renders a lit capsule with WebGL.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The scene rotates gently while visible. Rendering failures fall back to the static illustration.
  * @dependsOn WebGL, capsuleMesh.js and CapsuleFallback.jsx
  * @usedBy MedicineIllustration.jsx

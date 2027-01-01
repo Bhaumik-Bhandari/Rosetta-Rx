@@ -1,4 +1,4 @@
-# Owner: A | explain: Keeps generated files, local credentials, caches, and uploaded demo files out of Git. Teammates can keep local configuration without accidentally sharing it.
+# explain: Keeps generated files, local credentials, caches, and uploaded demo files out of Git. Teammates can keep local configuration without accidentally sharing it.
 node_modules/
 .vite-cache/
 client/dist/

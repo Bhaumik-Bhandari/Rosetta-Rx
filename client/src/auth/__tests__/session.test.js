@@ -1,7 +1,5 @@
 /**
  * @file client/src/auth/__tests__/session.test.js - Checks cached login persistence.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A valid session must survive closing and reopening the IndexedDB database. Expired sessions are rejected and removed before protected pages use them.
  * @dependsOn fake-indexeddb, Dexie database and session.js
  * @usedBy client test command

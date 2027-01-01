@@ -1,13 +1,10 @@
 /**
  * @file server/src/models/Share.js - Stores patient-authorized access grants.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Existing doctor grants retain their original fields. Caregiver grants add a recipient, consent time and expiry.
  * @dependsOn mongoose
  * @usedBy share routes and role scoping
  * @contract docs/CONTRACTS.md
  * @status real
- * @nextOwner B
  */
 import mongoose from 'mongoose';
 

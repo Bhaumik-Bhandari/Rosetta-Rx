@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/__tests__/offlineFlow.integration.test.js - Exercises offline sync against the real API.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain An isolated MongoDB and IndexedDB exercise the client queue after a simulated disconnect. Two saved device snapshots then produce and resolve a real conflict.
  * @dependsOn Express app, MongoMemoryServer, fake-indexeddb and client repositories
  * @usedBy npm test

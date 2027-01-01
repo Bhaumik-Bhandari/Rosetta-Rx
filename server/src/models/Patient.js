@@ -1,4 +1,4 @@
-/** @file server/src/models/Patient.js - Stores patient records and per-field sync versions. @owner A @author A (written with ChatGPT during the foundation task) @explain Device-created UUID strings remain stable across offline sync. Field versions help detect concurrent edits to the same patient field. @dependsOn mongoose @usedBy patient routes and sync service @contract shared/schemas/patient.schema.json @status real @nextOwner B */
+/** @file server/src/models/Patient.js - Stores patient records and per-field sync versions. @explain Device-created UUID strings remain stable across offline sync. Field versions help detect concurrent edits to the same patient field. @dependsOn mongoose @usedBy patient routes and sync service @contract shared/schemas/patient.schema.json @status real */
 import mongoose from 'mongoose';
 
 const patientSchema = new mongoose.Schema({
@@ -7,6 +7,7 @@ const patientSchema = new mongoose.Schema({
   dob: { type: String, required: true },
   village: { type: String, required: true },
   phone: String,
+  caregiverName: String,
   allergies: { type: [String], default: [] },
   conditions: { type: [String], default: [] },
   createdBy: { type: String, required: true },

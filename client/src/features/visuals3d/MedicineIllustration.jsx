@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/visuals3d/MedicineIllustration.jsx - Loads the optional capsule scene.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The static illustration is shown while the scene loads and for reduced-motion users.
  * @dependsOn React lazy loading and CapsuleFallback.jsx
  * @usedBy MedicineReport.jsx

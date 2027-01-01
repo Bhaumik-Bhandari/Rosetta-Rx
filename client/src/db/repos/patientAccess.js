@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/patientAccess.js - Tracks which cached patients an account may open.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The server supplies the list of patients visible to each account. Saving those IDs separately lets the same account reopen its records offline without showing another account's cache.
  * @dependsOn Dexie and the login session
  * @usedBy patient repository, route guard and sync service

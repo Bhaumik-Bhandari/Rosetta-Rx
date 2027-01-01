@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/__tests__/doseLogs.persistence.test.js - Checks local dose persistence.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The test closes and reopens an IndexedDB-backed Dexie database. Dose actions stay local and updates reuse the same entry.
  * @dependsOn fake-indexeddb, Dexie and doseLogs.js
  * @usedBy client tests

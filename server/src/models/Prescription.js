@@ -1,4 +1,4 @@
-/** @file server/src/models/Prescription.js - Stores prescription records and history versions. @owner A @author A (written with ChatGPT during the foundation task) @explain Prescriptions keep their device-generated UUID and validated fields. The document stores item and safety data so a thin prototype can retrieve a case without extra joins. @dependsOn mongoose @usedBy prescription routes @contract shared/schemas/prescription.schema.json @status real @nextOwner B */
+/** @file server/src/models/Prescription.js - Stores prescription records and history versions. @explain Prescriptions keep their device-generated UUID and validated fields. The document stores item and safety data so a thin prototype can retrieve a case without extra joins. @dependsOn mongoose @usedBy prescription routes @contract shared/schemas/prescription.schema.json @status real */
 import mongoose from 'mongoose';
 
 const prescriptionSchema = new mongoose.Schema({

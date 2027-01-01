@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/__tests__/speech.test.js - Checks voice selection.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Speech prefers an exact language match and falls back to the same language. Missing voices remain unavailable.
  * @dependsOn speech.js and Vitest
  * @usedBy client test command

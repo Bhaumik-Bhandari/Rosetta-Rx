@@ -1,7 +1,5 @@
 /**
  * @file client/src/i18n/index.js - Initializes patient translations.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The selected interface language is stored on the device. English is used when a translation is missing.
  * @dependsOn i18next, react-i18next and locale files
  * @usedBy main.jsx and patient screens

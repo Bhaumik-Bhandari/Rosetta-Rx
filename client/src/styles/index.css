@@ -1,4 +1,4 @@
-/* Owner: A | explain: Unified dark-glass design system covering the smoked-obsidian Blood Lab login screen, the offline MotionSites-inspired Silk Aurora Mesh authenticated shell, accessible form controls, and high-contrast Simple mode. */
+/* explain: Unified dark-glass design system covering the smoked-obsidian Blood Lab login screen, the offline MotionSites-inspired Silk Aurora Mesh authenticated shell, accessible form controls, and high-contrast Simple mode. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -269,9 +269,6 @@ input[type="checkbox"]:disabled {
 .dose-list li > div span, .dose-status { color: var(--text-secondary); font-weight: 550; }
 .small { font-size: .85rem; }
 
-/* ============================================================================
-   Offline MotionSites-inspired Silk Aurora Mesh (authenticated shell)
-   ============================================================================ */
 .app-shell {
   position: relative;
   isolation: isolate;
@@ -432,9 +429,6 @@ input[type="checkbox"]:disabled {
 }
 .background-motion-toggle:hover { background: rgba(16, 24, 38, 0.9); border-color: rgba(255, 255, 255, 0.3); color: #ffffff; }
 
-/* ============================================================================
-   Seamless Blood Lab Login (harmonized obsidian-burgundy-pearl palette)
-   ============================================================================ */
 @keyframes loginSettle {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -752,9 +746,6 @@ input[type="checkbox"]:disabled {
 .login-workflow strong { display: block; color: #f6eff1; font-size: .84rem; font-weight: 650; line-height: 1.25; }
 .login-workflow p { margin: .12rem 0 0; color: #b7a9b0; font-size: .76rem; line-height: 1.35; max-width: 34ch; }
 
-/* ============================================================================
-   Domain screens (medicines, review, family, doses)
-   ============================================================================ */
 .medicine-page { position: relative; isolation: isolate; }
 .medicine-page h2 { font-size: 1.22rem; font-weight: 650; margin: .6rem 0; }
 .medicine-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; }
@@ -786,9 +777,6 @@ input[type="checkbox"]:disabled {
 .dose-actions summary { cursor: pointer; min-height: 2.5rem; display: list-item; align-content: center; color: #a7f3e8; }
 .dose-actions .medicine-actions { margin-top: .5rem; }
 
-/* ============================================================================
-   High-craft clinical workspace primitives (single-elevation, hairline-driven)
-   ============================================================================ */
 .brand-lockup { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; }
 .topbar-actions { display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
 .topbar-role { color: var(--text-muted); font-size: .8rem; font-weight: 500; text-transform: capitalize; white-space: nowrap; }
@@ -1045,10 +1033,6 @@ input[type="checkbox"]:disabled {
 .empty-note { color: var(--text-muted); font-size: .92rem; padding: .5rem 0; }
 .inline-wizard { display: grid; gap: .85rem; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 
-/* ============================================================================
-   Warm Calm Daylight Simple Mode (scoped to .app-shell so /login stays intact)
-   Low-glare cream paper + rich semantic color coding + larger calm controls
-   ============================================================================ */
 html[data-simple-mode="true"]:has(.app-shell) {
   font-size: 114%;
   color-scheme: light;
@@ -1070,7 +1054,6 @@ html[data-simple-mode="true"] .app-shell .background-motion-toggle {
   display: none;
 }
 
-/* Warm amber demo strip + deep teal clinical header for clear visual anchoring */
 html[data-simple-mode="true"] .app-shell .demo-banner {
   background: #fef1cf;
   color: #5c2e04;
@@ -1147,7 +1130,6 @@ html[data-simple-mode="true"] .app-shell .topbar .sync-chip.error {
 }
 html[data-simple-mode="true"] .app-shell .nav-disabled { color: #b9dcd5; }
 
-/* Warm-white low-glare cards with gentle depth instead of heavy wireframe boxes */
 html[data-simple-mode="true"] .app-shell .card,
 html[data-simple-mode="true"] .app-shell .surface-panel,
 html[data-simple-mode="true"] .app-shell .kpi-strip,
@@ -1164,7 +1146,6 @@ html[data-simple-mode="true"] .app-shell .card-list .card:hover {
   box-shadow: 0 6px 18px rgba(13, 110, 101, 0.12);
 }
 
-/* Color-coded semantic callouts (color + thick left accent bar + clear words) */
 html[data-simple-mode="true"] .app-shell .hero-dose,
 html[data-simple-mode="true"] .app-shell .next-dose {
   background: linear-gradient(155deg, #e7f6f2 0%, #d8efe9 100%);
@@ -1212,7 +1193,6 @@ html[data-simple-mode="true"] .app-shell aside.error {
   border-radius: .65rem;
 }
 
-/* Warm espresso-slate typography (WCAG AA/AAA, softer than pure black on white) */
 html[data-simple-mode="true"] .app-shell .page h1,
 html[data-simple-mode="true"] .app-shell .page h2,
 html[data-simple-mode="true"] .app-shell .page h3,
@@ -1284,7 +1264,6 @@ html[data-simple-mode="true"] .app-shell .kpi-strip > div:nth-child(4n+4) { bord
 html[data-simple-mode="true"] .app-shell .kpi-num.tone-amber { color: #9a4b00; }
 html[data-simple-mode="true"] .app-shell .kpi-num.tone-rose { color: #9f1d1d; }
 
-/* Soft warm stone dividers */
 html[data-simple-mode="true"] .app-shell .page-header,
 html[data-simple-mode="true"] .app-shell .hairline-row,
 html[data-simple-mode="true"] .app-shell .dose-list li,
@@ -1303,7 +1282,6 @@ html[data-simple-mode="true"] .app-shell .kpi-strip > div + div {
   border-color: #d8cfc0;
 }
 
-/* Color-coded Safety / Finding cards (both .finding-item AND standalone .card.level-*) */
 html[data-simple-mode="true"] .app-shell .finding-item {
   background: #fffdf8;
   border: 1.5px solid #d5cbb9;
@@ -1364,7 +1342,6 @@ html[data-simple-mode="true"] .app-shell .sync-chip.error {
   color: #7a1812;
 }
 
-/* Progress bar & selection rows */
 html[data-simple-mode="true"] .app-shell .progress-track { background: #d4e4df; height: 10px; }
 html[data-simple-mode="true"] .app-shell .progress-fill { background: linear-gradient(90deg, #0d6e65, #149688); }
 html[data-simple-mode="true"] .app-shell .inbox-item.is-selected,
@@ -1374,7 +1351,6 @@ html[data-simple-mode="true"] .app-shell .patient-row-btn.is-selected {
 }
 html[data-simple-mode="true"] .app-shell .patient-row-btn:hover { background: #eff6f4; }
 
-/* Clear colored buttons, sky-blue booking slots, safe focus inputs, and big friendly checkboxes */
 html[data-simple-mode="true"] .app-shell .button {
   min-height: 3.1rem;
   background: linear-gradient(180deg, #11756b 0%, #0b5a52 100%);
@@ -1482,7 +1458,6 @@ html[data-simple-mode="true"] .app-shell .topbar :focus-visible {
 }
 
 
-/* Responsive breakpoints */
 @media (max-width: 72rem) {
   .login-stage {
     grid-template-columns: minmax(16rem, 1fr) minmax(20.5rem, 25.5rem);
@@ -1551,7 +1526,6 @@ html[data-simple-mode="true"] .app-shell .topbar :focus-visible {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
-/* Helper styles for patient search, caregiver sharing, read-aloud, and touch targets */
 .search-input {
   width: min(100%, 24rem);
   min-height: 2.75rem;
@@ -1587,7 +1561,6 @@ html[data-simple-mode="true"] .app-shell .read-rate-row .button.is-active { back
   .app-shell .dose-actions summary { min-height: 2.75rem; }
 }
 
-/* Shared authenticated shell and elevated glassmorphic card system. */
 :root { color: #f8fafc; background: #070d14; font-family: system-ui, sans-serif; }
 body { min-width: 320px; background: #070d14; color: #f8fafc; }
 .app-shell {
@@ -1717,7 +1690,6 @@ body { min-width: 320px; background: #070d14; color: #f8fafc; }
 .app-shell .medicine-page::before { opacity: .35; }
 .app-shell .medicine-card, .app-shell .schedule-group, .app-shell .review-layout > *, .app-shell .medicine-columns > * { min-width: 0; }
 .app-shell .dose-actions summary { white-space: nowrap; flex-shrink: 0; }
-/* Grouped section tabs (Health / Records / Visits) */
 .section-tabs {
   display: inline-flex;
   flex-wrap: wrap;
@@ -1754,7 +1726,6 @@ body { min-width: 320px; background: #070d14; color: #f8fafc; }
   box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.45);
 }
 
-/* Primary topbar active link polish */
 .patient-nav a.active {
   color: #ffffff;
   background: rgba(20, 184, 166, 0.2);
@@ -1762,7 +1733,6 @@ body { min-width: 320px; background: #070d14; color: #f8fafc; }
   text-decoration: none;
 }
 
-/* Circular user avatar & glass dropdown menu */
 .user-menu { position: relative; flex-shrink: 0; }
 .user-avatar {
   display: inline-flex;
@@ -1842,7 +1812,6 @@ body { min-width: 320px; background: #070d14; color: #f8fafc; }
 .user-menu-item.is-danger:focus-visible { background: rgba(244, 63, 94, 0.16); color: #fecdd3; }
 .user-menu-divider { height: 1px; background: rgba(255, 255, 255, 0.1); margin: .35rem .25rem; }
 
-/* Simple mode contrast overrides for section tabs & user menu */
 html[data-simple-mode="true"] .app-shell .section-tabs {
   background: #ffffff;
   border: 2px solid #18302f;
@@ -1858,7 +1827,6 @@ html[data-simple-mode="true"] .app-shell .user-menu-item { color: #18302f; }
 html[data-simple-mode="true"] .app-shell .user-menu-item:hover { background: #e6f4f1; color: #0f766e; }
 html[data-simple-mode="true"] .app-shell .user-menu-item.is-danger { color: #9f1239; }
 
-/* --- Refined Frontend Polish: Centered Topbar, Tactile Even Checkboxes, Quiet Status --- */
 .page h1 { text-wrap: balance; }
 .topbar {
   display: grid;
@@ -1919,7 +1887,6 @@ html[data-simple-mode="true"] .app-shell .user-menu-item.is-danger { color: #9f1
 .patient-nav a[aria-current="page"]::after { transform: scaleX(1); opacity: 1; }
 .topbar-actions { justify-self: end; display: flex; align-items: center; gap: .95rem; margin-left: 0; }
 
-/* Quiet unboxed connection & sync status text (with real connection dot) */
 .app-shell .sync-chip {
   display: inline-flex;
   align-items: center;
@@ -1950,7 +1917,6 @@ html[data-simple-mode="true"] .app-shell .user-menu-item.is-danger { color: #9f1
 .app-shell .sync-chip.offline .sync-dot,
 .app-shell .sync-chip.error .sync-dot { background: #fb7185; }
 
-/* Centered balanced section tab switcher (Today / My medicines / Bag check) */
 .section-tabs {
   display: flex;
   width: fit-content;
@@ -1975,7 +1941,6 @@ html[data-simple-mode="true"] .app-shell .user-menu-item.is-danger { color: #9f1
   box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.42);
 }
 
-/* Evenly spaced equal-height panels & tactile custom checkbox grids */
 .split-panels { align-items: stretch; gap: 1.35rem; }
 .privacy-stack { display: grid; gap: 1.35rem; }
 .panel-fill {
@@ -2068,7 +2033,6 @@ html[data-simple-mode="true"] .app-shell .user-menu-item.is-danger { color: #9f1
   box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.16);
 }
 
-/* Simple mode contrast parity for refined nav & quiet sync text */
 html[data-simple-mode="true"] .app-shell .patient-nav a { color: #18302f; }
 html[data-simple-mode="true"] .app-shell .patient-nav a.active { color: #0f766e; background: transparent; box-shadow: none; }
 html[data-simple-mode="true"] .app-shell .patient-nav a::after { background: #0f766e; }

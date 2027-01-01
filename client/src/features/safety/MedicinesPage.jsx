@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/safety/MedicinesPage.jsx - Loads the patient's saved medicine reports.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The page displays cached records first. A failed online refresh leaves the saved report visible with a retry option.
  * @dependsOn session, prescription and knowledge base repositories, MedicineReport.jsx
  * @usedBy app/routes.jsx
@@ -17,6 +15,7 @@ import { getPatient, listPatients } from '../../db/repos/patients.js';
 import { getActivePatientId, isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { patientReport } from './patientReport.js';
 import { listPatientPrescriptions, refreshPatientPrescriptions } from '../../db/repos/prescriptions.js';
+import { MedicineStatusControls } from './MedicineStatusControls.jsx';
 import { MedicineReport } from './MedicineReport.jsx';
 import { refreshMedicineData } from './refreshMedicineData.js';
 
@@ -71,6 +70,7 @@ export function MedicinesPage() {
       <p>{t('safety.refreshFailed')}</p>
       <button className="button secondary" disabled={busy} onClick={retry}>{t('safety.retry')}</button>
     </aside>}
+    <MedicineStatusControls records={data.records} patient={data.patient} drugs={data.drugs} interactions={data.interactions} onChange={load} />
     <MedicineReport records={view.records} drugs={data.drugs} report={view.report} />
   </>;
 }

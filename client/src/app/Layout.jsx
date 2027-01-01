@@ -1,4 +1,4 @@
-/** @file client/src/app/Layout.jsx - Provides the shared shell and role-aware navigation for authenticated pages. @owner A @author A (written with ChatGPT during the foundation task) @explain The shell keeps the safety banner and connection chip visible while page content changes, displays the active patient name for patient accounts, and scopes Simple mode strictly to the active patient (never leaking to other patients, doctors, staff, Doctor mode, or login). @dependsOn React Router, session service, DemoBanner, SyncChip, doctorMode.js, preferences.js @usedBy app/routes.jsx @contract none @status real */
+/** @file client/src/app/Layout.jsx - Provides the shared shell and role-aware navigation for authenticated pages. @explain The shell keeps the safety banner and connection chip visible while page content changes, displays the active patient name for patient accounts, and scopes Simple mode strictly to the active patient (never leaking to other patients, doctors, staff, Doctor mode, or login). @dependsOn React Router, session service, DemoBanner, SyncChip, doctorMode.js, preferences.js @usedBy app/routes.jsx @contract none @status real */
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { getSession, clearSession } from '../auth/session.js';
@@ -6,6 +6,7 @@ import { DemoBanner } from './DemoBanner.jsx';
 import { SyncChip } from './SyncChip.jsx';
 import { startSync } from '../sync/syncService.js';
 import { useTranslation } from 'react-i18next';
+import { VisitReminder } from '../features/visit/VisitReminder.jsx';
 import { ReminderRunner } from '../features/reminders/ReminderRunner.jsx';
 import { DOCTOR_MODE_EVENT, isDoctorModeActive } from '../features/doctor/doctorMode.js';
 import { db } from '../db/db.js';
@@ -156,7 +157,8 @@ export function Layout() {
       {!doctorLocked && role === 'patient' && stalePatient === session.user.patientId && <aside className="card" role="status">
         <p>{t('common.stale')}</p><button className="button secondary" onClick={signOut}>{t('nav.signOut')}</button>
       </aside>}
-      <main className="page">
+      {!doctorLocked && role === 'patient' && <VisitReminder session={session} />}
+       <main className="page">
         <SectionTabs role={role} doctorLocked={doctorLocked} />
         <Outlet />
       </main>

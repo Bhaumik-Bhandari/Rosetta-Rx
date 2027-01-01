@@ -1,4 +1,4 @@
-/** @file server/src/routes/notifications.js - Lists and marks the signed-in user's demo notices. @owner A @author A (written with ChatGPT during the foundation task) @explain Each user can see only their own inbox and set its read timestamp. All notifications remain in-app demo records. @dependsOn Notification model, auth middleware @usedBy server/src/app.js @contract shared/schemas/notification.schema.json @status real @nextOwner B */
+/** @file server/src/routes/notifications.js - Lists and marks the signed-in user's demo notices. @explain Each user can see only their own inbox and set its read timestamp. All notifications remain in-app demo records. @dependsOn Notification model, auth middleware @usedBy server/src/app.js @contract shared/schemas/notification.schema.json @status real */
 import { Router } from 'express';
 import { Notification } from '../models/Notification.js';
 import { authenticate } from '../middleware/auth.js';

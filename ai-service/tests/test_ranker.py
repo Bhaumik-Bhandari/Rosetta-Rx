@@ -1,6 +1,4 @@
 """@file ai-service/tests/test_ranker.py - Checks the synthetic name ranker.
-@owner A
-@author A (written with ChatGPT)
 @explain The tests use variations of fictional names from the supplied demo KB.
 @dependsOn the saved ranker and matching modules
 @usedBy pytest

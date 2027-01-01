@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/review/readingLines.js - Prepares editable review lines.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Reader suggestions remain unconfirmed. Failed parsing preserves the recognized text for manual entry.
  * @dependsOn a prescription parser callback
  * @usedBy ReviewPage.jsx

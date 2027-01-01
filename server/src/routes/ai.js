@@ -79,19 +79,20 @@ aiRouter.get('/ocr/health', (_request, response) => {
   response.json({ status: 'ok', models: { ocr: 'mock', ocrComparison: false, ranker: false, duplicates: false }, kbRows: drugs.length });
 });
 
+export function mockReading() {
+  return { engine: 'mock', lines: [
+    { text: 'Tab FeverEase 500 mg BD x 5 days', confidence: 0.82 },
+    { text: 'Tab ColdAway Plus 1-0-1', confidence: 0.68 },
+    { text: 'Tab PainGo 400 mg OD', confidence: 0.74 }
+  ] };
+}
+
 aiRouter.post('/ocr/read', (request, response) => {
   upload.single('image')(request, response, (error) => {
     if (error || !request.file) {
       return response.status(400).json({ error: { code: 'INVALID_IMAGE', message: 'Choose a JPEG, PNG, or WebP image.' } });
     }
-    return response.json({
-      engine: 'mock',
-      lines: [
-        { text: 'Tab FeverEase 500 mg BD x 5 days', confidence: 0.82 },
-        { text: 'Tab ColdAway Plus 1-0-1', confidence: 0.68 },
-        { text: 'Tab PainGo 400 mg OD', confidence: 0.74 },
-      ],
-    });
+    return response.json(mockReading());
   });
 });
 

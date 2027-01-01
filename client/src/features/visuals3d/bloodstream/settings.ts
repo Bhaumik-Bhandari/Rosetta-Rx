@@ -135,11 +135,6 @@ export interface SceneSettings {
   effects: EffectsSettings;
 }
 
-/**
- * Exact scene configuration extracted from the pasted animation code
- * matching the reference video lighting, RBC geometry, tracking frame,
- * and dramatic POV parallax movement.
- */
 export const SCENE_SETTINGS: SceneSettings = {
   cell: {
     color: '#aa1025',

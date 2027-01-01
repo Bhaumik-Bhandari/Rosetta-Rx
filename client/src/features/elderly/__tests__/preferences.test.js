@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/__tests__/preferences.test.js - Verifies per-patient Simple Mode isolation.
- * @owner A
- * @author A (written with AI assistance)
  * @explain Ensures Simple Mode stays isolated to the selected patient profile and never carries over to other patients, staff/doctor accounts, Doctor mode, or the login screen.
  * @dependsOn preferences.js and Vitest
  * @usedBy client test command

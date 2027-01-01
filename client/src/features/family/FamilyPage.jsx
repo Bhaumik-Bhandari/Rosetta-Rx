@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/family/FamilyPage.jsx - Manages device-local family profiles, today's "not recorded" summary, and server-backed caregiver invites/withdrawals.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Patients can switch between local profiles, review today's unrecorded dose count alongside last sync time, and grant or withdraw caregiver access on the server when online.
  * @dependsOn familyProfiles.js, doseLogs.js, prescriptions.js, syncStatus.js, apiClient.js, session service
  * @usedBy app/routes.jsx

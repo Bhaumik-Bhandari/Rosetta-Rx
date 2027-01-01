@@ -1,7 +1,5 @@
 /**
  * @file client/src/sync/__tests__/priority.test.js - Checks prescription sync priority rules.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Priority tests keep severe safety findings ahead of images and place other image uploads in the bulk queue.
  * @dependsOn priority.js and Vitest
  * @usedBy client test command

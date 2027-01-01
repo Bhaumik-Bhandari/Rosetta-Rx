@@ -1,25 +1,28 @@
-/**
- * @file client/src/engine/interactions.js - Looks up pairs in the supplied demo interaction rows.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
- * @explain This lookup compares ingredient names against the provided illustrative rows. It returns the matching item ids so a review screen can show the source lines.
- * @dependsOn shared/constants/enums.js
- * @usedBy client/src/engine/safetyReport.js
- * @contract shared/schemas/safetyReport.schema.json
- * @status STUB v0 - owner C will deepen; keep exports
- */
+/** Match only supplied interaction rows and explicit allergy names. */
 import { Severity } from '../../../shared/constants/enums.js';
+import { normalizeIngredient } from './duplicates.js';
 
 export function findInteractions(items, kb) {
   const hits = [];
+  const seen = new Set();
+  const active = (items || []).filter((item) => item && item.status !== 'stopped');
   const rows = kb?.interactions || [];
-  for (let i = 0; i < (items || []).length; i += 1) {
-    for (let j = i + 1; j < items.length; j += 1) {
-      for (const first of items[i].salts || []) for (const second of items[j].salts || []) {
-        const a = String(first.salt).toLowerCase();
-        const b = String(second.salt).toLowerCase();
-        const row = rows.find((entry) => (entry.a.toLowerCase() === a && entry.b.toLowerCase() === b) || (entry.a.toLowerCase() === b && entry.b.toLowerCase() === a));
-        if (row) hits.push({ a: row.a, b: row.b, severity: row.severity, mechanism: row.mechanism, source: row.source, ...(row.spacingHours ? { spacingHours: row.spacingHours } : {}), itemIds: [items[i].id, items[j].id] });
+  for (let i = 0; i < active.length; i++) {
+    for (let j = i + 1; j < active.length; j++) {
+      for (const first of active[i].salts || []) for (const second of active[j].salts || []) {
+        const a = normalizeIngredient(first.salt);
+        const b = normalizeIngredient(second.salt);
+        if (!a || !b) continue;
+        for (const row of rows) {
+          const x = normalizeIngredient(row.a), y = normalizeIngredient(row.b);
+          if (!x || !y || !((x === a && y === b) || (x === b && y === a))) continue;
+          const key = JSON.stringify([active[i].id, active[j].id, ...[x, y].sort()]);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          hits.push({ a: row.a, b: row.b, severity: row.severity, mechanism: row.mechanism,
+            source: row.source, ...(row.spacingHours !== undefined ? { spacingHours: row.spacingHours } : {}),
+            itemIds: [active[i].id, active[j].id] });
+        }
       }
     }
   }
@@ -27,9 +30,10 @@ export function findInteractions(items, kb) {
 }
 
 export function findAllergyHits(items, patient) {
-  const allergies = (patient?.allergies || []).map((value) => String(value).trim().toLowerCase()).filter(Boolean);
-  return (items || []).flatMap((item) => {
-    const names = [item.brandName, ...(item.salts || []).map((salt) => salt.salt)].filter(Boolean).map((value) => value.toLowerCase());
-    return allergies.filter((allergen) => names.includes(allergen)).map((allergen) => ({ allergen, itemId: item.id }));
+  const allergies = [...new Set((patient?.allergies || []).map(normalizeIngredient).filter(Boolean))];
+  return (items || []).filter((item) => item && item.status !== 'stopped').flatMap((item) => {
+    const names = new Set([item.brandName, ...(item.salts || []).map((salt) => salt.salt)]
+      .map(normalizeIngredient).filter(Boolean));
+    return allergies.filter((allergen) => names.has(allergen)).map((allergen) => ({ allergen, itemId: item.id }));
   });
 }

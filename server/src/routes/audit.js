@@ -1,4 +1,4 @@
-/** @file server/src/routes/audit.js - Verifies patient history hash chains. @owner A @author A (written with ChatGPT during the foundation task) @explain Verification recomputes each stored entry from the genesis hash and reports the first broken position. It returns a boolean result without exposing private prescription text. @dependsOn Change model, hashChain service @usedBy server/src/app.js @contract shared/schemas/change.schema.json @status real @nextOwner B */
+/** @file server/src/routes/audit.js - Verifies patient history hash chains. @explain Verification recomputes each stored entry from the genesis hash and reports the first broken position. It returns a boolean result without exposing private prescription text. @dependsOn Change model, hashChain service @usedBy server/src/app.js @contract shared/schemas/change.schema.json @status real */
 import { Router } from 'express';
 import { Change } from '../models/Change.js';
 import { Patient } from '../models/Patient.js';

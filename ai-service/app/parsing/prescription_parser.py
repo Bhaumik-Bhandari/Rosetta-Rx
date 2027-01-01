@@ -1,4 +1,4 @@
-"""Owner: A. Extracts the demo notation and leaves unknown fields unresolved."""
+"""Extracts the demo notation and leaves unknown fields unresolved."""
 import re
 from app.config import T_HIGH, T_LOW, GAP_MIN
 from app.matching.candidates import match_drug

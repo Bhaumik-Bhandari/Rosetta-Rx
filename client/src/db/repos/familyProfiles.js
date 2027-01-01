@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/familyProfiles.js - Stores device-local family profiles.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A signed-in account can keep additional fictional profiles on this device. The active profile is remembered locally.
  * @dependsOn Dexie and the session user
  * @usedBy FamilyPage.jsx and patient screens

@@ -1,13 +1,10 @@
 /**
  * @file server/tests/api.test.js - Covers core server login, scoping, sync, booking, audit, and security flows.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
  * @explain These integration tests call the real Express app against the in-memory store (no external binary download required). They check scoping, idempotency, conflict detection, tamper detection, double-booking, and cross-user access refusal.
  * @dependsOn Supertest, server app, memoryModel and models
  * @usedBy npm test --workspace rosetta-rx-server
  * @contract docs/CONTRACTS.md
  * @status real
- * @nextOwner B
  */
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import request from 'supertest';
@@ -70,14 +67,12 @@ describe('server API', () => {
     expect(pushOther.body.acked).toHaveLength(0);
     expect((await Patient.findOne({ id: otherPatient.id })).village).toBe('Other');
 
-    // Create a legitimate change on patient's own record
     const ownChangeId = randomUUID();
     const pushOwn = await request(app).post('/api/sync/push').set('Authorization', `Bearer ${patientToken}`).send({
       changes: [{ id: ownChangeId, entity: 'patient', recordId: patient.id, field: 'village', value: 'Own Village', op: 'set', deviceId: randomUUID(), userId: 'ignored', lamport: 1, baseVersion: 0, ts: new Date().toISOString(), priority: 'normal' }],
     });
     expect(pushOwn.body.acked).toContain(ownChangeId);
 
-    // Other patient cannot read patient's record, verify its audit chain, or pull its changes
     expect((await request(app).get(`/api/patients/${patient.id}`).set('Authorization', `Bearer ${otherPatientToken}`)).status).toBe(404);
     expect((await request(app).get(`/api/audit/verify/${patient.id}`).set('Authorization', `Bearer ${otherPatientToken}`)).status).toBe(404);
     const pulledByOther = await request(app).get('/api/sync/pull?since=0').set('Authorization', `Bearer ${otherPatientToken}`);
@@ -151,24 +146,19 @@ describe('server API', () => {
     const pAuth = { Authorization: `Bearer ${patientToken}` };
     const otherAuth = { Authorization: `Bearer ${otherPatientToken}` };
 
-    // Self-invite is refused
     expect((await request(app).post('/api/family').set(pAuth).send({ email: 'patient@test.invalid' })).status).toBe(400);
 
-    // Invite worker account as caregiver
     const created = await request(app).post('/api/family').set(pAuth).send({ email: 'worker@test.invalid' });
     expect(created.status).toBe(201);
     const grantId = created.body.grant.id;
     expect(created.body.grant.withdrawnAt).toBeNull();
 
-    // Patient sees the active grant
     const listed = await request(app).get('/api/family').set(pAuth);
     expect(listed.status).toBe(200);
     expect(listed.body.grants).toHaveLength(1);
 
-    // Another patient cannot withdraw someone else's grant
     expect((await request(app).delete(`/api/family/${grantId}`).set(otherAuth)).status).toBe(404);
 
-    // Owning patient withdraws instantly
     const withdrawn = await request(app).delete(`/api/family/${grantId}`).set(pAuth);
     expect(withdrawn.status).toBe(200);
     expect(withdrawn.body.grant.withdrawnAt).toBeTruthy();

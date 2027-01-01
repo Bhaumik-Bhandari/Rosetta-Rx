@@ -1,4 +1,4 @@
-/** @file server/src/models/Conflict.js - Stores field conflicts that need a human choice. @owner A @author A (written with ChatGPT during the foundation task) @explain The model keeps both competing values and the devices that produced them. A conflict remains open until a person resolves it. @dependsOn mongoose @usedBy sync service and conflict routes @contract shared/schemas/conflict.schema.json @status real @nextOwner B */
+/** @file server/src/models/Conflict.js - Stores field conflicts that need a human choice. @explain The model keeps both competing values and the devices that produced them. A conflict remains open until a person resolves it. @dependsOn mongoose @usedBy sync service and conflict routes @contract shared/schemas/conflict.schema.json @status real */
 import mongoose from 'mongoose';
 
 const conflictSchema = new mongoose.Schema({

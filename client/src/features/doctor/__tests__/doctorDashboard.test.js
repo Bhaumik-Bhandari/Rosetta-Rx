@@ -1,6 +1,5 @@
 /**
  * @file client/src/features/doctor/__tests__/doctorDashboard.test.js - Unit tests for doctor dashboard helpers.
- * @owner A (interim; nextOwner B)
  * @explain Checks appointment ordering, valid status transitions, patient indexing, and unread notification counts.
  * @dependsOn doctorDashboard.js
  * @usedBy client tests

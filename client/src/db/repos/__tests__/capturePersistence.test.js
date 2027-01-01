@@ -1,7 +1,5 @@
 /**
  * @file client/src/db/repos/__tests__/capturePersistence.test.js - Checks saved image recovery.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A captured image and its draft must be available after IndexedDB reopens. The test uses a fictional image payload.
  * @dependsOn fake-indexeddb, Dexie and images.js
  * @usedBy client test command

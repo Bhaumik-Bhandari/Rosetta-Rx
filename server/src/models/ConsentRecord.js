@@ -1,4 +1,4 @@
-/** @file server/src/models/ConsentRecord.js - Stores patient consent choices by purpose. @owner A @author A (written with AI assistance) @explain Tracks explicit patient consent grants and withdrawals for storage, reading assistance, doctor sharing, caregiver access, and reminders. @dependsOn mongoose, memoryModel @usedBy server/src/routes/privacy.js @contract Agent Guide F15 @status real */
+/** @file server/src/models/ConsentRecord.js - Stores patient consent choices by purpose. @explain Tracks explicit patient consent grants and withdrawals for storage, reading assistance, doctor sharing, caregiver access, and reminders. @dependsOn mongoose, memoryModel @usedBy server/src/routes/privacy.js @contract Agent Guide F15 @status real */
 import mongoose from 'mongoose';
 import { usingMemoryDb } from '../db.js';
 import { createMemoryModel } from '../memoryModel.js';

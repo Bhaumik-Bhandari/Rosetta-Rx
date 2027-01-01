@@ -1,1 +1,1 @@
-"""Owner: A. Groups the demo matching modules."""
+"""Groups the demo matching modules."""

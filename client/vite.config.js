@@ -1,4 +1,4 @@
-/** @file client/vite.config.js - Configures Vite, React, PWA, and shared-source access. @owner A @author A (written with ChatGPT during the foundation task) @explain Vite serves the React client and bundles shared constants from the repository root. The PWA plugin generates a service worker and manifest using the canonical product name. @dependsOn Vite, React plugin, vite-plugin-pwa, shared/constants/app.js @usedBy npm run dev:client and client build @contract none @status real */
+/** @file client/vite.config.js - Configures Vite, React, PWA, and shared-source access. @explain Vite serves the React client and bundles shared constants from the repository root. The PWA plugin generates a service worker and manifest using the canonical product name. @dependsOn Vite, React plugin, vite-plugin-pwa, shared/constants/app.js @usedBy npm run dev:client and client build @contract none @status real */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';

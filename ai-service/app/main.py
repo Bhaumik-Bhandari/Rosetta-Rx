@@ -1,12 +1,9 @@
 """@file ai-service/app/main.py - Exposes the local demo API.
-@owner A
-@author A (written with ChatGPT during the foundation task)
 @explain The service serves OCR, matching, parsing and duplicate-score endpoints. OCR uses the selected real or mock reader.
 @dependsOn app schemas, matching, parsing, OCR and duplicate modules
 @usedBy browser AI client
 @contract docs/CONTRACTS.md AI service API
 @status real reader with optional mock fallback
-@nextOwner D
 """
 import os
 from fastapi import FastAPI, File, UploadFile

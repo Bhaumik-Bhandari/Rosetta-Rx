@@ -1,1 +1,1 @@
-"""Owner: A. Groups the simple demo parser."""
+"""Groups the simple demo parser."""

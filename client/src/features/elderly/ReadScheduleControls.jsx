@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/ReadScheduleControls.jsx - Reads the selected patient's schedule.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The controls can use the Today entries or load them from the local cache. A missing device voice produces a visible message.
  * @dependsOn speech.js, patient repositories and todaySchedule.js
  * @usedBy TodayPage.jsx and SettingsPage.jsx

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/__tests__/verifyHistory.test.js - Checks history verification states.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Verification reports server results and handles unavailable histories without sending local profile IDs.
  * @dependsOn verifyHistory.js and Vitest
  * @usedBy npm test

@@ -1,6 +1,4 @@
 """@file ai-service/app/ocr/reader.py - Reads synthetic prescription images.
-@owner A
-@author A (written with ChatGPT)
 @explain The optional CPU reader compares original and contrast-adjusted images when confidence is low.
 @dependsOn RapidOCR, OpenCV and NumPy when installed
 @usedBy app/main.py

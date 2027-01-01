@@ -1,7 +1,5 @@
 /**
  * @file client/src/app/SyncStatusPage.jsx - Shows the local sync state.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The page summarizes saved changes and lets a person retry the existing sync process.
  * @dependsOn syncStatus.js, syncService.js and patient translations
  * @usedBy app/routes.jsx

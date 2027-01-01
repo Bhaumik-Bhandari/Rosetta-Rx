@@ -1,4 +1,4 @@
-/** @file server/src/middleware/auth.js - Verifies bearer JWTs and attaches the user claims. @owner A @author A (written with ChatGPT during the foundation task) @explain Protected routes use this middleware to reject missing or invalid tokens before reading data. JWT secrets come from server configuration. @dependsOn jsonwebtoken, server/src/config/index.js @usedBy server/src/app.js, protected routes @contract docs/CONTRACTS.md @status real @nextOwner B */
+/** @file server/src/middleware/auth.js - Verifies bearer JWTs and attaches the user claims. @explain Protected routes use this middleware to reject missing or invalid tokens before reading data. JWT secrets come from server configuration. @dependsOn jsonwebtoken, server/src/config/index.js @usedBy server/src/app.js, protected routes @contract docs/CONTRACTS.md @status real */
 import jwt from 'jsonwebtoken';
 import { config } from '../config/index.js';
 import { User } from '../models/User.js';

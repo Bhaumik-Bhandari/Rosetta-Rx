@@ -1,23 +1,23 @@
 /**
  * @file    shared/validate.js - Validates data against a shared JSON Schema.
- * @owner   A
- * @author  A (written with ChatGPT during the foundation task)
  * @explain This helper gives server routes and scripts one Ajv-based validation function. It returns validation details instead of throwing so callers can create the project's standard error response. Ajv validators are cached per schema object.
- * @dependsOn ajv, ajv-formats, prescription item and safety report schemas
+ * @dependsOn ajv, ajv-formats
  * @usedBy    scripts/validate_contracts.js, server request middleware
  * @contract  docs/CONTRACTS.md
  * @status    real
  */
+import { readFileSync, readdirSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import prescriptionItemSchema from './schemas/prescriptionItem.schema.json' with { type: 'json' };
-import safetyReportSchema from './schemas/safetyReport.schema.json' with { type: 'json' };
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
-// Register the schemas referenced by prescriptions before compiling that contract.
-ajv.addSchema(prescriptionItemSchema);
-ajv.addSchema(safetyReportSchema);
+// Register referenced contracts before compiling a nested prescription.
+const schemaDir = new URL('./schemas/', import.meta.url);
+for (const file of readdirSync(schemaDir).filter((name) => name.endsWith('.schema.json'))) {
+  const schema = JSON.parse(readFileSync(new URL(file, schemaDir), 'utf8'));
+  ajv.addSchema(schema);
+}
 
 const compiled = new WeakMap();
 

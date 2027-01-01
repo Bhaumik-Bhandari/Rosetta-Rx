@@ -1,29 +1,61 @@
-/**
- * @file client/src/engine/duplicates.js - Summarizes repeated demo ingredients and totals.
- * @owner A
- * @author A (written with ChatGPT during the foundation task)
- * @explain This function multiplies the supplied strength and dose fields for each active item. It compares totals only with the illustrative limits in the supplied knowledge base.
- * @dependsOn supplied items and knowledge-base rows
- * @usedBy client/src/engine/safetyReport.js
- * @contract shared/schemas/safetyReport.schema.json
- * @status STUB v0 - owner C will deepen; keep exports
- */
-export function findDuplicates(items, _patient, kb) {
+/** Demo ingredient totals. Shared report fields remain unchanged. */
+export const normalizeIngredient = (value) => typeof value === 'string' ? value.trim().toLowerCase() : '';
+export const positiveNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+
+// Return null when the date cannot establish an adult age.
+export function patientAge(patient, today = new Date()) {
+  const value = patient?.dob;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const dob = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(dob.getTime()) || dob.toISOString().slice(0, 10) !== value) return null;
+  let age = today.getUTCFullYear() - dob.getUTCFullYear();
+  if (today.getUTCMonth() < dob.getUTCMonth() ||
+      (today.getUTCMonth() === dob.getUTCMonth() && today.getUTCDate() < dob.getUTCDate())) age--;
+  return age >= 0 && age <= 130 ? age : null;
+}
+
+export function isUnder18(patient, today = new Date()) {
+  const age = patientAge(patient, today);
+  return age !== null && age < 18;
+}
+
+export function ingredientTotals(items, patient, kb) {
   const totals = new Map();
-  for (const item of items || []) {
+  const age = patientAge(patient);
+  for (const item of Array.isArray(items) ? items : []) {
+    if (!item || item.status === 'stopped') continue;
     const drug = (kb?.drugs || []).find((row) => row.drugId === item.resolvedDrugId);
     for (const salt of item.salts || []) {
-      const key = String(salt.salt || '').toLowerCase();
+      const key = normalizeIngredient(salt.salt);
       if (!key) continue;
-      const entry = totals.get(key) || { salt: key, totalDailyMg: 0, items: [] };
-      const amount = Number(salt.strengthMg) * Number(item.dose?.perTakeCount) * Number(item.dose?.timesPerDay);
-      if (Number.isFinite(amount) && amount >= 0) entry.totalDailyMg += amount;
+      const entry = totals.get(key) || { salt: key, items: [], total: 0, incomplete: false };
       if (!entry.items.includes(item.id)) entry.items.push(item.id);
-      const limit = drug?.maxDailyMgBySalt?.[key];
-      if (Number.isFinite(limit)) entry.limitMg = entry.limitMg === undefined ? limit : Math.min(entry.limitMg, limit);
+      const dose = item.dose || {};
+      const frequency = dose.asNeeded ? dose.maxDosesPerDay : dose.timesPerDay;
+      const amount = salt.strengthMg * dose.perTakeCount * frequency;
+      if (!positiveNumber(salt.strengthMg) || !positiveNumber(dose.perTakeCount) ||
+          !positiveNumber(frequency) || !Number.isFinite(amount) ||
+          !Number.isFinite(entry.total + amount)) entry.incomplete = true;
+      else entry.total += amount;
+      if (age !== null && age >= 18 && drug) {
+        const limit = Object.entries(drug.maxDailyMgBySalt || {}).find(([name]) => normalizeIngredient(name) === key)?.[1];
+        if (positiveNumber(limit)) entry.limit = entry.limit === undefined ? limit : Math.min(entry.limit, limit);
+      }
       totals.set(key, entry);
     }
   }
-  return [...totals.values()].map((entry) => ({ ...entry, exceedsLimit: entry.limitMg !== undefined && entry.totalDailyMg > entry.limitMg }))
+  return [...totals.values()];
+}
+
+// The schema requires a numeric total. Incomplete totals are reported through
+// unresolved notes in buildSafetyReport, so a partial sum is never displayed.
+export function findDuplicates(items, patient, kb) {
+  return ingredientTotals(items, patient, kb)
+    .filter((entry) => !entry.incomplete)
+    .map(({ salt, items: ids, total, limit }) => ({
+      salt, items: ids, totalDailyMg: total,
+      ...(limit === undefined ? {} : { limitMg: limit }),
+      exceedsLimit: limit !== undefined && total > limit
+    }))
     .filter((entry) => entry.items.length > 1 || entry.exceedsLimit);
 }

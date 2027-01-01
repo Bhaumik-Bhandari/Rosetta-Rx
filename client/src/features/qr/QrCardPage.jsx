@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/qr/QrCardPage.jsx - Creates a local fictional patient QR card.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain A person chooses a confirmed prescription and previews the text before generating a QR image.
  * @dependsOn patient repositories, qrcode and cardText.js
  * @usedBy app/routes.jsx

@@ -1,1 +1,1 @@
-"""Owner: A. Groups the demo duplicate-score stub."""
+"""Groups the demo duplicate-score stub."""

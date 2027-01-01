@@ -1,7 +1,5 @@
 /**
  * @file server/src/seed/caregiverDemo.js - Seeds a second fictional patient account.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain This account can receive a consented caregiver view during a demo. It has its own patient profile and uses the existing demo password hash.
  * @dependsOn User and Patient models
  * @usedBy seed.js

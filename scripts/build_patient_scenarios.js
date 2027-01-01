@@ -1,7 +1,5 @@
 /**
  * @file scripts/build_patient_scenarios.js - Builds the four illustrative patient cases.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The cases reuse the existing engine test examples and unverified demo knowledge base. The generated reports come from the same engine used by the client.
  * @dependsOn client/src/engine/index.js and client/public/data
  * @usedBy server/src/seed/patientScenarios.js
@@ -31,7 +29,7 @@ const scenarios = cases.map((scenario, caseIndex) => {
       candidates: [{ drugId, label: drug.brand, score: 1 }], readStatus: 'confirmed',
     };
   });
-  const safety = buildSafetyReport([{ items }], { allergies: scenario.allergies }, kb);
+  const safety = buildSafetyReport([{ items }], { dob: '1980-01-01', allergies: scenario.allergies }, kb);
   safety.generatedAt = '2026-12-21T00:00:00.000Z';
   return { patientName: scenario.patientName, verified: false, items, safety };
 });

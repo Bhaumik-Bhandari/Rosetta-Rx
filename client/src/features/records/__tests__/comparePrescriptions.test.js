@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/records/__tests__/comparePrescriptions.test.js - Checks comparison of saved prescriptions.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The tests cover added, removed and changed lines. The test protects the patient records workflow.
  * @dependsOn Vitest and the patient records modules
  * @usedBy client test command

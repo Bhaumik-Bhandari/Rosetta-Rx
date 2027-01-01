@@ -1,6 +1,5 @@
 /**
  * @file client/src/app/SectionTabs.jsx - Segmented sub-navigation for grouped patient sections.
- * @owner A
  * @explain Renders calm, one-tap frosted tabs directly below the topbar when viewing Health,
  * Records, or Visits routes so related tools stay grouped without hiding options in hover menus.
  */

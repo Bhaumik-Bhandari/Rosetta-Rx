@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/today/__tests__/todaySchedule.test.js - Checks the Today display.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain These cases use fictional schedule entries and local dose actions. They cover date boundaries, duration and reminders.
  * @dependsOn todaySchedule.js, Vitest
  * @usedBy npm test

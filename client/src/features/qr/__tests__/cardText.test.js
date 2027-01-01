@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/qr/__tests__/cardText.test.js - Checks demo card text.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain The tests check selected fields and the QR text size limit.
  * @dependsOn cardText.js and qrcode
  * @usedBy client tests

@@ -1,7 +1,5 @@
 /**
  * @file client/src/features/elderly/SettingsPage.jsx - Controls patient display preferences.
- * @owner A
- * @author A (written with ChatGPT)
  * @explain Patients can select a language and per-patient simple mode saved strictly for the active profile. Browser reminders require an explicit choice on this device.
  * @dependsOn i18n, preferences.js, familyProfiles.js, patients.js, and reminder preferences
  * @usedBy app/routes.jsx
