@@ -31,7 +31,8 @@ async function createOrFind(path, value) {
   }
 }
 
-async function uploadImage(localId, patientId) {
+async function uploadImage(localId, patientId, record) {
+  if (record.status !== 'confirmed' || !record.items?.length || record.items.some((item) => item.readStatus !== 'confirmed')) throw new Error('Confirm every line before uploading.');
   const key = 'uploadedImage:' + localId;
   if (!(await db.meta.get('photoConsent:' + localId))) throw new Error('Photo consent is required.');
   const saved = await db.meta.get(key);
@@ -41,6 +42,7 @@ async function uploadImage(localId, patientId) {
   const form = new FormData();
   form.append('patientId', patientId);
   form.append('consent', 'true');
+  form.append('confirmed', 'true');
   form.append('image', image.blob, 'demo-prescription');
   const result = await apiRequest('/uploads', { method: 'POST', body: form });
   await db.meta.put({ key, value: result.imageRef });
@@ -72,7 +74,7 @@ async function pushChange(change) {
     await createOrFind('/patients', change.value);
   } else if (change.op === 'create' && change.entity === 'prescription') {
     const value = { ...change.value };
-    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef, value.patientId);
+    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef, value.patientId, value);
     await createOrFind('/prescriptions', value);
     await db.changes.update(change.id, { synced: true });
     return;

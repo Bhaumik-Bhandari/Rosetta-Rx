@@ -32,3 +32,11 @@ offline restart, deletion on two devices, OCR failure and consent refusal.
 
 Section 9 is gated by the spec until after 4 January and requires section 7
 to pass. Booking and visit-note UI work has not started under that gate.
+
+## Review and upload
+
+Unconfirmed photo drafts remain in browser memory. Confirming every line saves
+the record and image locally together. Sync uploads only confirmed records with
+recorded consent. The upload endpoint requires consent and a confirmation
+attestation and checks patient access before writing the file. Refreshing the
+page during review discards the unconfirmed draft.

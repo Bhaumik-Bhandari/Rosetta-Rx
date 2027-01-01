@@ -1,8 +1,8 @@
 /**
- * @file client/src/features/capture/CapturePage.jsx - Saves a demo image and draft locally.
+ * @file client/src/features/capture/CapturePage.jsx - Opens an in-memory photo draft for review.
  * @owner A
  * @author A (written with ChatGPT)
- * @explain The image is saved before review so it remains available on the device.
+ * @explain The image remains in memory until each line is confirmed.
  * @dependsOn Dexie, session service and React Router
  * @usedBy app/routes.jsx
  * @contract Prescription
@@ -11,7 +11,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { db } from '../../db/db.js';
+import { putPhotoDraft } from './photoDrafts.js';
 import { getSession } from '../../auth/session.js';
 
 export function CapturePage() {
@@ -33,11 +33,7 @@ export function CapturePage() {
       const id = crypto.randomUUID();
       const imageId = crypto.randomUUID();
       const draft = { id, patientId, source: 'photo', imageRef: imageId, items: [], status: 'draft', createdBy: session.user.id, createdAt: new Date().toISOString(), version: 1 };
-      await db.transaction('rw', db.images, db.prescriptions, db.meta, async () => {
-        await db.meta.put({ key: 'photoConsent:' + imageId, value: new Date().toISOString() });
-        await db.images.add({ id: imageId, prescriptionId: id, blob: image });
-        await db.prescriptions.add(draft);
-      });
+      putPhotoDraft(draft, image, new Date().toISOString());
       navigate('/prescriptions/' + id + '/review');
     } catch { setError('flow.imageError'); }
   }

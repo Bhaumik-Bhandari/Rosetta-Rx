@@ -1,5 +1,5 @@
 /**
- * @file client/src/features/review/ReviewPage.jsx - Reviews reader suggestions beside the saved image.
+ * @file client/src/features/review/ReviewPage.jsx - Reviews reader suggestions beside the selected image.
  * @owner A
  * @author A (written with ChatGPT during the foundation task)
  * @explain The screen asks the demo reader for suggestions and leaves every line pending. If it is unavailable, users can enter lines manually and confirm each one.
@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db.js';
+import { getPhotoDraft, removePhotoDraft } from '../capture/photoDrafts.js';
 import { listDrugs, listInteractions } from '../../db/repos/kb.js';
 import { nextDeviceClock } from '../../db/repos/meta.js';
 import { getPatient } from '../../db/repos/patients.js';
@@ -36,11 +37,12 @@ export function ReviewPage() {
     let url;
     let cancelled = false;
     async function load() {
-      const record = await db.prescriptions.get(id);
+      const memoryDraft = getPhotoDraft(id);
+      const record = memoryDraft?.record || await db.prescriptions.get(id);
       if (!record) { setMessage('flow.draftMissing'); return; }
       setDraft(record);
       setDrugs(await listDrugs());
-      const image = await db.images.get(record.imageRef);
+      const image = memoryDraft ? { blob: memoryDraft.image } : await db.images.get(record.imageRef);
       if (!image) { setMessage('flow.imageMissing'); setLines([blankLine()]); return; }
       url = URL.createObjectURL(image.blob);
       setImageUrl(url);
@@ -78,14 +80,26 @@ export function ReviewPage() {
       const interactions = await listInteractions();
       const record = { ...draft, items, status: 'confirmed' };
       record.safety = buildSafetyReport([record], patient, { drugs, interactions });
+      const memoryDraft = getPhotoDraft(id);
+      async function saveImage() {
+        if (!memoryDraft) return;
+        await db.images.put({ id: record.imageRef, prescriptionId: id, blob: memoryDraft.image });
+        await db.meta.put({ key: 'photoConsent:' + record.imageRef, value: memoryDraft.consentAt });
+      }
       if (await isLocalFamilyProfile(draft.patientId)) {
-        await db.prescriptions.put(record);
+        await db.transaction('rw', db.prescriptions, db.images, db.meta, async () => {
+          await saveImage(); await db.prescriptions.put(record);
+        });
+        removePhotoDraft(id);
         navigate('/medicines');
         return;
       }
       const clock = await nextDeviceClock();
       const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: new Date().toISOString(), priority: record.safety.overallSeverity === 'severe' ? 'urgent' : 'normal', synced: false };
-      await db.transaction('rw', db.prescriptions, db.changes, async () => { await db.prescriptions.put(record); await db.changes.add(change); });
+      await db.transaction('rw', db.prescriptions, db.changes, db.images, db.meta, async () => {
+        await saveImage(); await db.prescriptions.put(record); await db.changes.add(change);
+      });
+      removePhotoDraft(id);
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
     } catch { setMessage('flow.saveError'); }

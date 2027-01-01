@@ -60,3 +60,11 @@ it('updates a medicine status only for an authorized user and matching version',
   expect(result.body.prescription.safety.schedule).toEqual([]);
   await request(app).patch(url).set(auth(token)).send({ itemId, status: 'active', baseVersion: 1 }).expect(409);
 });
+
+it('requires consent and confirmed lines before storing an image', async () => {
+  const image = { filename: 'demo.png', contentType: 'image/png' };
+  await request(app).post('/api/uploads').set(auth(token)).field('patientId', patient.id)
+    .field('consent', 'true').attach('image', Buffer.from('fictional'), image).expect(400);
+  await request(app).post('/api/uploads').set(auth(otherToken)).field('patientId', patient.id)
+    .field('consent', 'true').field('confirmed', 'true').attach('image', Buffer.from('fictional'), image).expect(404);
+});

@@ -8,6 +8,7 @@ import { getPatient } from '../../db/repos/patients.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
 import { buildSafetyReport } from '../../engine/index.js';
+import { Slot } from '../../../../shared/constants/enums.js';
 import { makeManualMedicine } from './manualMedicine.js';
 
 export function ManualPrescriptionPage() {
@@ -15,14 +16,21 @@ export function ManualPrescriptionPage() {
   const { id: patientId } = useParams();
   const navigate = useNavigate();
   const [drugs, setDrugs] = useState([]);
-  const initial = { name: '', frequency: '', ingredient: '', strength: '', units: '1', maxDoses: '', status: '', food: 'any' };
+  const initial = { name: '', frequency: '', ingredients: [{ name: '', strength: '' }], slots: [], units: '1', maxDoses: '', status: '', food: 'any' };
   const [form, setForm] = useState(initial);
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
   useEffect(() => { listDrugs().then(setDrugs).catch(() => setDrugs([])); }, []);
+  const knownDrug = drugs.find((row) => [row.brand, ...(row.aliases || [])].some(
+    (name) => name.toLowerCase() === form.name.trim().toLowerCase()));
+  const asNeeded = /\b(PRN|SOS)\b/i.test(form.frequency);
+  function updateIngredient(index, field, value) {
+    setForm((previous) => ({ ...previous, ingredients: previous.ingredients.map((row, i) =>
+      i === index ? { ...row, [field]: value } : row) }));
+  }
   function addLine(event) {
     event.preventDefault();
-    const drug = drugs.find((row) => row.brand.toLowerCase() === form.name.trim().toLowerCase());
+    const drug = knownDrug;
     const line = makeManualMedicine({ ...form, drug }, crypto.randomUUID());
     if (!line) { setError('Check the medicine name, frequency and dose fields.'); return; }
     setItems((previous) => [...previous, line]);
@@ -55,7 +63,7 @@ export function ManualPrescriptionPage() {
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
   const field = (name, label, type = 'text') => <label>{label}<input name={name} type={type}
     min={type === 'number' ? '0.001' : undefined} step={type === 'number' ? 'any' : undefined}
-    value={form[name]} onChange={update} required={['name','frequency','units'].includes(name)}
+    value={form[name]} onChange={update} required={['name','units'].includes(name)}
     list={name === 'name' ? 'demo-drugs' : undefined} /></label>;
   return <section className="form-stack"><h1>{t('flow.manual')}</h1>
     <form className="card form-stack" onSubmit={addLine}>
@@ -63,9 +71,26 @@ export function ManualPrescriptionPage() {
       <datalist id="demo-drugs">{drugs.map((drug) => <option key={drug.drugId} value={drug.brand} />)}</datalist>
       {field('frequency', t('flow.frequency'))}
       {field('units', 'Units per dose', 'number')}
-      {field('ingredient', 'Ingredient if unknown (optional)')}
-      {field('strength', 'Ingredient strength in mg (optional)', 'number')}
-      {field('maxDoses', 'Maximum doses per day for as-needed medicines (optional)', 'number')}
+      <fieldset><legend>Time slots (or enter a frequency above)</legend>
+        {Slot.map((slot) => <label key={slot}><input type="checkbox" disabled={asNeeded}
+          checked={!asNeeded && form.slots.includes(slot)} onChange={(event) => {
+            const checked = event.target.checked;
+            setForm((previous) => ({ ...previous, slots: checked
+              ? [...previous.slots, slot] : previous.slots.filter((value) => value !== slot) }));
+          }} /> {slot}</label>)}
+      </fieldset>
+      {asNeeded && field('maxDoses', 'Maximum doses per day (optional)', 'number')}
+      {!knownDrug && <fieldset><legend>Ingredients for an unknown medicine (optional)</legend>
+        {form.ingredients.map((row, index) => <div key={index}>
+          <label>Ingredient name<input value={row.name} onChange={(event) => updateIngredient(index, 'name', event.target.value)} /></label>
+          <label>Strength in mg (optional)<input type="number" min="0.001" step="any" value={row.strength}
+            onChange={(event) => updateIngredient(index, 'strength', event.target.value)} /></label>
+          <button type="button" className="button secondary" onClick={() => setForm((previous) => ({
+            ...previous, ingredients: previous.ingredients.filter((_, i) => i !== index) }))}>Remove ingredient</button>
+        </div>)}
+        <button type="button" className="button secondary" onClick={() => setForm((previous) => ({
+          ...previous, ingredients: [...previous.ingredients, { name: '', strength: '' }] }))}>Add ingredient</button>
+      </fieldset>}
       <label>Food<select name="food" value={form.food} onChange={update}>
         <option value="any">Any / unspecified</option><option value="before">Before</option><option value="after">After</option>
       </select></label>
