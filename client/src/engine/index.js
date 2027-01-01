@@ -2,6 +2,7 @@
 export { resolveItem } from './resolver.js';
 export { parseFrequency } from './doseParser.js';
 export { findDuplicates } from './duplicates.js';
+export { runChecks } from './runChecks.js';
 export { findInteractions, findAllergyHits } from './interactions.js';
 export { buildSchedule } from './scheduler.js';
 export { buildSafetyReport } from './safetyReport.js';
