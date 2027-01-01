@@ -1,6 +1,14 @@
-<!-- Owner: A | explain: Defines the C-owned demo knowledge-base data area. The CSV source rows and generated browser data will live here and must match the shared schema contracts. -->
-# Demo data
+# Demo knowledge base
 
-Owner after handoff: C. This folder contains the synthetic drug and interaction source data used to build the local knowledge base. Follow `shared/schemas/drug.schema.json`, `shared/schemas/interaction.schema.json`, and `docs/CONTRACTS.md` once Stage 1 defines them.
+The CSV files in this folder are the source for the generated browser JSON in
+`client/public/data/`. Run `npm run build:kb` after editing source rows.
+All values are illustrative, unverified demo data and must not be used for
+clinical decisions. Do not add real safety limits or interactions without a
+source, review date and qualified reviewer agreed by the team.
 
-TODO(C): Add only the illustrative rows from the task brief, preserve `verified=false`, and explain that values are not medical guidance.
+Run `node scripts/build_patient_scenarios.js` to regenerate the four fictional
+patient scenarios. The generator uses a fictional adult date of birth for
+demo limit checks. Keep generated data marked unverified.
+
+The shared drug and interaction schemas are maintained by the team. Discuss
+schema changes before making them.
