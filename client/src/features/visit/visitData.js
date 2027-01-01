@@ -32,6 +32,13 @@ export function newWarnings(before, after) {
   return keys(after).filter((entry) => !existing.has(entry.key));
 }
 
+// Rebuilds the report shape from the new findings only, so they can be shown as sentences.
+export function warningReport(warnings) {
+  const report = { duplicates: [], interactions: [], allergyHits: [], unresolved: [] };
+  for (const { kind, value } of warnings) report[kind].push(value);
+  return report;
+}
+
 export async function saveConfirmedVisit(note, userId) {
   if (!validVisitNote(note)) throw new Error('Complete the visit note first.');
   const local = await isLocalFamilyProfile(note.patientId);

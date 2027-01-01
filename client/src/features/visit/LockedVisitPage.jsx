@@ -5,14 +5,15 @@ import { buildSafetyReport } from '../../engine/index.js';
 import { db } from '../../db/db.js';
 import { VisitSummary } from './VisitSummary.jsx';
 import { getVisitLock, unlockVisit } from './visitLock.js';
-import { loadVisitData, newWarnings, proposedItems, saveConfirmedVisit } from './visitData.js';
+import { loadVisitData, newWarnings, proposedItems, saveConfirmedVisit, warningReport } from './visitData.js';
+import { medicineCards } from '../safety/medicineCards.js';
 import './visit.css';
 
 function MedicineEditor({ drugs, onSave }) {
   const listId = useId();
   const [name, setName] = useState('');
   const [frequency, setFrequency] = useState('');
-  const [units, setUnits] = useState('1');
+  const [units, setUnits] = useState('');
   const [salt, setSalt] = useState('');
   const [strength, setStrength] = useState('');
   const [error, setError] = useState('');
@@ -71,6 +72,7 @@ export function LockedVisitPage() {
   const proposed = data ? proposedItems(data.items, allChanges.filter((c) => c.action !== 'change' || c.medicine)) : [];
   const report = data ? buildSafetyReport([{ items: proposed }], data.patient, data) : null;
   const warnings = data ? newWarnings(data.report, report) : [];
+  const warningCards = data ? medicineCards([{ id: 'new', items: [...data.items, ...proposed], safety: warningReport(warnings) }]) : [];
   async function confirm(event) {
     event.preventDefault();
     if (!complete || !note.trim() || (warnings.length && !reason.trim())) return;
@@ -102,6 +104,11 @@ export function LockedVisitPage() {
     </>}
     {data && lock && !done && <form className="card form-stack no-print" onSubmit={confirm}>
       <h2>Visit note</h2>
+      {warnings.length > 0 && <section role="alert"><h3>New warnings</h3>
+        <ul>{warningCards.map((card) => <li key={card.id}>{card.text}
+          {card.why.kind === 'unresolved' && <span className="small"> {card.why.detail}</span>}</li>)}</ul>
+        <label>Reason to continue past these warnings<textarea value={reason} maxLength={1000} required onChange={(e) => setReason(e.target.value)} /></label>
+      </section>}
       {canPropose && <>
         {changes.map((c) => <fieldset key={c.medicineId}><legend>{data.items.find((m) => m.id === c.medicineId)?.rawText}</legend>
           <label>Action<select value={c.action} onChange={(e) => update(c.medicineId, { action: e.target.value, medicine: undefined })}>
@@ -116,10 +123,6 @@ export function LockedVisitPage() {
         </fieldset>)}
         <button type="button" className="button secondary" onClick={() => setAdds((old) => [...old, { id: crypto.randomUUID() }])}>Propose another medicine</button>
       </>}
-      {warnings.length > 0 && <section role="alert"><h3>New warnings</h3>
-        <ul>{warnings.map((w, i) => <li key={i}>{w.kind} · {JSON.stringify(w.value)}</li>)}</ul>
-        <label>Reason to continue past these warnings<textarea value={reason} maxLength={1000} required onChange={(e) => setReason(e.target.value)} /></label>
-      </section>}
       <label>Diagnosis (optional)<input maxLength={300} value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} /></label>
       <label>Visit note<textarea required maxLength={4000} value={note} onChange={(e) => setNote(e.target.value)} /></label>
       <button className="button" disabled={busy || !complete || !note.trim() || (warnings.length > 0 && !reason.trim())}>Confirm and lock visit note</button>
