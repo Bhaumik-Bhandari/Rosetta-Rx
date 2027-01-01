@@ -31,9 +31,10 @@ export function ingredientTotals(items, patient, kb) {
       const entry = totals.get(key) || { salt: key, items: [], total: 0, incomplete: false };
       if (!entry.items.includes(item.id)) entry.items.push(item.id);
       const dose = item.dose || {};
-      const amount = salt.strengthMg * dose.perTakeCount * dose.timesPerDay;
-      if (dose.asNeeded || !positiveNumber(salt.strengthMg) || !positiveNumber(dose.perTakeCount) ||
-          !positiveNumber(dose.timesPerDay) || !Number.isFinite(amount) ||
+      const frequency = dose.asNeeded ? dose.maxDosesPerDay : dose.timesPerDay;
+      const amount = salt.strengthMg * dose.perTakeCount * frequency;
+      if (!positiveNumber(salt.strengthMg) || !positiveNumber(dose.perTakeCount) ||
+          !positiveNumber(frequency) || !Number.isFinite(amount) ||
           !Number.isFinite(entry.total + amount)) entry.incomplete = true;
       else entry.total += amount;
       if (age !== null && age >= 18 && drug) {

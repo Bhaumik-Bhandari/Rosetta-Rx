@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Prescription } from '../models/Prescription.js';
+import { UploadedImage } from '../models/UploadedImage.js';
 import { Patient } from '../models/Patient.js';
 import { Appointment } from '../models/Appointment.js';
 import { Share } from '../models/Share.js';
@@ -28,6 +29,7 @@ prescriptionsRouter.post('/prescriptions', requireRole('worker', 'doctor', 'pati
       || (request.user.role === 'patient' && patient.id === request.user.patientId)
       || doctorAccess);
     if (!permitted) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    if (request.body.imageRef && !(await UploadedImage.exists({ filename: request.body.imageRef, patientId: patient.id }))) return response.status(400).json({ error: { code: 'INVALID_IMAGE', message: 'Image is not linked to this patient.' } });
     const prescription = await Prescription.create(request.body);
     return response.status(201).json({ prescription: prescription.toObject() });
   } catch (error) { return next(error); }
@@ -44,5 +46,33 @@ prescriptionsRouter.get('/prescriptions/:id', async (request, response, next) =>
       || (request.user.role === 'patient' && patient?.id === request.user.patientId);
     if (!permitted) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
     return response.json({ prescription });
+  } catch (error) { return next(error); }
+});
+
+import { readFileSync } from 'node:fs';
+import { buildSafetyReport } from '../../../client/src/engine/index.js';
+import { mayManagePatient } from '../services/patientAccess.js';
+
+const readKb = (name) => JSON.parse(readFileSync(new globalThis.URL('../../../client/public/data/' + name + '.json', import.meta.url), 'utf8'));
+const kb = { drugs: readKb('drugs'), interactions: readKb('interactions') };
+
+prescriptionsRouter.patch('/prescriptions/:id/status', async (req, res, next) => {
+  try {
+    const { itemId, status, baseVersion } = req.body || {};
+    if (typeof itemId !== 'string' || !['active','stopped','unsure'].includes(status) || !Number.isInteger(baseVersion))
+      return res.status(400).json({ error: { code: 'INVALID_STATUS', message: 'Invalid medicine status.' } });
+    const record = await Prescription.findOne({ id: req.params.id });
+    const patient = record && await Patient.findOne({ id: record.patientId });
+    if (!mayManagePatient(req.user, patient)) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
+    const item = record.items.find((line) => line.id === itemId);
+    if (!item) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Medicine not found.' } });
+    if (item.status === status) return res.json({ prescription: record.toObject() });
+    if (record.version !== baseVersion) return res.status(409).json({ error: { code: 'VERSION_CONFLICT', message: 'Medicine record changed. Review before retrying.' } });
+    const items = record.items.map((line) => line.id === itemId ? { ...line, status } : line);
+    const safety = buildSafetyReport([{ items }], patient.toObject(), kb);
+    const updated = await Prescription.findOneAndUpdate({ id: record.id, version: baseVersion },
+      { $set: { items, safety }, $inc: { version: 1 } }, { new: true });
+    if (!updated) return res.status(409).json({ error: { code: 'VERSION_CONFLICT', message: 'Medicine record changed. Review before retrying.' } });
+    return res.json({ prescription: updated.toObject() });
   } catch (error) { return next(error); }
 });

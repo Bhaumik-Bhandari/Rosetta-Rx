@@ -5,6 +5,7 @@ import { authenticate } from '../middleware/auth.js';
 import { Change } from '../models/Change.js';
 import { Conflict } from '../models/Conflict.js';
 import { Patient } from '../models/Patient.js';
+import { accessiblePatientIds, mayManagePatient } from '../services/patientAccess.js';
 import { GENESIS_HASH, hashChange } from '../services/hashChain.js';
 
 export const syncRouter = Router();
@@ -20,10 +21,11 @@ syncRouter.post('/sync/push', async (request, response, next) => {
     const conflicts = [];
     for (const change of changes) {
       if (!change?.id || !change.recordId || !change.field || !['set', 'create', 'delete'].includes(change.op)) continue;
-      if (await Change.exists({ id: change.id })) { acked.push(change.id); continue; }
       if (change.entity !== 'patient') continue;
       const patient = await Patient.findOne({ id: change.recordId });
-      if (!patient) continue;
+      if (!mayManagePatient(request.user, patient)) continue;
+      if (await Change.exists({ id: change.id, patientId: patient.id })) { acked.push(change.id); continue; }
+      if (change.op !== 'set' || !['name','dob','village','phone','caregiverName','allergies','conditions'].includes(change.field)) continue;
       const fieldVersion = Number(patient.fieldVersions?.[change.field] || 0);
       const currentValue = patient.get(change.field);
       if (fieldVersion > Number(change.baseVersion || 0) && JSON.stringify(currentValue) !== JSON.stringify(change.value)) {
@@ -34,7 +36,7 @@ syncRouter.post('/sync/push', async (request, response, next) => {
         conflicts.push(conflict.id);
         continue;
       }
-      if (['name', 'dob', 'village', 'phone', 'allergies', 'conditions'].includes(change.field)) patient.set(change.field, change.value);
+      if (['name', 'dob', 'village', 'phone', 'caregiverName', 'allergies', 'conditions'].includes(change.field)) patient.set(change.field, change.value);
       patient.fieldVersions = { ...(patient.fieldVersions || {}), [change.field]: fieldVersion + 1 };
       patient.version += 1;
       patient.updatedAt = new Date();
@@ -47,14 +49,15 @@ syncRouter.post('/sync/push', async (request, response, next) => {
       await Change.create({ ...saved, hash, patientId: patient.id, cursor });
       acked.push(change.id);
     }
-    response.json({ acked, conflicts, serverCursor: await Change.countDocuments() });
+    response.json({ acked, conflicts, serverCursor: await Change.countDocuments({ patientId: { $in: await accessiblePatientIds(request.user) } }) });
   } catch (error) { next(error); }
 });
 
 syncRouter.get('/sync/pull', async (request, response, next) => {
   try {
     const since = Math.max(0, Number(request.query.since || 0));
-    const changes = await Change.find({ cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
-    response.json({ changes, serverCursor: await Change.countDocuments() });
+    const ids = await accessiblePatientIds(request.user);
+    const changes = await Change.find({ patientId: { $in: ids }, cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
+    response.json({ changes, serverCursor: await Change.countDocuments({ patientId: { $in: await accessiblePatientIds(request.user) } }) });
   } catch (error) { next(error); }
 });

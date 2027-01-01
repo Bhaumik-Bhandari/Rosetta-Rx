@@ -13,6 +13,7 @@ import { demoRouter } from './routes/demo.js';
 import { appointmentsRouter } from './routes/appointments.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { supervisorRouter } from './routes/supervisor.js';
+import { photoRouter } from './routes/readPhoto.js';
 import { uploadsRouter } from './routes/uploads.js';
 import { sharesRouter } from './routes/shares.js';
 import { errorHandler } from './middleware/error.js';
@@ -34,6 +35,7 @@ export function createApp() {
   app.use('/api', notificationsRouter);
   app.use('/api', supervisorRouter);
   app.use('/api', uploadsRouter);
+  app.use('/api', photoRouter);
   app.use('/api', sharesRouter);
   app.use((_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }));
   app.use(errorHandler);

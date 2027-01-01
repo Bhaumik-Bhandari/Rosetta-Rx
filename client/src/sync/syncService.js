@@ -10,6 +10,7 @@
  */
 import { db } from '../db/db.js';
 import { apiRequest } from '../services/apiClient.js';
+import { removePatientLocally } from '../db/repos/deletePatient.js';
 import { getSession } from '../auth/session.js';
 
 const rank = { urgent: 0, normal: 1, bulk: 2 };
@@ -30,13 +31,16 @@ async function createOrFind(path, value) {
   }
 }
 
-async function uploadImage(localId) {
+async function uploadImage(localId, patientId) {
   const key = 'uploadedImage:' + localId;
+  if (!(await db.meta.get('photoConsent:' + localId))) throw new Error('Photo consent is required.');
   const saved = await db.meta.get(key);
   if (saved?.value) return saved.value;
   const image = await db.images.get(localId);
   if (!image?.blob) throw new Error('The saved image is unavailable.');
   const form = new FormData();
+  form.append('patientId', patientId);
+  form.append('consent', 'true');
   form.append('image', image.blob, 'demo-prescription');
   const result = await apiRequest('/uploads', { method: 'POST', body: form });
   await db.meta.put({ key, value: result.imageRef });
@@ -51,11 +55,24 @@ function wireChange(change) {
 }
 
 async function pushChange(change) {
+  if (change.entity === 'prescription' && change.op === 'set' && change.field === 'status') {
+    await apiRequest('/prescriptions/' + encodeURIComponent(change.recordId) + '/status', {
+      method: 'PATCH', body: JSON.stringify({ ...change.value, baseVersion: change.baseVersion })
+    });
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
+  if (change.op === 'delete' && change.entity === 'patient') {
+    try { await apiRequest('/patients/' + encodeURIComponent(change.recordId), { method: 'DELETE' }); }
+    catch (error) { if (error.status !== 404) throw error; }
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
   if (change.op === 'create' && change.entity === 'patient') {
     await createOrFind('/patients', change.value);
   } else if (change.op === 'create' && change.entity === 'prescription') {
     const value = { ...change.value };
-    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef);
+    if (value.imageRef) value.imageRef = await uploadImage(value.imageRef, value.patientId);
     await createOrFind('/prescriptions', value);
     await db.changes.update(change.id, { synced: true });
     return;
@@ -93,9 +110,15 @@ async function pullPatientData() {
     await db.meta.put({ key: 'staleDemoPatient', value: session.user.patientId });
     throw new Error('The demo patient is no longer on this server.');
   }
+  const { ids: deletedIds = [] } = await apiRequest('/deleted-patients');
+  for (const id of deletedIds) {
+    if (!(await db.meta.get('deletedPatient:' + id))) await removePatientLocally(id, session?.user.id, { remote: true });
+  }
   await db.meta.put({ key: 'staleDemoPatient', value: null });
   for (const patient of patients) {
+    if (await db.meta.get('deletedPatient:' + patient.id)) continue;
     const timeline = await apiRequest('/patients/' + encodeURIComponent(patient.id) + '/timeline');
+    if (await db.meta.get('deletedPatient:' + patient.id)) continue;
     if (!(await hasPending('patient', patient.id))) await db.patients.put(timeline.patient);
     for (const record of timeline.prescriptions) {
       if (!(await hasPending('prescription', record.id))) await db.prescriptions.put(record);

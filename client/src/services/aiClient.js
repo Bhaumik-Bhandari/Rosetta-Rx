@@ -9,6 +9,8 @@
  * @status STUB v0 - owner B will maintain the client integration
  * @nextOwner B
  */
+import { apiRequest } from './apiClient.js';
+
 const baseUrl = import.meta.env.VITE_AI_URL || 'http://localhost:8000';
 
 async function send(path, options) {
@@ -18,10 +20,12 @@ async function send(path, options) {
   return body;
 }
 
-export function readPrescription(image) {
+export function readPrescription(image, patientId) {
   const form = new FormData();
+  form.append('patientId', patientId);
+  form.append('consent', 'true');
   form.append('image', image);
-  return send('/ocr/read', { method: 'POST', body: form });
+  return apiRequest('/read-photo', { method: 'POST', body: form });
 }
 
 export function parsePrescription(text) {

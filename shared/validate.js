@@ -8,11 +8,18 @@
  * @contract  docs/CONTRACTS.md
  * @status    real
  */
+import { readFileSync, readdirSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
+// Register referenced contracts before compiling a nested prescription.
+const schemaDir = new URL('./schemas/', import.meta.url);
+for (const file of readdirSync(schemaDir).filter((name) => name.endsWith('.schema.json'))) {
+  const schema = JSON.parse(readFileSync(new URL(file, schemaDir), 'utf8'));
+  ajv.addSchema(schema);
+}
 
 const compiled = new WeakMap();
 
@@ -25,7 +32,7 @@ const compiled = new WeakMap();
 export function validateAgainstSchema(schema, value) {
   let validator = compiled.get(schema);
   if (!validator) {
-    validator = ajv.compile(schema);
+    validator = (schema.$id && ajv.getSchema(schema.$id)) || ajv.compile(schema);
     compiled.set(schema, validator);
   }
 

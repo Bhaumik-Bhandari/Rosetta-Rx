@@ -7,6 +7,7 @@ const patientSchema = new mongoose.Schema({
   dob: { type: String, required: true },
   village: { type: String, required: true },
   phone: String,
+  caregiverName: String,
   allergies: { type: [String], default: [] },
   conditions: { type: [String], default: [] },
   createdBy: { type: String, required: true },

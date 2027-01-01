@@ -2,6 +2,7 @@
 import { Router } from 'express';
 import { Change } from '../models/Change.js';
 import { GENESIS_HASH, hashChange } from '../services/hashChain.js';
+import { accessiblePatient } from '../services/patientAccess.js';
 import { authenticate } from '../middleware/auth.js';
 
 export const auditRouter = Router();
@@ -9,6 +10,7 @@ auditRouter.use(authenticate);
 
 auditRouter.get('/audit/verify/:patientId', async (request, response, next) => {
   try {
+    if (!(await accessiblePatient(request.user, request.params.patientId))) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
     const changes = await Change.find({ patientId: request.params.patientId }).sort({ cursor: 1 }).lean();
     let previous = GENESIS_HASH;
     for (const [index, change] of changes.entries()) {

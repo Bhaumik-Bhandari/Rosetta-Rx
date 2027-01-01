@@ -45,7 +45,7 @@ export function ReviewPage() {
       url = URL.createObjectURL(image.blob);
       setImageUrl(url);
       try {
-        const reading = await readPrescription(image.blob);
+        const reading = await readPrescription(image.blob, record.patientId);
         const result = await prepareReviewLines(reading.lines, parsePrescription);
         if (!cancelled) {
           setReaderInfo(reading.comparison ? { engine: reading.engine, comparison: reading.comparison } : null);
@@ -69,7 +69,7 @@ export function ReviewPage() {
       const items = lines.map((line) => {
         const drug = drugs.find((row) => row.drugId === line.drugId);
         const parsed = parseFrequency(line.frequency);
-        return { id: line.id, rawText: line.text || drug.brand, resolvedDrugId: drug.drugId, brandName: drug.brand, salts: drug.salts,
+        return { id: line.id, status: line.status || 'unsure', rawText: line.text || drug.brand, resolvedDrugId: drug.drugId, brandName: drug.brand, salts: drug.salts,
           dose: { perTakeCount: parsed.perTakeCount, timesPerDay: parsed.timesPerDay, pattern: parsed.slots, asNeeded: parsed.asNeeded, ...(parsed.durationDays ? { durationDays: parsed.durationDays } : {}) },
           readConfidence: line.confidence, candidates: line.candidates, readStatus: 'confirmed' };
       });
@@ -99,6 +99,7 @@ export function ReviewPage() {
       </li>)}</ul>
       <p>{t('flow.readerNote')}</p>
     </details>}
+    {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/prescription'}>Enter medicines manually</Link>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/capture'}>{t('flow.scanAgain')}</Link>}
     <div className="review-layout">
     <div className="review-image">{imageUrl && <img src={imageUrl} alt={t('flow.review')} style={{ maxWidth: '100%', maxHeight: '32rem' }} />}</div>
@@ -111,6 +112,9 @@ export function ReviewPage() {
         {[...line.candidates, ...drugs.filter((drug) => !line.candidates.some((candidate) => candidate.drugId === drug.drugId)).map((drug) => ({ drugId: drug.drugId, label: drug.brand }))].map((candidate) => <option key={candidate.drugId} value={candidate.drugId}>{candidate.label}{candidate.score !== undefined ? ` · ${Math.round(candidate.score * 100)}%` : ''}</option>)}
       </select></label>
       <label>{t('flow.frequency')}<input value={line.frequency} onChange={(event) => update(index, { frequency: event.target.value })} placeholder={t('flow.frequencyExample')} /></label>
+      <label>Still taking this?<select value={line.status || 'unsure'} onChange={(event) => update(index, { status: event.target.value })}>
+        <option value="active">Yes</option><option value="stopped">No</option><option value="unsure">Not sure</option>
+      </select></label>
       <label><input type="checkbox" disabled={!valid(line)} checked={line.confirmed} onChange={(event) => update(index, { confirmed: event.target.checked })} /> {t('flow.confirmLine')}</label>
       <button className="button secondary" onClick={() => setLines(lines.filter((_, i) => i !== index))}>{t('flow.removeLine')}</button>
     </div>)}

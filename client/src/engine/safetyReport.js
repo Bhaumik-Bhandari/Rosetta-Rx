@@ -27,7 +27,7 @@ export function buildSafetyReport(prescriptions, patient, kb) {
       add(item.id, 'Item needs human confirmation or a demo knowledge-base match.');
     const dose = item.dose || {};
     if (!item.salts?.length || item.salts.some((s) => !normalizeIngredient(s.salt) || !positiveNumber(s.strengthMg)) ||
-        !positiveNumber(dose.perTakeCount) || !positiveNumber(dose.timesPerDay) || dose.asNeeded)
+        !positiveNumber(dose.perTakeCount) || !positiveNumber(dose.asNeeded ? dose.maxDosesPerDay : dose.timesPerDay))
       add(item.id, 'Cannot calculate a complete daily total from the available dose information.');
     if (age === null) add(item.id, 'Adult demo limit checks skipped because patient age is unknown.');
     else if (age < 18) add(item.id, 'Adult demo limit checks were skipped for this patient.');

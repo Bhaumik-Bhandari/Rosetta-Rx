@@ -7,8 +7,9 @@ export async function listPatients() {
   if (navigator.onLine) {
     try {
       const { patients } = await apiRequest('/patients');
-      await db.transaction('rw', db.patients, db.changes, async () => {
+      await db.transaction('rw', db.patients, db.changes, db.meta, async () => {
         for (const patient of patients) {
+          if (await db.meta.get('deletedPatient:' + patient.id)) continue;
           const pending = await db.changes.where('recordId').equals(patient.id).filter((change) => change.entity === 'patient' && !change.synced).count();
           if (!pending) await db.patients.put(patient);
         }
