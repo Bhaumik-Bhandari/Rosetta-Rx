@@ -6,10 +6,11 @@ import { URL } from 'node:url';
 export function aiProxy(request, response) {
   const target = new URL(request.originalUrl, process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000');
   const transport = target.protocol === 'https:' ? https : http;
+  const timeoutMs = Number(process.env.AI_PROXY_TIMEOUT_MS || 90000);
   const upstream = transport.request(target, {
     method: request.method,
     headers: { ...request.headers, host: target.host },
-    timeout: 30000,
+    timeout: Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 90000,
   }, (result) => {
     response.writeHead(result.statusCode || 502, result.headers);
     result.pipe(response);

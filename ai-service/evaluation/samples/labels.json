@@ -1,0 +1,212 @@
+[
+  {
+    "strengthMg": 500.0,
+    "text": "Tab FeverEase 500 mg OD",
+    "file": "sample-01.png",
+    "drugId": "demo-001",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 325.0,
+    "text": "Tab ColdAway Plus 325 mg OD",
+    "file": "sample-02.png",
+    "drugId": "demo-002",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 400.0,
+    "text": "Tab PainGo 400 mg OD",
+    "file": "sample-03.png",
+    "drugId": "demo-003",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab InfectoCure 500 mg OD",
+    "file": "sample-04.png",
+    "drugId": "demo-004",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 250.0,
+    "text": "Tab StomachCalm 250 mg OD",
+    "file": "sample-05.png",
+    "drugId": "demo-005",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab BacterEx 500 mg OD",
+    "file": "sample-06.png",
+    "drugId": "demo-006",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 5.0,
+    "text": "Tab ClotGuard 5 mg OD",
+    "file": "sample-07.png",
+    "drugId": "demo-007",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 75.0,
+    "text": "Tab CardioLite 75 mg OD",
+    "file": "sample-08.png",
+    "drugId": "demo-008",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab SugarBalance 500 mg OD",
+    "file": "sample-09.png",
+    "drugId": "demo-009",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 20.0,
+    "text": "Tab AcidEase 20 mg OD",
+    "file": "sample-10.png",
+    "drugId": "demo-010",
+    "frequency": "OD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab FeverEase 500 mg BD",
+    "file": "sample-11.png",
+    "drugId": "demo-001",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 325.0,
+    "text": "Tab ColdAway Plus 325 mg BD",
+    "file": "sample-12.png",
+    "drugId": "demo-002",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 400.0,
+    "text": "Tab PainGo 400 mg BD",
+    "file": "sample-13.png",
+    "drugId": "demo-003",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab InfectoCure 500 mg BD",
+    "file": "sample-14.png",
+    "drugId": "demo-004",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 250.0,
+    "text": "Tab StomachCalm 250 mg BD",
+    "file": "sample-15.png",
+    "drugId": "demo-005",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab BacterEx 500 mg BD",
+    "file": "sample-16.png",
+    "drugId": "demo-006",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 5.0,
+    "text": "Tab ClotGuard 5 mg BD",
+    "file": "sample-17.png",
+    "drugId": "demo-007",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 75.0,
+    "text": "Tab CardioLite 75 mg BD",
+    "file": "sample-18.png",
+    "drugId": "demo-008",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab SugarBalance 500 mg BD",
+    "file": "sample-19.png",
+    "drugId": "demo-009",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 20.0,
+    "text": "Tab AcidEase 20 mg BD",
+    "file": "sample-20.png",
+    "drugId": "demo-010",
+    "frequency": "BD"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab FeverEase 500 mg TDS",
+    "file": "sample-21.png",
+    "drugId": "demo-001",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 325.0,
+    "text": "Tab ColdAway Plus 325 mg TDS",
+    "file": "sample-22.png",
+    "drugId": "demo-002",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 400.0,
+    "text": "Tab PainGo 400 mg TDS",
+    "file": "sample-23.png",
+    "drugId": "demo-003",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab InfectoCure 500 mg TDS",
+    "file": "sample-24.png",
+    "drugId": "demo-004",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 250.0,
+    "text": "Tab StomachCalm 250 mg TDS",
+    "file": "sample-25.png",
+    "drugId": "demo-005",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab BacterEx 500 mg TDS",
+    "file": "sample-26.png",
+    "drugId": "demo-006",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 5.0,
+    "text": "Tab ClotGuard 5 mg TDS",
+    "file": "sample-27.png",
+    "drugId": "demo-007",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 75.0,
+    "text": "Tab CardioLite 75 mg TDS",
+    "file": "sample-28.png",
+    "drugId": "demo-008",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 500.0,
+    "text": "Tab SugarBalance 500 mg TDS",
+    "file": "sample-29.png",
+    "drugId": "demo-009",
+    "frequency": "TDS"
+  },
+  {
+    "strengthMg": 20.0,
+    "text": "Tab AcidEase 20 mg TDS",
+    "file": "sample-30.png",
+    "drugId": "demo-010",
+    "frequency": "TDS"
+  }
+]

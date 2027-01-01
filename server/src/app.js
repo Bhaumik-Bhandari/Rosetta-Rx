@@ -53,7 +53,7 @@ export function createApp() {
     return callback(null, { origin: false });
   }));
   if (process.env.MOCK_AI !== 'true') {
-    app.use(['/ocr', '/parse', '/match', '/patients/duplicate-score'], aiProxy);
+    app.use(['/ocr', '/extract', '/parse', '/match', '/patients/duplicate-score'], aiProxy);
   }
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', healthRouter);
