@@ -40,8 +40,19 @@ export default defineConfig({
         { src: '/icons/app.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
       ],
     },
-    workbox: { globPatterns: ['**/*.{js,css,html,json,svg,png}'] },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,json,svg,png}'],
+      globIgnores: ['**/mossline-*.png'],
+      maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+      navigateFallbackDenylist: [/^\/api/],
+    },
   })],
-  server: { port: 5173, fs: { allow: ['..'] } },
-  preview: { port: 5173 },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+    proxy: { '/api': { target: 'http://127.0.0.1:4000', changeOrigin: true } },
+    fs: { allow: ['..'] },
+  },
+  preview: { host: '0.0.0.0', port: 3000 },
 });

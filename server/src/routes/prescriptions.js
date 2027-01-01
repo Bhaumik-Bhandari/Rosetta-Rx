@@ -3,9 +3,8 @@ import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { Prescription } from '../models/Prescription.js';
 import { Patient } from '../models/Patient.js';
-import { Appointment } from '../models/Appointment.js';
-import { Share } from '../models/Share.js';
 import { authenticate } from '../middleware/auth.js';
+import { canAccessPatient } from '../middleware/patientAccess.js';
 import { requireRole } from '../middleware/roles.js';
 import { validateBody } from '../middleware/validate.js';
 import prescriptionSchema from '../../../shared/schemas/prescription.schema.json' with { type: 'json' };
@@ -22,12 +21,7 @@ prescriptionsRouter.post('/prescriptions', requireRole('worker', 'doctor', 'pati
 }, validateBody(prescriptionSchema), async (request, response, next) => {
   try {
     const patient = await Patient.findOne({ id: request.body.patientId });
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: request.body.patientId, doctorId: request.user.id }) || await Share.exists({ patientId: request.body.patientId, doctorId: request.user.id }));
-    const permitted = patient && (request.user.role === 'supervisor'
-      || (request.user.role === 'worker' && patient.createdBy === request.user.id)
-      || (request.user.role === 'patient' && patient.id === request.user.patientId)
-      || doctorAccess);
-    if (!permitted) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
+    if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
     const prescription = await Prescription.create(request.body);
     return response.status(201).json({ prescription: prescription.toObject() });
   } catch (error) { return next(error); }
@@ -38,11 +32,7 @@ prescriptionsRouter.get('/prescriptions/:id', async (request, response, next) =>
     const prescription = await Prescription.findOne({ id: request.params.id }).lean();
     if (!prescription) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
     const patient = await Patient.findOne({ id: prescription.patientId }).lean();
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: prescription.patientId, doctorId: request.user.id }) || await Share.exists({ patientId: prescription.patientId, doctorId: request.user.id }));
-    const permitted = request.user.role === 'supervisor' || doctorAccess
-      || (request.user.role === 'worker' && patient?.createdBy === request.user.id)
-      || (request.user.role === 'patient' && patient?.id === request.user.patientId);
-    if (!permitted) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
+    if (!await canAccessPatient(request.user, patient)) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
     return response.json({ prescription });
   } catch (error) { return next(error); }
 });

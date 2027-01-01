@@ -15,4 +15,13 @@ const prescriptionSchema = new mongoose.Schema({
   version: { type: Number, default: 1 },
 }, { timestamps: true, versionKey: false });
 
-export const Prescription = mongoose.models.Prescription || mongoose.model('Prescription', prescriptionSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Prescription = usingMemoryDb
+  ? createMemoryModel('Prescription', {
+      defaults: { items: [], status: 'draft', version: 1 },
+      timestamps: true,
+      uniqueIndexes: [['id']],
+    })
+  : (mongoose.models.Prescription || mongoose.model('Prescription', prescriptionSchema));

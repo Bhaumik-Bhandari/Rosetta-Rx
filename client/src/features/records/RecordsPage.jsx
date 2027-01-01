@@ -17,6 +17,7 @@ import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { syncNow } from '../../sync/syncService.js';
 import { comparePrescriptions } from './comparePrescriptions.js';
+import { HistoryVerification } from './HistoryVerification.jsx';
 
 const nameOf = (item) => item.brandName || item.rawText || '';
 
@@ -62,6 +63,7 @@ export function RecordsPage() {
       <button className="button secondary" disabled={busy} onClick={retry}>{t(busy ? 'records.syncing' : 'records.sync')}</button>
       <Link className="button secondary" to={'/conflicts?patientId=' + encodeURIComponent(data.patientId)}>{t('records.conflicts', { count: data.conflicts.length })}</Link>
     </div>
+    <HistoryVerification key={data.patientId} patientId={data.patientId} />
     {!data.records.length && <p className="card">{t('records.empty')}</p>}
     {data.records.map((record, index) => {
       const previous = data.records[index + 1];

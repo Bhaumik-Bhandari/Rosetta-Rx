@@ -9,7 +9,9 @@
  * @status STUB v0 - owner B will maintain the client integration
  * @nextOwner B
  */
-const baseUrl = import.meta.env.VITE_AI_URL || 'http://localhost:8000';
+const configuredUrl = (import.meta.env.VITE_AI_URL || '').trim();
+const isLocalLoopbackAi = /^https?:\/\/(localhost|127\.0\.0\.1):8000\/?$/i.test(configuredUrl);
+const baseUrl = isLocalLoopbackAi ? '' : configuredUrl.replace(/\/$/, '');
 
 async function send(path, options) {
   const response = await fetch(`${baseUrl}${path}`, options);

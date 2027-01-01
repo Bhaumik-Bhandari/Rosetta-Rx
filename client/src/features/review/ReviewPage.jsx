@@ -18,9 +18,11 @@ import { nextDeviceClock } from '../../db/repos/meta.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
+import { loadReviewDraft, saveReviewDraft, clearReviewDraft } from './reviewDraft.js';
 import { newReviewLine as blankLine, prepareReviewLines } from './readingLines.js';
 import { readPrescription, parsePrescription } from '../../services/aiClient.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
+import { prescriptionPriority } from '../../sync/priority.js';
 
 export function ReviewPage() {
   const { t } = useTranslation();
@@ -31,6 +33,8 @@ export function ReviewPage() {
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
   const [readerInfo, setReaderInfo] = useState(null);
+  const [loadedId, setLoadedId] = useState('');
+  const [draftSaveError, setDraftSaveError] = useState(false);
   const [message, setMessage] = useState('flow.reading');
   useEffect(() => {
     let url;
@@ -38,12 +42,28 @@ export function ReviewPage() {
     async function load() {
       const record = await db.prescriptions.get(id);
       if (!record) { setMessage('flow.draftMissing'); return; }
+      if (record.status !== 'draft') { setMessage('flow.draftMissing'); return; }
       setDraft(record);
       setDrugs(await listDrugs());
-      const image = await db.images.get(record.imageRef);
-      if (!image) { setMessage('flow.imageMissing'); setLines([blankLine()]); return; }
-      url = URL.createObjectURL(image.blob);
-      setImageUrl(url);
+      const [image, snapshot] = await Promise.all([db.images.get(record.imageRef), loadReviewDraft(id)]);
+      if (cancelled) return;
+      if (image) {
+        url = URL.createObjectURL(image.blob);
+        setImageUrl(url);
+      }
+      if (snapshot) {
+        setLines(snapshot.lines);
+        setReaderInfo(snapshot.readerInfo || null);
+        setMessage('flow.restored');
+        setLoadedId(id);
+        return;
+      }
+      if (!image) {
+        setMessage('flow.imageMissing');
+        setLines([blankLine()]);
+        setLoadedId(id);
+        return;
+      }
       try {
         const reading = await readPrescription(image.blob);
         const result = await prepareReviewLines(reading.lines, parsePrescription);
@@ -55,10 +75,20 @@ export function ReviewPage() {
       } catch {
         if (!cancelled) { setLines([blankLine()]); setMessage('flow.readerMissing'); }
       }
+      if (!cancelled) setLoadedId(id);
     }
     load().catch(() => setMessage('flow.draftError'));
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [id]);
+
+  useEffect(() => {
+    if (loadedId !== id) return;
+    let active = true;
+    saveReviewDraft(id, lines, readerInfo)
+      .then(() => { if (active) setDraftSaveError(false); })
+      .catch(() => { if (active) setDraftSaveError(true); });
+    return () => { active = false; };
+  }, [id, loadedId, lines, readerInfo]);
 
   function update(index, fields) {
     setLines((current) => current.map((line, i) => i === index ? { ...line, ...fields, confirmed: fields.confirmed ?? false } : line));
@@ -80,17 +110,20 @@ export function ReviewPage() {
       record.safety = buildSafetyReport([record], patient, { drugs, interactions });
       if (await isLocalFamilyProfile(draft.patientId)) {
         await db.prescriptions.put(record);
+        await clearReviewDraft(id).catch(() => {});
         navigate('/medicines');
         return;
       }
       const clock = await nextDeviceClock();
-      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: new Date().toISOString(), priority: record.safety.overallSeverity === 'severe' ? 'urgent' : 'normal', synced: false };
+      const change = { id: crypto.randomUUID(), entity: 'prescription', recordId: id, field: '*', value: record, op: 'create', ...clock, userId: session.user.id, baseVersion: 0, ts: new Date().toISOString(), priority: prescriptionPriority(record), synced: false };
       await db.transaction('rw', db.prescriptions, db.changes, async () => { await db.prescriptions.put(record); await db.changes.add(change); });
+      await clearReviewDraft(id).catch(() => {});
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
     } catch { setMessage('flow.saveError'); }
   }
   return <section className="form-stack"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
+    {draftSaveError && <p role="alert">{t('flow.draftStoreError')}</p>}
     {readerInfo && <details className="card">
       <summary>{t('flow.readerDetails')}</summary>
       <p>{t('flow.selectedReader', { engine: readerInfo.engine })}</p>

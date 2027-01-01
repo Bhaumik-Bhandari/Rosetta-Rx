@@ -8,10 +8,11 @@
  * @contract Prescription
  * @status real
  */
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { db } from '../../db/db.js';
+import { saveCapturedDraft } from '../../db/repos/images.js';
+import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { getSession } from '../../auth/session.js';
 
 export function CapturePage() {
@@ -19,6 +20,15 @@ export function CapturePage() {
   const { id: patientId } = useParams();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const [drafts, setDrafts] = useState([]);
+  useEffect(() => {
+    let active = true;
+    listPatientPrescriptions(patientId).then((records) => {
+      if (active) setDrafts(records.filter((record) => record.status === 'draft')
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+    }).catch(() => { if (active) setError('flow.draftError'); });
+    return () => { active = false; };
+  }, [patientId]);
   async function captureImage(image) {
     if (!image) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.type) || image.size > 5 * 1024 * 1024) {
@@ -28,14 +38,8 @@ export function CapturePage() {
     try {
       const session = await getSession();
       if (!session) throw new Error('Session unavailable.');
-      const id = crypto.randomUUID();
-      const imageId = crypto.randomUUID();
-      const draft = { id, patientId, source: 'photo', imageRef: imageId, items: [], status: 'draft', createdBy: session.user.id, createdAt: new Date().toISOString(), version: 1 };
-      await db.transaction('rw', db.images, db.prescriptions, async () => {
-        await db.images.add({ id: imageId, prescriptionId: id, blob: image });
-        await db.prescriptions.add(draft);
-      });
-      navigate('/prescriptions/' + id + '/review');
+      const draft = await saveCapturedDraft(image, patientId, session.user.id);
+      navigate('/prescriptions/' + draft.id + '/review');
     } catch { setError('flow.imageError'); }
   }
   async function useDemoScan() {
@@ -51,6 +55,14 @@ export function CapturePage() {
     <button className="button secondary" onClick={useDemoScan}>{t('flow.useDemo')}</button>
     <label>{t('flow.photo')}<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
     <label>{t('flow.upload')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => captureImage(event.target.files?.[0])} /></label>
+    {drafts.length > 0 && <section className="card form-stack">
+      <h2>{t('flow.unfinished')}</h2>
+      <ul>{drafts.map((draft) => <li key={draft.id}>
+        <Link to={'/prescriptions/' + draft.id + '/review'}>
+          {t('flow.resume', { date: new Date(draft.createdAt).toLocaleString() })}
+        </Link>
+      </li>)}</ul>
+    </section>}
     {error && <p role="alert">{t(error)}</p>}
   </section>;
 }

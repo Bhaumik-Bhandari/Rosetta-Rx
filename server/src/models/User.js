@@ -10,4 +10,9 @@ const userSchema = new mongoose.Schema({
   patientId: String,
 }, { timestamps: true, versionKey: false });
 
-export const User = mongoose.models.User || mongoose.model('User', userSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const User = usingMemoryDb
+  ? createMemoryModel('User', { timestamps: true, uniqueIndexes: [['id'], ['email']] })
+  : (mongoose.models.User || mongoose.model('User', userSchema));

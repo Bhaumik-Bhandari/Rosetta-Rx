@@ -2,8 +2,8 @@
 .schedule-print table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
 .schedule-print th, .schedule-print td { border: 1px solid #94a3b8; padding: .65rem; text-align: left; }
 @media print {
-  .topbar, .demo-banner, .no-print { display: none !important; }
-  .page { max-width: none; padding: 0; }
+  .topbar, .rx-topbar, .rx-bottom-nav, .demo-banner, .no-print { display: none !important; }
+  .page, .rx-main { max-width: none; padding: 0; }
   .medicine-columns { display: block; }
   .schedule-group { break-inside: avoid; }
 }

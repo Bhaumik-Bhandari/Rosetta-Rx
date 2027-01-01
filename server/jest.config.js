@@ -1,2 +1,2 @@
 /** @file server/jest.config.js - Configures server tests to run in Node with ESM. @owner A @author A (written with ChatGPT during the foundation task) @explain Jest uses the native Node test environment, while its ESM runtime flag is set in the server package script. @dependsOn Jest @usedBy npm test --workspace server @contract none @status real @nextOwner B */
-export default { testEnvironment: 'node', testMatch: ['<rootDir>/tests/**/*.test.js'], setupFiles: ['<rootDir>/tests/setup.js'], clearMocks: true, testTimeout: 360000 };
+export default { testEnvironment: 'node', testRegex: '[/\\\\]tests[/\\\\].*\\.test\\.js$', setupFiles: ['<rootDir>/tests/setup.js'], clearMocks: true, testTimeout: 360000 };

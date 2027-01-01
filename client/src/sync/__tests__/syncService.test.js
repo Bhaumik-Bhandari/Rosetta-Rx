@@ -21,27 +21,38 @@ const mocks = vi.hoisted(() => {
     meta: { put: vi.fn() },
     conflicts: { bulkPut: vi.fn() },
   };
-  return { rows, db, api: vi.fn(), session: vi.fn() };
+  return { rows, db, api: vi.fn(), session: vi.fn(), listeners: new Map(), timers: new Map(), nextTimer: 0 };
 });
 vi.mock('../../db/db.js', () => ({ db: mocks.db }));
 vi.mock('../../services/apiClient.js', () => ({ apiRequest: mocks.api }));
 vi.mock('../../auth/session.js', () => ({ getSession: mocks.session }));
-import { syncNow } from '../syncService.js';
+import { startSync, syncNow } from '../syncService.js';
 
 beforeEach(() => {
   mocks.rows.clear();
   mocks.api.mockReset();
   mocks.db.meta.put.mockClear();
   mocks.session.mockReset();
+  mocks.session.mockResolvedValue({ user: { id: 'worker', role: 'worker' } });
   vi.stubGlobal('navigator', { onLine: true });
-  vi.stubGlobal('window', { Event: class {}, dispatchEvent: vi.fn() });
+  mocks.listeners.clear();
+  mocks.timers.clear();
+  mocks.nextTimer = 0;
+  vi.stubGlobal('window', {
+    Event: class {},
+    dispatchEvent: vi.fn(),
+    addEventListener: (name, handler) => mocks.listeners.set(name, handler),
+    removeEventListener: (name, handler) => { if (mocks.listeners.get(name) === handler) mocks.listeners.delete(name); },
+    setTimeout: (handler) => { const id = ++mocks.nextTimer; mocks.timers.set(id, handler); return id; },
+    clearTimeout: (id) => mocks.timers.delete(id),
+  });
 });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 describe('sync queue', () => {
   it('sends urgent prescriptions before normal edits and records acknowledgements', async () => {
-    mocks.rows.set('normal', { id: 'normal', entity: 'patient', op: 'set', priority: 'normal', lamport: 1 });
-    mocks.rows.set('urgent', { id: 'urgent', entity: 'prescription', op: 'create', priority: 'urgent', lamport: 2, value: { id: 'rx', patientId: 'p' } });
+    mocks.rows.set('normal', { id: 'normal', userId: 'worker', entity: 'patient', op: 'set', priority: 'normal', lamport: 1 });
+    mocks.rows.set('urgent', { id: 'urgent', userId: 'worker', entity: 'prescription', op: 'create', priority: 'urgent', lamport: 2, value: { id: 'rx', patientId: 'p' } });
     mocks.api.mockImplementation(async (path) => {
       if (path === '/sync/push') return { acked: ['normal'], conflicts: [] };
       if (path === '/patients') return { patients: [] };
@@ -54,7 +65,7 @@ describe('sync queue', () => {
     expect(mocks.rows.get('urgent').synced).toBe(true);
   });
   it('keeps a failed change for the next attempt', async () => {
-    mocks.rows.set('rx', { id: 'rx', entity: 'prescription', op: 'create', priority: 'normal', lamport: 1, value: { id: 'record', patientId: 'p' } });
+    mocks.rows.set('rx', { id: 'rx', userId: 'worker', entity: 'prescription', op: 'create', priority: 'normal', lamport: 1, value: { id: 'record', patientId: 'p' } });
     mocks.api.mockImplementation(async (path) => {
       if (path.startsWith('/prescriptions')) throw new Error('Unavailable');
       if (path === '/patients') return { patients: [] };
@@ -66,16 +77,47 @@ describe('sync queue', () => {
     expect(await syncNow()).toBe(true);
     expect(mocks.rows.get('rx').synced).toBe(true);
   });
+
+  it('retries an offline queued change immediately after the online event', async () => {
+    mocks.rows.set('rx', { id: 'rx', userId: 'worker', entity: 'prescription', op: 'create', priority: 'normal', lamport: 1, value: { id: 'record', patientId: 'p' } });
+    mocks.api.mockImplementation(async (path, options) => {
+      if (path === '/prescriptions' && options?.method === 'POST') return { prescription: { id: 'record' } };
+      if (path === '/patients') return { patients: [] };
+      if (path === '/conflicts') return { conflicts: [] };
+      return {};
+    });
+    vi.stubGlobal('navigator', { onLine: false });
+    const stop = startSync();
+    await vi.waitFor(() => expect(mocks.db.meta.put).toHaveBeenCalledWith(expect.objectContaining({
+      key: 'lastSyncAttempt:worker', value: expect.objectContaining({ outcome: 'offline' }),
+    })));
+    expect(mocks.api).not.toHaveBeenCalled();
+
+    vi.stubGlobal('navigator', { onLine: true });
+    mocks.listeners.get('online')();
+    await vi.waitFor(() => expect(mocks.rows.get('rx').synced).toBe(true));
+    expect(mocks.api).toHaveBeenCalledWith('/prescriptions', expect.objectContaining({ method: 'POST' }));
+    stop();
+    expect(mocks.listeners.has('online')).toBe(false);
+  });
+
+  it('does not send another account’s pending changes', async () => {
+    mocks.rows.set('other', { id: 'other', userId: 'other-worker', entity: 'patient', op: 'set', priority: 'normal', lamport: 1 });
+    mocks.api.mockImplementation(async (path) => path === '/patients' ? { patients: [] } : { conflicts: [] });
+    expect(await syncNow()).toBe(true);
+    expect(mocks.api).not.toHaveBeenCalledWith('/sync/push', expect.anything());
+    expect(mocks.rows.get('other').synced).not.toBe(true);
+  });
 });
 describe('demo session refresh', () => {
   it('marks a patient missing from the current demo server', async () => {
-    mocks.session.mockResolvedValue({ user: { role: 'patient', patientId: 'old' } });
+    mocks.session.mockResolvedValue({ user: { id: 'patient', role: 'patient', patientId: 'old' } });
     mocks.api.mockResolvedValue({ patients: [] });
     expect(await syncNow()).toBe(false);
     expect(mocks.db.meta.put).toHaveBeenCalledWith({ key: 'staleDemoPatient', value: 'old' });
   });
   it('marks a patient session rejected by the restarted server', async () => {
-    mocks.session.mockResolvedValue({ user: { role: 'patient', patientId: 'old' } });
+    mocks.session.mockResolvedValue({ user: { id: 'patient', role: 'patient', patientId: 'old' } });
     mocks.api.mockRejectedValue(Object.assign(new Error('Sign in again'), { status: 401 }));
     expect(await syncNow()).toBe(false);
     expect(mocks.db.meta.put).toHaveBeenCalledWith({ key: 'staleDemoPatient', value: 'old' });

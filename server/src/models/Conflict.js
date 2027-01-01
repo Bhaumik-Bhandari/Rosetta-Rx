@@ -14,4 +14,9 @@ const conflictSchema = new mongoose.Schema({
   resolvedAt: String,
 }, { versionKey: false });
 
-export const Conflict = mongoose.models.Conflict || mongoose.model('Conflict', conflictSchema);
+import { usingMemoryDb } from '../db.js';
+import { createMemoryModel } from '../memoryModel.js';
+
+export const Conflict = usingMemoryDb
+  ? createMemoryModel('Conflict', { defaults: { status: 'open', candidates: [] }, uniqueIndexes: [['id']] })
+  : (mongoose.models.Conflict || mongoose.model('Conflict', conflictSchema));
