@@ -1,11 +1,11 @@
-drugId,brand,aliases,salt1,strength1Mg,salt2,strength2Mg,form,maxDailyMg_salt1,maxDailyMg_salt2,source,verified
-demo-001,FeverEase 500,"fevereas|fever ease",paracetamol,500,,,tablet,4000,,DEMO ONLY - illustrative,false
-demo-002,ColdAway Plus,"coldaway|cold away",paracetamol,325,cetirizine,5,tablet,4000,20,DEMO ONLY - illustrative,false
-demo-003,PainGo 400,"paingo",ibuprofen,400,,,tablet,1200,,DEMO ONLY - illustrative,false
-demo-004,InfectoCure 500,"infectocure",amoxicillin,500,,,capsule,3000,,DEMO ONLY - illustrative,false
-demo-005,StomachCalm,"stomach calm",aluminium hydroxide,250,,,tablet,,,DEMO ONLY - illustrative,false
-demo-006,BacterEx 500,"bacterex",ciprofloxacin,500,,,tablet,1500,,DEMO ONLY - illustrative,false
-demo-007,ClotGuard 5,"clotguard",warfarin,5,,,tablet,,,DEMO ONLY - illustrative,false
-demo-008,CardioLite 75,"cardiolite",aspirin,75,,,tablet,,,DEMO ONLY - illustrative,false
-demo-009,SugarBalance 500,"sugarbalance",metformin,500,,,tablet,2000,,DEMO ONLY - illustrative,false
-demo-010,AcidEase 20,"acidease",omeprazole,20,,,capsule,,,DEMO ONLY - illustrative,false
+drugId,brand,aliases,salt1,strength1Mg,salt2,strength2Mg,salt3,strength3Mg,form,maxDailyMg_salt1,maxDailyMg_salt2,maxDailyMg_salt3,source,reviewedBy,reviewedOn,verified
+demo-001,FeverEase 500,fevereas|fever ease,paracetamol,500,,,,,tablet,4000,,,DEMO ONLY - illustrative,,,false
+demo-002,ColdAway Plus,coldaway|cold away,paracetamol,325,cetirizine,5,,,tablet,4000,20,,DEMO ONLY - illustrative,,,false
+demo-003,PainGo 400,paingo,ibuprofen,400,,,,,tablet,1200,,,DEMO ONLY - illustrative,,,false
+demo-004,InfectoCure 500,infectocure,amoxicillin,500,,,,,capsule,3000,,,DEMO ONLY - illustrative,,,false
+demo-005,StomachCalm,stomach calm,aluminium hydroxide,250,,,,,tablet,,,,DEMO ONLY - illustrative,,,false
+demo-006,BacterEx 500,bacterex,ciprofloxacin,500,,,,,tablet,1500,,,DEMO ONLY - illustrative,,,false
+demo-007,ClotGuard 5,clotguard,warfarin,5,,,,,tablet,,,,DEMO ONLY - illustrative,,,false
+demo-008,CardioLite 75,cardiolite,aspirin,75,,,,,tablet,,,,DEMO ONLY - illustrative,,,false
+demo-009,SugarBalance 500,sugarbalance,metformin,500,,,,,tablet,2000,,,DEMO ONLY - illustrative,,,false
+demo-010,AcidEase 20,acidease,omeprazole,20,,,,,capsule,,,,DEMO ONLY - illustrative,,,false

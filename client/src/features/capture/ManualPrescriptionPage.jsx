@@ -76,7 +76,8 @@ export function ManualPrescriptionPage() {
   return <section className="form-stack"><h1>{t('flow.manual')}</h1>
     <form className="card form-stack" onSubmit={addLine}>
       {field('name', t('flow.drug'))}
-      <datalist id="demo-drugs">{drugs.map((drug) => <option key={drug.drugId} value={drug.brand} />)}</datalist>
+      <datalist id="demo-drugs">{drugs.map((drug) => <option key={drug.drugId} value={drug.brand}
+        label={[...(drug.aliases || []), ...drug.salts.map((s) => s.salt)].join(', ')} />)}</datalist>
       {field('frequency', t('flow.frequency'))}
       {field('units', 'Units per dose', 'number')}
       <fieldset><legend>Time slots (or enter a frequency above)</legend>

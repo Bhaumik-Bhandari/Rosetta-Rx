@@ -13,6 +13,7 @@ import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { listDrugs, listInteractions } from '../../db/repos/kb.js';
 import { buildSafetyReport } from '../../engine/index.js';
+import { searchDrugs } from '../../engine/search.js';
 import { MedicineReport } from './MedicineReport.jsx';
 
 const BAG_KEY = 'rosetta_bag_check_v1';
@@ -48,7 +49,6 @@ export function BagCheckPage() {
       setDrugs(drugRows);
       setInteractions(interactionRows);
       setPatient(pat || null);
-      if (drugRows[0]?.drugId) setSelectedDrugId(drugRows[0].drugId);
     }
     load().catch(() => {});
     return () => { active = false; };
@@ -58,11 +58,8 @@ export function BagCheckPage() {
     try { globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(bag)); } catch {}
   }, [bag]);
 
-  const filteredDrugs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return drugs.slice(0, 25);
-    return drugs.filter((drug) => drug.brand.toLowerCase().includes(q) || (drug.salts || []).some((s) => s.salt.toLowerCase().includes(q))).slice(0, 25);
-  }, [drugs, query]);
+  const filteredDrugs = useMemo(
+    () => (query.trim() ? searchDrugs(query, drugs) : drugs.slice(0, 25)), [drugs, query]);
 
   function addEntry(entry, allowDuplicate = false) {
     const match = bag.find((item) => item.brandName.toLowerCase() === entry.brandName.toLowerCase());
@@ -77,7 +74,7 @@ export function BagCheckPage() {
 
   function addSelectedDrug(event) {
     event.preventDefault();
-    const drug = drugs.find((item) => item.drugId === selectedDrugId) || filteredDrugs[0];
+    const drug = filteredDrugs.find((item) => item.drugId === selectedDrugId);
     if (!drug) return;
     addEntry({
       id: `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
@@ -123,15 +120,16 @@ export function BagCheckPage() {
         <h2>{t('bagCheck.addKnown')}</h2>
         <label>
           {t('bagCheck.search')}
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('bagCheck.searchPlaceholder')} />
+          <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setSelectedDrugId(''); }} placeholder={t('bagCheck.searchPlaceholder')} />
         </label>
         <label>
           {t('bagCheck.chooseBrand')}
           <select value={selectedDrugId} onChange={(event) => setSelectedDrugId(event.target.value)}>
+            <option value="">—</option>
             {filteredDrugs.map((drug) => <option key={drug.drugId} value={drug.drugId}>{drug.brand}</option>)}
           </select>
         </label>
-        <button type="submit" className="button" disabled={!filteredDrugs.length}>{t('bagCheck.addBtn')}</button>
+        <button type="submit" className="button" disabled={!filteredDrugs.some((drug) => drug.drugId === selectedDrugId)}>{t('bagCheck.addBtn')}</button>
       </form>
 
       <form className="surface-panel form-stack" onSubmit={addUnknownItem}>
