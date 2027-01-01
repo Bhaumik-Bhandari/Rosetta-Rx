@@ -2,9 +2,12 @@
 import { createApp } from './app.js';
 import { connectDatabase, closeDatabase } from './db.js';
 import { config } from './config/index.js';
+import { Appointment } from './models/Appointment.js';
 import { seedDemoData } from './seed/seed.js';
 
 await connectDatabase();
+// Booking must have its unique index before accepting requests.
+await Appointment.createIndexes();
 await seedDemoData();
 const app = createApp();
 const server = app.listen(config.port, '127.0.0.1', () => {

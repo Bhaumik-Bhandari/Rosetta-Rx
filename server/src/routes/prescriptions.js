@@ -23,7 +23,7 @@ prescriptionsRouter.post('/prescriptions', requireRole('worker', 'doctor', 'pati
 }, validateBody(prescriptionSchema), async (request, response, next) => {
   try {
     const patient = await Patient.findOne({ id: request.body.patientId });
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: request.body.patientId, doctorId: request.user.id }) || await Share.exists({ patientId: request.body.patientId, doctorId: request.user.id }));
+    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: request.body.patientId, doctorId: request.user.id, samePhone: { $ne: true } }) || await Share.exists({ patientId: request.body.patientId, doctorId: request.user.id }));
     const permitted = patient && (request.user.role === 'supervisor'
       || (request.user.role === 'worker' && patient.createdBy === request.user.id)
       || (request.user.role === 'patient' && patient.id === request.user.patientId)
@@ -40,7 +40,7 @@ prescriptionsRouter.get('/prescriptions/:id', async (request, response, next) =>
     const prescription = await Prescription.findOne({ id: request.params.id }).lean();
     if (!prescription) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Prescription not found.' } });
     const patient = await Patient.findOne({ id: prescription.patientId }).lean();
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: prescription.patientId, doctorId: request.user.id }) || await Share.exists({ patientId: prescription.patientId, doctorId: request.user.id }));
+    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: prescription.patientId, doctorId: request.user.id, samePhone: { $ne: true } }) || await Share.exists({ patientId: prescription.patientId, doctorId: request.user.id }));
     const permitted = request.user.role === 'supervisor' || doctorAccess
       || (request.user.role === 'worker' && patient?.createdBy === request.user.id)
       || (request.user.role === 'patient' && patient?.id === request.user.patientId);

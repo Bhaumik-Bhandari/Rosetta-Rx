@@ -31,7 +31,7 @@ patientsRouter.get('/patients', async (request, response, next) => {
     if (request.user.role === 'patient') query = { id: request.user.patientId };
     if (request.user.role === 'doctor') {
       const [appointments, shares] = await Promise.all([
-        Appointment.find({ doctorId: request.user.id }).distinct('patientId'),
+        Appointment.find({ doctorId: request.user.id, samePhone: { $ne: true } }).distinct('patientId'),
         Share.find({ doctorId: request.user.id }).distinct('patientId'),
       ]);
       query = { id: { $in: [...new Set([...appointments, ...shares])] } };
@@ -70,10 +70,10 @@ patientsRouter.get('/patients/:id/timeline', async (request, response, next) => 
   try {
     const patient = await Patient.findOne({ id: request.params.id }).lean();
     if (!patient) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: patient.id, doctorId: request.user.id }) || await Share.exists({ patientId: patient.id, doctorId: request.user.id }));
+    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: patient.id, doctorId: request.user.id, samePhone: { $ne: true } }) || await Share.exists({ patientId: patient.id, doctorId: request.user.id }));
     const allowed = request.user.role === 'supervisor' || doctorAccess || (request.user.role === 'worker' && patient.createdBy === request.user.id) || (request.user.role === 'patient' && patient.id === request.user.patientId);
     if (!allowed) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
-    const [prescriptions, changes] = await Promise.all([Prescription.find({ patientId: patient.id }).sort({ createdAt: -1 }).lean(), Change.find({ patientId: patient.id }).sort({ cursor: -1 }).lean()]);
+    const [prescriptions, changes] = await Promise.all([Prescription.find({ patientId: patient.id }).sort({ createdAt: -1 }).lean(), Change.find({ patientId: patient.id, ...(request.user.role === 'doctor' ? { entity: { $ne: 'note' } } : {}) }).sort({ cursor: -1 }).lean()]);
     return response.json({ patient, prescriptions, changes });
   } catch (error) { return next(error); }
 });

@@ -12,7 +12,7 @@ export async function removePatientLocally(patientId, userId, { remote = false }
   }
   const clock = await nextDeviceClock();
   await db.transaction('rw', db.patients, db.family_profiles, db.prescriptions, db.images,
-    db.changes, db.conflicts, db.dose_logs, db.meta, async () => {
+    db.changes, db.conflicts, db.dose_logs, db.visit_notes, db.visit_appointments, db.meta, async () => {
       const records = await db.prescriptions.where('patientId').equals(patientId).toArray();
       for (const record of records) {
         await db.images.where('prescriptionId').equals(record.id).delete();
@@ -23,6 +23,18 @@ export async function removePatientLocally(patientId, userId, { remote = false }
         await db.changes.where('recordId').equals(record.id).delete();
       }
       await db.prescriptions.where('patientId').equals(patientId).delete();
+      const notes = await db.visit_notes.where('patientId').equals(patientId).toArray();
+      for (const note of notes) {
+        await db.changes.where('recordId').equals(note.id).delete();
+        await db.meta.delete('visitDecisions:' + note.id);
+      }
+      await db.visit_notes.where('patientId').equals(patientId).delete();
+      await db.visit_appointments.where('patientId').equals(patientId).delete();
+      const lock = await db.meta.get('visitLock');
+      if (lock?.value?.patientId === patientId) {
+        await db.meta.delete('visitLock');
+        if (typeof window !== 'undefined') window.localStorage?.removeItem('rosetta-visit-locked');
+      }
       await db.dose_logs.where('patientId').equals(patientId).delete();
       await db.conflicts.filter((row) => row.recordId === patientId || row.patientId === patientId).delete();
       await db.changes.where('recordId').equals(patientId).delete();

@@ -31,6 +31,7 @@ export function PatientDetail() {
     <Link className="button secondary" to={`/patients/${id}/edit`}>Edit patient</Link>
     <Link className="button secondary" to={`/patients/${id}/records`}>Records</Link>
     <Link className="button secondary" to={`/patients/${id}/medicines`}>Check medicines</Link>
+    <Link className="button secondary" to={`/visits?patientId=${encodeURIComponent(id)}`}>Visits</Link>
     <Link className="button" to={`/patients/${id}/prescription`}>Add demo prescription</Link>
     <Link className="button secondary" to={`/patients/${id}/capture`}>Capture demo image</Link>
   </article>;

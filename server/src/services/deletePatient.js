@@ -1,5 +1,6 @@
 import { basename, resolve } from 'node:path';
 import { unlink } from 'node:fs/promises';
+import { VisitNote } from '../models/VisitNote.js';
 import { Patient } from '../models/Patient.js';
 import { Prescription } from '../models/Prescription.js';
 import { Change } from '../models/Change.js';
@@ -26,7 +27,7 @@ export async function deletePatientData(id, createdBy) {
   await Promise.all([
     Prescription.deleteMany({ patientId: id }), Change.deleteMany({ patientId: id }),
     Conflict.deleteMany({ patientId: id }), Appointment.deleteMany({ patientId: id }),
-    Share.deleteMany({ patientId: id }), UploadedImage.deleteMany({ patientId: id })
+    VisitNote.deleteMany({ patientId: id }), Share.deleteMany({ patientId: id }), UploadedImage.deleteMany({ patientId: id })
   ]);
   await Patient.deleteOne({ id });
 }

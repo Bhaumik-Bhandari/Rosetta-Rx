@@ -68,3 +68,54 @@ it('requires consent and confirmed lines before storing an image', async () => {
   await request(app).post('/api/uploads').set(auth(otherToken)).field('patientId', patient.id)
     .field('consent', 'true').field('confirmed', 'true').attach('image', Buffer.from('fictional'), image).expect(404);
 });
+
+import { Slot } from '../src/models/Slot.js';
+import { Appointment } from '../src/models/Appointment.js';
+import { VisitNote } from '../src/models/VisitNote.js';
+
+it('books only available slots and rejects double booking', async () => {
+  await Appointment.createIndexes();
+  const doctor = await User.create({ id: randomUUID(), email: 'doctor@test.invalid', name: 'Demo Doctor',
+    role: 'doctor', passwordHash: await bcrypt.hash('demo1234', 4) });
+  const start = new Date(Date.now() + 86400000).toISOString();
+  const end = new Date(Date.parse(start) + 1800000).toISOString();
+  await Slot.create({ doctorId: doctor.id, start, end, mode: 'inperson' });
+  const slots = await request(app).get('/api/slots').set(auth(token)).expect(200);
+  expect(slots.body.slots).toEqual(expect.arrayContaining([expect.objectContaining({ doctorId: doctor.id, start })]));
+  const body = { patientId: patient.id, doctorId: doctor.id, slot: start };
+  await request(app).post('/api/appointments').set(auth(otherToken)).send(body).expect(404);
+  const booking = await request(app).post('/api/appointments').set(auth(token)).send(body).expect(201);
+  await request(app).post('/api/appointments').set(auth(token)).send(body).expect(409);
+  const doctorLogin = await request(app).post('/api/auth/login').send({ email: doctor.email, password: 'demo1234' });
+  const doctorAuth = auth(doctorLogin.body.token);
+  const doctorPatients = await request(app).get('/api/patients').set(doctorAuth).expect(200);
+  expect(doctorPatients.body.patients).toEqual([]);
+  await request(app).get('/api/patients/' + patient.id + '/timeline').set(doctorAuth).expect(404);
+  const doctorBookings = await request(app).get('/api/appointments').set(doctorAuth).expect(200);
+  expect(doctorBookings.body.appointments).toEqual([]);
+  await request(app).put('/api/appointments/' + booking.body.appointment.id).set(auth(otherToken)).send({ status: 'cancelled' }).expect(404);
+  await request(app).put('/api/appointments/' + booking.body.appointment.id).set(auth(token)).send({ status: 'cancelled' }).expect(200);
+  expect(await Appointment.countDocuments()).toBe(1);
+});
+
+it('syncs confirmed visit notes once, rejects edits and scopes access', async () => {
+  const now = new Date().toISOString();
+  const note = { id: randomUUID(), patientId: patient.id, note: 'Fictional visit note',
+    changes: [], sharedConsentAt: now, confirmedAt: now };
+  const change = { id: randomUUID(), entity: 'note', recordId: note.id, field: '*', value: note,
+    op: 'create', deviceId: randomUUID(), userId: patient.createdBy, lamport: 1, baseVersion: 0, ts: now, priority: 'normal' };
+  const push = (c, bearer) => request(app).post('/api/sync/push').set(auth(bearer)).send({ changes: [c] }).expect(200);
+  expect((await push(change, otherToken)).body.acked).toEqual([]);
+  expect((await push(change, token)).body.acked).toEqual([change.id]);
+  expect((await push(change, token)).body.acked).toEqual([change.id]);
+  const edit = { ...change, id: randomUUID(), value: { ...note, note: 'Edited' } };
+  expect((await push(edit, token)).body.acked).toEqual([]);
+  await request(app).get('/api/visit-notes?patientId=' + patient.id).set(auth(otherToken)).expect(404);
+  const notes = await request(app).get('/api/visit-notes?patientId=' + patient.id).set(auth(token)).expect(200);
+  expect(notes.body.notes[0].note).toBe('Fictional visit note');
+  expect(await VisitNote.countDocuments()).toBe(1);
+  const audit = await request(app).get('/api/audit/verify/' + patient.id).set(auth(token)).expect(200);
+  expect(audit.body.valid).toBe(true);
+  await request(app).delete('/api/patients/' + patient.id).set(auth(token)).expect(204);
+  expect(await VisitNote.countDocuments()).toBe(0);
+});

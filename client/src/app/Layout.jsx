@@ -6,6 +6,7 @@ import { DemoBanner } from './DemoBanner.jsx';
 import { SyncChip } from './SyncChip.jsx';
 import { startSync } from '../sync/syncService.js';
 import { useTranslation } from 'react-i18next';
+import { VisitReminder } from '../features/visit/VisitReminder.jsx';
 import { ReminderRunner } from '../features/reminders/ReminderRunner.jsx';
 import { db } from '../db/db.js';
 import { APP_NAME } from '../../../shared/constants/app.js';
@@ -32,13 +33,14 @@ export function Layout() {
       {session?.user.role === 'patient' ? <nav className="patient-nav" aria-label="Patient navigation">
         <Link to="/today">{t('nav.today')}</Link><Link to="/medicines">{t('nav.medicines')}</Link><Link to="/scan">{t('nav.scan')}</Link>
         <Link to="/records">{t('nav.records')}</Link><Link to="/family">{t('nav.family')}</Link>
-        <Link to="/card">{t('nav.card')}</Link><Link to="/settings">{t('nav.settings')}</Link><span className="nav-disabled" aria-disabled="true">{t('nav.consult')} <small>{t('nav.later')}</small></span>
+        <Link to="/visits">Visits</Link><Link to="/card">{t('nav.card')}</Link><Link to="/settings">{t('nav.settings')}</Link>
       </nav> : session?.user.role === 'doctor' ? null : <nav><Link to="/patients">Patients</Link></nav>}
       <div className="flex items-center gap-3"><SyncChip link />{session && <span className="small">{session.user.role}</span>}<button className="button secondary" onClick={signOut}>{t('nav.signOut')}</button></div>
     </header>
     {session?.user.role === 'patient' && stalePatient === session.user.patientId && <aside className="card" role="status">
       <p>{t('common.stale')}</p><button className="button secondary" onClick={signOut}>{t('nav.signOut')}</button>
     </aside>}
+    {session?.user.role === 'patient' && <VisitReminder session={session} />}
     <main className="page"><Outlet /></main>
   </div>;
 }

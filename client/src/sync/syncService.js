@@ -57,6 +57,12 @@ function wireChange(change) {
 }
 
 async function pushChange(change) {
+  if (change.entity === 'note' && change.op === 'create') {
+    const result = await apiRequest('/sync/push', { method: 'POST', body: JSON.stringify({ changes: [wireChange(change)] }) });
+    if (!result.acked.includes(change.id)) throw new Error('Visit note was not acknowledged.');
+    await db.changes.update(change.id, { synced: true });
+    return;
+  }
   if (change.entity === 'prescription' && change.op === 'set' && change.field === 'status') {
     await apiRequest('/prescriptions/' + encodeURIComponent(change.recordId) + '/status', {
       method: 'PATCH', body: JSON.stringify({ ...change.value, baseVersion: change.baseVersion })
@@ -124,6 +130,17 @@ async function pullPatientData() {
     if (!(await hasPending('patient', patient.id))) await db.patients.put(timeline.patient);
     for (const record of timeline.prescriptions) {
       if (!(await hasPending('prescription', record.id))) await db.prescriptions.put(record);
+    }
+    if (session?.user.role !== 'doctor') {
+      const { appointments } = await apiRequest('/visit-appointments?patientId=' + encodeURIComponent(patient.id));
+      await db.transaction('rw', db.visit_appointments, async () => {
+        await db.visit_appointments.where('patientId').equals(patient.id).delete();
+        await db.visit_appointments.bulkPut(appointments);
+      });
+      const { notes } = await apiRequest('/visit-notes?patientId=' + encodeURIComponent(patient.id));
+      for (const note of notes) {
+        if (!(await hasPending('note', note.id))) await db.visit_notes.put(note);
+      }
     }
     for (const change of timeline.changes) {
       const local = await db.changes.get(change.id);

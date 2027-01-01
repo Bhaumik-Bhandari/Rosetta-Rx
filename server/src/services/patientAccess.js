@@ -8,7 +8,7 @@ export async function accessiblePatientIds(user) {
   if (user.role === 'patient') return Patient.distinct('id', { id: user.patientId || '__none__' });
   if (user.role === 'doctor') {
     const [appointments, shares] = await Promise.all([
-      Appointment.distinct('patientId', { doctorId: user.id }),
+      Appointment.distinct('patientId', { doctorId: user.id, samePhone: { $ne: true } }),
       Share.distinct('patientId', { doctorId: user.id })
     ]);
     return Patient.distinct('id', { id: { $in: [...new Set([...appointments, ...shares])] } });

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { authenticate } from '../middleware/auth.js';
 import { Change } from '../models/Change.js';
 import { Conflict } from '../models/Conflict.js';
+import { saveVisitNote, appendNoteChange } from '../services/visitNoteService.js';
 import { Patient } from '../models/Patient.js';
 import { accessiblePatientIds, mayManagePatient } from '../services/patientAccess.js';
 import { GENESIS_HASH, hashChange } from '../services/hashChain.js';
@@ -21,6 +22,20 @@ syncRouter.post('/sync/push', async (request, response, next) => {
     const conflicts = [];
     for (const change of changes) {
       if (!change?.id || !change.recordId || !change.field || !['set', 'create', 'delete'].includes(change.op)) continue;
+      if (change.entity === 'note') {
+        if (typeof change.value?.patientId !== 'string' || typeof change.recordId !== 'string') continue;
+        const patient = await Patient.findOne({ id: change.value?.patientId });
+        if (!mayManagePatient(request.user, patient) || !change.id || !change.deviceId ||
+            !Number.isInteger(change.lamport) || change.lamport < 1 ||
+            !Number.isInteger(change.baseVersion) || change.baseVersion !== 0 ||
+            !['urgent','normal','bulk'].includes(change.priority) || !Number.isFinite(Date.parse(change.ts))) continue;
+        if (await Change.exists({ id: change.id, patientId: patient.id, entity: 'note', recordId: change.recordId })) { acked.push(change.id); continue; }
+        const note = await saveVisitNote(change, request.user, patient);
+        if (!note) continue;
+        await appendNoteChange(change, request.user, patient);
+        acked.push(change.id);
+        continue;
+      }
       if (change.entity !== 'patient') continue;
       const patient = await Patient.findOne({ id: change.recordId });
       if (!mayManagePatient(request.user, patient)) continue;
@@ -57,7 +72,7 @@ syncRouter.get('/sync/pull', async (request, response, next) => {
   try {
     const since = Math.max(0, Number(request.query.since || 0));
     const ids = await accessiblePatientIds(request.user);
-    const changes = await Change.find({ patientId: { $in: ids }, cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
+    const changes = await Change.find({ patientId: { $in: ids }, ...(request.user.role === 'doctor' ? { entity: { $ne: 'note' } } : {}) , cursor: { $gt: since } }).sort({ cursor: 1 }).limit(500).lean();
     response.json({ changes, serverCursor: await Change.countDocuments({ patientId: { $in: await accessiblePatientIds(request.user) } }) });
   } catch (error) { next(error); }
 });

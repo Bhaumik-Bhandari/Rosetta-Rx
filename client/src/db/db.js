@@ -26,3 +26,5 @@ db.version(3).stores({
 }).upgrade(() => {
   // Additional family profiles are kept on this device.
 });
+// Confirmed visit notes are immutable. Lock state is stored in metadata.
+db.version(4).stores({ visit_notes: 'id, patientId, confirmedAt', visit_appointments: 'id, patientId, slotStart' });

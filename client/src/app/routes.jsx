@@ -1,4 +1,6 @@
 /** @file client/src/app/routes.jsx - Maps URLs to login, patient and role placeholder screens. @owner A @author A (written with ChatGPT during the foundation task) @explain Public login and protected screens share a role-aware route table. Patient navigation starts at Today and future screens remain clear placeholders. @dependsOn React Router, Layout, Guards, LoginPage, TodayPage and patient feature @usedBy client/src/App.jsx @contract DoseLog and shared client records @status real */
+import { VisitsPage } from '../features/visit/VisitsPage.jsx';
+import { LockedVisitPage } from '../features/visit/LockedVisitPage.jsx';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
 import { DoseHistoryPage } from '../features/timeline/DoseHistoryPage.jsx';
@@ -57,9 +59,11 @@ function PatientScanRedirect() {
 export function AppRoutes() {
   return <Routes>
     <Route path="/login" element={<LoginPage />} />
+    <Route path="/visit/locked" element={<LockedVisitPage />} />
     <Route element={<RequireAuth><Layout /></RequireAuth>}>
       <Route path="/patients" element={<PatientsPage />} />
       <Route path="/today" element={<TodayPage />} />
+      <Route path="/visits" element={<VisitsPage />} />
       <Route path="/scan" element={<PatientScanRedirect />} />
       <Route path="/medicines" element={<MedicinesPage />} />
       <Route path="/records" element={<RecordsPage />} />

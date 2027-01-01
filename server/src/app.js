@@ -10,6 +10,7 @@ import { syncRouter } from './routes/sync.js';
 import { conflictsRouter } from './routes/conflicts.js';
 import { auditRouter } from './routes/audit.js';
 import { demoRouter } from './routes/demo.js';
+import { visitsRouter } from './routes/visits.js';
 import { appointmentsRouter } from './routes/appointments.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { supervisorRouter } from './routes/supervisor.js';
@@ -31,6 +32,7 @@ export function createApp() {
   app.use('/api', conflictsRouter);
   app.use('/api', auditRouter);
   app.use('/api', demoRouter);
+  app.use('/api', visitsRouter);
   app.use('/api', appointmentsRouter);
   app.use('/api', notificationsRouter);
   app.use('/api', supervisorRouter);

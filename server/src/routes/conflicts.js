@@ -18,7 +18,7 @@ conflictsRouter.get('/conflicts', async (request, response, next) => {
       if (request.user.role === 'patient') patientIds = [request.user.patientId];
       if (request.user.role === 'doctor') {
         const [appointments, shares] = await Promise.all([
-          Appointment.find({ doctorId: request.user.id }).distinct('patientId'),
+          Appointment.find({ doctorId: request.user.id, samePhone: { $ne: true } }).distinct('patientId'),
           Share.find({ doctorId: request.user.id }).distinct('patientId'),
         ]);
         patientIds = [...new Set([...appointments, ...shares])];
@@ -35,7 +35,7 @@ conflictsRouter.post('/conflicts/:id/resolve', async (request, response, next) =
     if (!conflict) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Open conflict not found.' } });
     const patient = await Patient.findOne({ id: conflict.recordId });
     if (!patient) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Patient not found.' } });
-    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: patient.id, doctorId: request.user.id }) || await Share.exists({ patientId: patient.id, doctorId: request.user.id }));
+    const doctorAccess = request.user.role === 'doctor' && (await Appointment.exists({ patientId: patient.id, doctorId: request.user.id, samePhone: { $ne: true } }) || await Share.exists({ patientId: patient.id, doctorId: request.user.id }));
     const allowed = request.user.role === 'supervisor' || doctorAccess
       || (request.user.role === 'worker' && patient.createdBy === request.user.id)
       || (request.user.role === 'patient' && patient.id === request.user.patientId);
