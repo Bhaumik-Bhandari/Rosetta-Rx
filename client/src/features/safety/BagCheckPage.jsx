@@ -1,39 +1,48 @@
 /**
  * @file client/src/features/safety/BagCheckPage.jsx - Temporary offline medicine bag checker without modifying saved prescriptions.
- * @explain Lets patients add demo brands or unknown manual items into a temporary bag (persisted locally for pause/resume), asks before duplicating an identical box, and runs the offline safety engine to preview findings and unchecked items without saving.
- * @dependsOn db/repos/kb.js, engine/index.js, MedicineReport.jsx, react-i18next
+ * @explain Temporary bag, kept only in memory, checked against the active patient's saved medicines. Nothing is written to the database.
+ * @dependsOn bagCheck.js, bagCheckData.js, engine/search.js, react-i18next
  * @usedBy app/routes.jsx
- * @contract SafetyReport
  * @status real
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getSession } from '../../auth/session.js';
-import { getActivePatientId } from '../../db/repos/familyProfiles.js';
-import { getPatient } from '../../db/repos/patients.js';
-import { listDrugs, listInteractions } from '../../db/repos/kb.js';
-import { buildSafetyReport } from '../../engine/index.js';
 import { searchDrugs } from '../../engine/search.js';
-import { MedicineReport } from './MedicineReport.jsx';
+import { checkBag, makeBagItem } from './bagCheck.js';
+import { loadBagCheckData } from './bagCheckData.js';
 
-const BAG_KEY = 'rosetta_bag_check_v1';
+// Earlier builds stored one shared bag for every patient. Remove it.
+const OLD_BAG_KEY = 'rosetta_bag_check_v1';
+const emptyDose = { units: '', frequency: '', maxDoses: '' };
+const newId = () => `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
 
-function loadBag() {
-  try {
-    const raw = globalThis.localStorage?.getItem(BAG_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+function DoseFields({ value, onChange, t }) {
+  const set = (field) => (event) => onChange({ ...value, [field]: event.target.value });
+  return <>
+    <label>{t('bagCheck.units')}
+      <input type="number" min="0.001" step="any" value={value.units} onChange={set('units')} />
+    </label>
+    <label>{t('bagCheck.frequency')}
+      <select value={value.frequency} onChange={set('frequency')}>
+        <option value="">{t('bagCheck.notKnown')}</option>
+        {[1, 2, 3, 4].map((count) => <option key={count} value={String(count)}>{t('bagCheck.timesADay', { count })}</option>)}
+        <option value="sos">{t('bagCheck.asNeeded')}</option>
+      </select>
+    </label>
+    {value.frequency === 'sos' && <label>{t('bagCheck.maxDoses')}
+      <input type="number" min="1" step="1" value={value.maxDoses} onChange={set('maxDoses')} />
+    </label>}
+  </>;
 }
 
 export function BagCheckPage() {
   const { t } = useTranslation();
-  const [drugs, setDrugs] = useState([]);
-  const [interactions, setInteractions] = useState([]);
-  const [patient, setPatient] = useState(null);
-  const [bag, setBag] = useState(loadBag);
+  const [data, setData] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [bag, setBag] = useState([]);
+  const [knownDose, setKnownDose] = useState(emptyDose);
+  const [customDose, setCustomDose] = useState(emptyDose);
+  const drugs = data?.kb.drugs || [];
   const [query, setQuery] = useState('');
   const [selectedDrugId, setSelectedDrugId] = useState('');
   const [customName, setCustomName] = useState('');
@@ -41,22 +50,12 @@ export function BagCheckPage() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      const [drugRows, interactionRows, session] = await Promise.all([listDrugs(), listInteractions(), getSession()]);
-      const patientId = session ? await getActivePatientId(session) : null;
-      const pat = patientId ? await getPatient(patientId) : null;
-      if (!active) return;
-      setDrugs(drugRows);
-      setInteractions(interactionRows);
-      setPatient(pat || null);
-    }
-    load().catch(() => {});
+    try { globalThis.localStorage?.removeItem(OLD_BAG_KEY); } catch { /* Storage may be blocked. */ }
+    loadBagCheckData()
+      .then((loaded) => { if (active) setData(loaded); })
+      .catch(() => { if (active) setLoadFailed(true); });
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    try { globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(bag)); } catch {}
-  }, [bag]);
 
   const filteredDrugs = useMemo(
     () => (query.trim() ? searchDrugs(query, drugs) : drugs.slice(0, 25)), [drugs, query]);
@@ -70,42 +69,34 @@ export function BagCheckPage() {
     setBag((prev) => [...prev, entry]);
     setPendingDuplicate(null);
     setCustomName('');
+    setKnownDose(emptyDose);
+    setCustomDose(emptyDose);
   }
 
   function addSelectedDrug(event) {
     event.preventDefault();
     const drug = filteredDrugs.find((item) => item.drugId === selectedDrugId);
     if (!drug) return;
-    addEntry({
-      id: `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
-      rawText: drug.brand,
-      brandName: drug.brand,
-      resolvedDrugId: drug.drugId,
-      salts: drug.salts || [],
-      dose: { perTakeCount: 1, timesPerDay: 2, pattern: ['morning', 'night'], asNeeded: false },
-      readStatus: 'confirmed',
-    });
+    addEntry(makeBagItem({ id: newId(), drug, ...knownDose }));
   }
 
   function addUnknownItem(event) {
     event.preventDefault();
     const name = customName.trim();
     if (!name) return;
-    addEntry({
-      id: `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
-      rawText: name,
-      brandName: name,
-      salts: [],
-      dose: { perTakeCount: 1, timesPerDay: 1, pattern: ['morning'], asNeeded: false },
-      readStatus: 'confirmed',
-    });
+    addEntry(makeBagItem({ id: newId(), name, ...customDose }));
   }
 
-  const previewRecord = useMemo(() => ({ id: 'bag-preview', items: bag, status: 'draft' }), [bag]);
-  const report = useMemo(
-    () => (bag.length ? buildSafetyReport([previewRecord], patient || { allergies: [] }, { drugs, interactions }) : null),
-    [bag.length, previewRecord, patient, drugs, interactions],
+  // Without a patient and demo data no comparison is possible, so no result is shown.
+  const ready = Boolean(data?.patient && data.kb.drugs.length && data.kb.interactions.length);
+  const result = useMemo(
+    () => (ready && bag.length ? checkBag(data.patient, data.saved, bag, data.kb) : null),
+    [ready, bag, data],
   );
+  const everyItem = [...(data?.saved || []), ...bag];
+  const nameOf = (id) => everyItem.find((item) => item.id === id)?.brandName
+    || everyItem.find((item) => item.id === id)?.rawText || '';
+  const noteText = (key) => t('bagCheck.' + key.replace('check.', 'note_'));
 
   return <section className="workspace-stack">
     <header className="page-header">
@@ -129,6 +120,7 @@ export function BagCheckPage() {
             {filteredDrugs.map((drug) => <option key={drug.drugId} value={drug.drugId}>{drug.brand}</option>)}
           </select>
         </label>
+        <DoseFields value={knownDose} onChange={setKnownDose} t={t} />
         <button type="submit" className="button" disabled={!filteredDrugs.some((drug) => drug.drugId === selectedDrugId)}>{t('bagCheck.addBtn')}</button>
       </form>
 
@@ -138,6 +130,7 @@ export function BagCheckPage() {
           {t('bagCheck.customName')}
           <input type="text" value={customName} onChange={(event) => setCustomName(event.target.value)} placeholder={t('bagCheck.customPlaceholder')} />
         </label>
+        <DoseFields value={customDose} onChange={setCustomDose} t={t} />
         <p className="small">{t('bagCheck.customNote')}</p>
         <button type="submit" className="button secondary" disabled={!customName.trim()}>{t('bagCheck.addCustomBtn')}</button>
       </form>
@@ -173,6 +166,39 @@ export function BagCheckPage() {
       )}
     </section>
 
-    {report && <MedicineReport records={[previewRecord]} drugs={drugs} report={report} />}
+    {loadFailed && <p role="alert">{t('bagCheck.loadError')}</p>}
+    {data && !ready && <p role="alert">{t('bagCheck.cannotCompare')}</p>}
+
+    {result && <section className="surface-panel form-stack" aria-live="polite">
+      <h2>{t('bagCheck.warningsTitle')}</h2>
+      {!result.warnings.length && <p className="empty-note">{t('bagCheck.noWarnings')}</p>}
+      {result.warnings.map((warning, index) => (
+        <article className="finding-item level-soon" key={warning.type + index}>
+          <p><strong><span aria-hidden="true">! </span>{t('bagCheck.' + warning.messageKey.replace('check.', 'w_'), warning.values)}</strong></p>
+          <p className="small">{warning.medicineIds.map(nameOf).join(', ')}</p>
+          <p className="small">{t('bagCheck.whySource', { source: warning.source })} · {t('bagCheck.whyUnverified')}</p>
+        </article>
+      ))}
+
+      <h2>{t('bagCheck.uncheckedTitle')}</h2>
+      <ul className="hairline-list">
+        {result.notes.map((note, index) => (
+          <li key={index} className="hairline-row">
+            <div className="row-body">
+              {note.medicineId !== undefined && <strong>{nameOf(note.medicineId)}</strong>}
+              <span className="row-sub">{noteText(note.messageKey)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {!result.notes.length && <p className="empty-note">{t('bagCheck.noNotes')}</p>}
+    </section>}
+
+    {data?.patient && <section className="surface-panel form-stack">
+      <h2>{t('bagCheck.comparedWith', { count: data.saved.length })}</h2>
+      <ul className="hairline-list">
+        {data.saved.map((item) => <li key={item.id} className="hairline-row">{nameOf(item.id)}</li>)}
+      </ul>
+    </section>}
   </section>;
 }
