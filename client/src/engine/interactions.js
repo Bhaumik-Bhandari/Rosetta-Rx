@@ -29,11 +29,15 @@ export function findInteractions(items, kb) {
   return hits.sort((a, b) => Severity.indexOf(b.severity) - Severity.indexOf(a.severity));
 }
 
-export function findAllergyHits(items, patient) {
+export function findAllergyHits(items, patient, kb) {
   const allergies = [...new Set((patient?.allergies || []).map(normalizeIngredient).filter(Boolean))];
+  const classesOf = new Map((kb?.ingredients || []).map((row) =>
+    [normalizeIngredient(row.name), (row.classIds || []).map(normalizeIngredient)]));
   return (items || []).filter((item) => item && item.status !== 'stopped').flatMap((item) => {
     const names = new Set([item.brandName, ...(item.salts || []).map((salt) => salt.salt)]
       .map(normalizeIngredient).filter(Boolean));
+    for (const salt of item.salts || [])
+      for (const classId of classesOf.get(normalizeIngredient(salt.salt)) || []) names.add(classId);
     return allergies.filter((allergen) => names.has(allergen)).map((allergen) => ({ allergen, itemId: item.id }));
   });
 }

@@ -106,4 +106,31 @@ describe('runChecks', () => {
     expect(keys(result)).toContain('check.unknownAllergy');
     expect(result.coverage.a).toBe('partly_checked');
   });
+
+  const row = (name, classIds, extra = {}) => ({
+    id: name, name, classIds, source: 'FICTIONAL', reviewedBy: 'Fictional Reviewer', reviewedOn: '2027-01-01', ...extra
+  });
+  const withRows = (...ingredients) => ({ ...kb, ingredients });
+  const allergic = (text) => ({ ...adult, allergies: [text] });
+
+  it('matches a class allergy to its ingredient', () => {
+    const result = runChecks(allergic('TestClass'), [med('a')], withRows(row('TestDrugA', ['TestClass'])));
+    expect(types(result)).toEqual(['allergy']);
+    expect(keys(result)).not.toContain('check.unknownAllergy');
+  });
+
+  it('notes an unknown allergy when class data is loaded', () => {
+    const result = runChecks(allergic('Mystery'), [med('a')], withRows(row('TestDrugA', ['TestClass'])));
+    expect(keys(result)).toContain('check.unknownAllergy');
+  });
+
+  it('does not pass a class allergy when class data is missing or unreviewed', () => {
+    const other = row('TestDrugB', ['TestClass']);
+    for (const mine of [row('TestDrugA', []), row('TestDrugA', ['OtherClass'], { reviewedBy: undefined })]) {
+      const result = runChecks(allergic('TestClass'), [med('a')], withRows(mine, other));
+      expect(keys(result)).toContain('check.cannotCheckAllergy');
+      expect(result.coverage.a).toBe('partly_checked');
+    }
+  });
 });
+

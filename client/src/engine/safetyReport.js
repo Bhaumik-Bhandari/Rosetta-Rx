@@ -10,7 +10,7 @@ export function buildSafetyReport(prescriptions, patient, kb) {
     .filter((item) => item && item.status !== 'stopped');
   const duplicates = findDuplicates(items, patient, kb);
   const interactions = findInteractions(items, kb);
-  const allergyHits = findAllergyHits(items, patient);
+  const allergyHits = findAllergyHits(items, patient, kb);
   // Pending lines and as-needed doses cannot be scheduled as confirmed doses.
   const { schedule, unresolved } = buildSchedule(
     items.filter((item) => item.readStatus === 'confirmed' && !item.dose?.asNeeded), interactions);

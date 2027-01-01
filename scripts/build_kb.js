@@ -29,14 +29,14 @@ function parseRow(line) {
   return cells;
 }
 
-async function readRows(path) {
+async function readRows(path, demoOnly = true) {
   const lines = (await readFile(resolve(root, path), 'utf8')).trim().split(/\r?\n/);
   const headers = parseRow(lines.shift());
   return lines.filter(Boolean).map((line, index) => {
     const cells = parseRow(line);
     if (cells.length !== headers.length) throw new Error(`${path} row ${index + 2} has the wrong number of columns.`);
     const row = Object.fromEntries(headers.map((header, i) => [header, cells[i]]));
-    if (!row.source || row.verified !== 'false') throw new Error(`${path} row ${index + 2} must have a source and verified=false.`);
+    if (demoOnly && (!row.source || row.verified !== 'false')) throw new Error(`${path} row ${index + 2} must have a source and verified=false.`);
     return row;
   });
 }
@@ -53,8 +53,16 @@ const interactions = (await readRows('data/interactions.source.csv')).map((row) 
   if (!Severity.includes(row.severity)) throw new Error(`Unknown interaction severity: ${row.severity}`);
   return { a: row.saltA, b: row.saltB, severity: row.severity, mechanism: row.mechanism, ...(row.spacingHours ? { spacingHours: Number(row.spacingHours) } : {}), source: row.source, verified: false };
 });
+const ingredients = (await readRows('data/ingredients.source.csv', false)).map((row) => {
+  if (!row.id || !row.name || !row.source) throw new Error(`Ingredient ${row.id || row.name} needs id, name and source.`);
+  if (Boolean(row.reviewedBy) !== Boolean(row.reviewedOn)) throw new Error(`Ingredient ${row.id} needs both reviewedBy and reviewedOn, or neither.`);
+  return { id: row.id, name: row.name, classIds: row.classIds.split('|').filter(Boolean), source: row.source,
+    ...(row.reviewedBy ? { reviewedBy: row.reviewedBy, reviewedOn: row.reviewedOn } : {}) };
+});
 const output = resolve(root, 'client/public/data');
 await mkdir(output, { recursive: true });
 await writeFile(resolve(output, 'drugs.json'), `${JSON.stringify(drugs, null, 2)}\n`);
 await writeFile(resolve(output, 'interactions.json'), `${JSON.stringify(interactions, null, 2)}\n`);
+await writeFile(resolve(output, 'ingredients.json'), `${JSON.stringify(ingredients, null, 2)}\n`);
+console.log(`Built ${ingredients.length} ingredients.`);
 console.log(`Built ${drugs.length} demo drugs and ${interactions.length} demo interactions.`);

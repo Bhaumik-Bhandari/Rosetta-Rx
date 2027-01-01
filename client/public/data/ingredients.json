@@ -1,0 +1,62 @@
+[
+  {
+    "id": "paracetamol",
+    "name": "paracetamol",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "cetirizine",
+    "name": "cetirizine",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "ibuprofen",
+    "name": "ibuprofen",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "amoxicillin",
+    "name": "amoxicillin",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "aluminium-hydroxide",
+    "name": "aluminium hydroxide",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "ciprofloxacin",
+    "name": "ciprofloxacin",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "warfarin",
+    "name": "warfarin",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "aspirin",
+    "name": "aspirin",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "metformin",
+    "name": "metformin",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  },
+  {
+    "id": "omeprazole",
+    "name": "omeprazole",
+    "classIds": [],
+    "source": "DEMO ONLY - name from demo drug list"
+  }
+]

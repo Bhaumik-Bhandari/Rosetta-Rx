@@ -35,18 +35,26 @@ export function runChecks(patient, items, kb) {
       { a: hit.a, b: hit.b, severity: hit.severity }, hit.source);
   }
 
-  const allergyHits = findAllergyHits(list, patient);
+  const allergyHits = findAllergyHits(list, patient, kb);
   for (const hit of allergyHits) {
     warn('allergy', [hit.itemId], 'check.allergy', { allergen: hit.allergen }, 'patient-record');
   }
 
-  // Text that is neither a known ingredient nor a match cannot be checked.
+  const ingredients = new Map((kb?.ingredients || []).map((row) => [norm(row.name), row]));
+  const classIds = new Set([...ingredients.values()].flatMap((row) => (row.classIds || []).map(norm)));
+
+  // Text that is not a known ingredient, class or match cannot be checked.
   const known = new Set([
     ...[...drugs, ...list].flatMap((row) => (row.salts || []).map((s) => norm(s.salt))),
+    ...ingredients.keys(),
+    ...classIds,
     ...allergyHits.map((hit) => hit.allergen)
   ].filter(Boolean));
   const unknownAllergies = (patient?.allergies || []).map(norm).filter((name) => name && !known.has(name));
   if (unknownAllergies.length) note('check.unknownAllergy');
+  // A class allergy needs reviewed class data for every ingredient.
+  const hasClassAllergy = (patient?.allergies || []).map(norm)
+    .some((name) => classIds.has(name) && !ingredients.has(name));
 
   const age = patientAge(patient);
   if (age === null) note('check.limitsSkippedAgeUnknown');
@@ -81,6 +89,10 @@ export function runChecks(patient, items, kb) {
         note('check.noLimit', item.id);
       }
     }
+    if (hasClassAllergy && salts.some((s) => {
+      const row = ingredients.get(norm(s.salt));
+      return !row?.classIds?.length || !row.reviewedBy || !row.reviewedOn;
+    })) { partly.add(item.id); note('check.cannotCheckAllergy', item.id); }
     if (item.readStatus !== 'confirmed') { partly.add(item.id); note('check.unconfirmed', item.id); }
     const incompleteCheck = age === null || age < 18 || unknownAllergies.length > 0;
     coverage[item.id] = partly.has(item.id) || incompleteCheck ? 'partly_checked' : 'checked';

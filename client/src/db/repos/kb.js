@@ -8,7 +8,19 @@
  */
 import { db } from '../db.js';
 
+// Existing installs may lack ingredients. A failed load must not block the other data.
+async function loadIngredients() {
+  if (await db.kb_ingredients.count()) return;
+  try {
+    const response = await fetch('/data/ingredients.json');
+    if (response.ok) await db.kb_ingredients.bulkPut(await response.json());
+  } catch {
+    // Class allergies stay "cannot check" until a later load succeeds.
+  }
+}
+
 export async function loadKnowledgeBase() {
+  await loadIngredients();
   if ((await db.kb_drugs.count()) && (await db.kb_interactions.count())) return;
   const [drugResponse, interactionResponse] = await Promise.all([
     fetch('/data/drugs.json'), fetch('/data/interactions.json'),
@@ -21,5 +33,6 @@ export async function loadKnowledgeBase() {
   });
 }
 
+export function listIngredients() { return db.kb_ingredients.toArray(); }
 export function listDrugs() { return db.kb_drugs.toArray(); }
 export function listInteractions() { return db.kb_interactions.toArray(); }
