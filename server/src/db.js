@@ -17,6 +17,7 @@ export async function connectDatabase() {
     });
   } catch (error) {
     console.warn('[Rosetta Rx] Could not connect to MongoDB:', error?.message || error);
+    throw error;
   }
 }
 

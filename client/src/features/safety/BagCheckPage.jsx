@@ -14,25 +14,18 @@ import { getPatient } from '../../db/repos/patients.js';
 import { listDrugs, listInteractions } from '../../db/repos/kb.js';
 import { buildSafetyReport } from '../../engine/index.js';
 import { MedicineReport } from './MedicineReport.jsx';
-
-const BAG_KEY = 'rosetta_bag_check_v1';
-
-function loadBag() {
-  try {
-    const raw = globalThis.localStorage?.getItem(BAG_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+import { db } from '../../db/db.js';
+import { BagScanner } from './BagScanner.jsx';
+import { makeBagItem, sameBagProduct } from './bagCheck.js';
 
 export function BagCheckPage() {
   const { t } = useTranslation();
   const [drugs, setDrugs] = useState([]);
   const [interactions, setInteractions] = useState([]);
   const [patient, setPatient] = useState(null);
-  const [bag, setBag] = useState(loadBag);
+  const [bag, setBag] = useState([]);
+  const [bagKey, setBagKey] = useState('');
+  const [patientId, setPatientId] = useState('');
   const [query, setQuery] = useState('');
   const [selectedDrugId, setSelectedDrugId] = useState('');
   const [customName, setCustomName] = useState('');
@@ -44,7 +37,12 @@ export function BagCheckPage() {
       const [drugRows, interactionRows, session] = await Promise.all([listDrugs(), listInteractions(), getSession()]);
       const patientId = session ? await getActivePatientId(session) : null;
       const pat = patientId ? await getPatient(patientId) : null;
+      const key = session?.user?.id ? ['bagCheck', session.user.id, patientId || 'none'].join(':') : '';
+      const saved = key ? await db.meta.get(key) : null;
       if (!active) return;
+      setPatientId(pat?.id || '');
+      setBag(Array.isArray(saved?.value) ? saved.value : []);
+      setBagKey(key);
       setDrugs(drugRows);
       setInteractions(interactionRows);
       setPatient(pat || null);
@@ -55,8 +53,8 @@ export function BagCheckPage() {
   }, []);
 
   useEffect(() => {
-    try { globalThis.localStorage?.setItem(BAG_KEY, JSON.stringify(bag)); } catch {}
-  }, [bag]);
+    if (bagKey) db.meta.put({ key: bagKey, value: bag }).catch(() => {});
+  }, [bag, bagKey]);
 
   const filteredDrugs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -65,7 +63,8 @@ export function BagCheckPage() {
   }, [drugs, query]);
 
   function addEntry(entry, allowDuplicate = false) {
-    const match = bag.find((item) => item.brandName.toLowerCase() === entry.brandName.toLowerCase());
+    if (!bagKey) return;
+    const match = bag.find((item) => sameBagProduct(item, entry));
     if (match && !allowDuplicate) {
       setPendingDuplicate(entry);
       return;
@@ -77,31 +76,16 @@ export function BagCheckPage() {
 
   function addSelectedDrug(event) {
     event.preventDefault();
-    const drug = drugs.find((item) => item.drugId === selectedDrugId) || filteredDrugs[0];
+    const drug = filteredDrugs.find((item) => item.drugId === selectedDrugId);
     if (!drug) return;
-    addEntry({
-      id: `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
-      rawText: drug.brand,
-      brandName: drug.brand,
-      resolvedDrugId: drug.drugId,
-      salts: drug.salts || [],
-      dose: { perTakeCount: 1, timesPerDay: 2, pattern: ['morning', 'night'], asNeeded: false },
-      readStatus: 'confirmed',
-    });
+    addEntry(makeBagItem(drug.brand, drug));
   }
 
   function addUnknownItem(event) {
     event.preventDefault();
     const name = customName.trim();
     if (!name) return;
-    addEntry({
-      id: `bag-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
-      rawText: name,
-      brandName: name,
-      salts: [],
-      dose: { perTakeCount: 1, timesPerDay: 1, pattern: ['morning'], asNeeded: false },
-      readStatus: 'confirmed',
-    });
+    addEntry(makeBagItem(name));
   }
 
   const previewRecord = useMemo(() => ({ id: 'bag-preview', items: bag, status: 'draft' }), [bag]);
@@ -118,20 +102,24 @@ export function BagCheckPage() {
       </div>
     </header>
 
+    <BagScanner patientId={patientId} drugs={drugs} onAdd={addEntry} />
     <div className="split-panels">
       <form className="surface-panel form-stack" onSubmit={addSelectedDrug}>
         <h2>{t('bagCheck.addKnown')}</h2>
         <label>
           {t('bagCheck.search')}
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('bagCheck.searchPlaceholder')} />
+          <input type="search" value={query} onChange={(event) => {
+            setQuery(event.target.value); setSelectedDrugId('');
+          }} placeholder={t('bagCheck.searchPlaceholder')} />
         </label>
         <label>
           {t('bagCheck.chooseBrand')}
           <select value={selectedDrugId} onChange={(event) => setSelectedDrugId(event.target.value)}>
+            <option value="">Choose a product</option>
             {filteredDrugs.map((drug) => <option key={drug.drugId} value={drug.drugId}>{drug.brand}</option>)}
           </select>
         </label>
-        <button type="submit" className="button" disabled={!filteredDrugs.length}>{t('bagCheck.addBtn')}</button>
+        <button type="submit" className="button" disabled={!filteredDrugs.some((drug) => drug.drugId === selectedDrugId)}>{t('bagCheck.addBtn')}</button>
       </form>
 
       <form className="surface-panel form-stack" onSubmit={addUnknownItem}>

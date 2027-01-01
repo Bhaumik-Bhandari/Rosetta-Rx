@@ -11,13 +11,17 @@ export function newReviewLine() {
 }
 
 export async function prepareReviewLines(lines, parseLine) {
+  lines = Array.isArray(lines) ? lines.filter((line) => typeof line?.text === 'string').slice(0, 50) : [];
   if (!lines.length) return { lines: [newReviewLine()], empty: true, parseFailed: false };
   let parseFailed = false;
   const prepared = await Promise.all(lines.map(async (line) => {
     const draft = { ...newReviewLine(), text: line.text, confidence: line.confidence, frequency: line.text };
     try {
       const result = await parseLine(line.text);
-      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: result.candidates[0]?.drugId || '' };
+      const candidates = Array.isArray(result?.candidates) ? result.candidates.filter((candidate) =>
+        typeof candidate?.drugId === 'string' && typeof candidate.label === 'string' &&
+        Number.isFinite(candidate.score) && candidate.score >= 0 && candidate.score <= 1).slice(0, 3) : [];
+      return { ...draft, candidates, drugId: '' };
     } catch {
       parseFailed = true;
       return draft;

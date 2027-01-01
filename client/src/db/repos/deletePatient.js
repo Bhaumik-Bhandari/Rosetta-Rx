@@ -36,6 +36,8 @@ export async function removePatientLocally(patientId, userId, { remote = false }
         if (typeof window !== 'undefined') window.localStorage?.removeItem('rosetta-visit-locked');
       }
       await db.dose_logs.where('patientId').equals(patientId).delete();
+      await db.meta.filter((entry) => entry.key.startsWith('refill:' + patientId + ':') ||
+        (entry.key.startsWith('bagCheck:') && entry.key.endsWith(':' + patientId))).delete();
       await db.conflicts.filter((row) => row.recordId === patientId || row.patientId === patientId).delete();
       await db.changes.where('recordId').equals(patientId).delete();
       await db.patients.delete(patientId);

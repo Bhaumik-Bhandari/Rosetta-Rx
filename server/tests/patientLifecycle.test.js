@@ -67,6 +67,25 @@ import { Slot } from '../src/models/Slot.js';
 import { Appointment } from '../src/models/Appointment.js';
 import { VisitNote } from '../src/models/VisitNote.js';
 
+it('deletes linked data and prevents a stale device from restoring a deleted account', async () => {
+  const user = await User.create({ id: randomUUID(), email: 'linked@test.invalid', name: 'Linked',
+    role: 'patient', patientId: patient.id, passwordHash: await bcrypt.hash('demo1234', 4) });
+  const login = await request(app).post('/api/auth/login').send({ email: user.email, password: 'demo1234' }).expect(200);
+  await VisitNote.create({ id: randomUUID(), patientId: patient.id, note: 'Fictional note',
+    sharedConsentAt: new Date().toISOString(), confirmedAt: new Date().toISOString(), createdBy: user.id });
+  await request(app).delete('/api/privacy/account').set(auth(login.body.token))
+    .send({ confirm: 'DELETE', password: 'demo1234' }).expect(200);
+  expect(await Patient.exists({ id: patient.id })).toBeNull();
+  expect(await VisitNote.countDocuments({ patientId: patient.id })).toBe(0);
+  expect(await DeletedPatient.exists({ id: patient.id })).toBeTruthy();
+  await request(app).get('/api/patients').set(auth(login.body.token)).expect(401);
+  await request(app).post('/api/patients').set(auth(token)).send({
+    id: patient.id, name: 'Demo', dob: '1980-01-01', village: 'Example', allergies: [], conditions: []
+  }).expect(409);
+  const deleted = await request(app).get('/api/deleted-patients').set(auth(token)).expect(200);
+  expect(deleted.body.ids).toContain(patient.id);
+});
+
 it('books only available slots and rejects double booking', async () => {
   const doctor = await User.create({ id: randomUUID(), email: 'doctor@test.invalid', name: 'Demo Doctor',
     role: 'doctor', passwordHash: await bcrypt.hash('demo1234', 4) });

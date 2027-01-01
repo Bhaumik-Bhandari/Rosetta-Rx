@@ -10,18 +10,33 @@ import { apiRequest } from './apiClient.js';
 const baseUrl = (import.meta.env.VITE_AI_URL || '').replace(/\/$/, '');
 
 async function send(path, options) {
-  const response = await fetch(`${baseUrl}${path}`, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error?.message || 'The demo reader is unavailable.');
-  return body;
+  const controller = new globalThis.AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(`${baseUrl}${path}`, { ...options, signal: controller.signal });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error?.message || 'The demo reader is unavailable.');
+    return body;
+  } finally { clearTimeout(timeout); }
 }
 
-export function readPrescription(image, patientId) {
+export async function readPrescription(image, patientId) {
   const form = new FormData();
   form.append('patientId', patientId);
   form.append('consent', 'true');
   form.append('image', image);
-  return apiRequest('/read-photo', { method: 'POST', body: form });
+  const controller = new globalThis.AbortController();
+  const timeout = setTimeout(() => controller.abort(), 60000);
+  try {
+    const result = await apiRequest('/read-photo', { method: 'POST', body: form, signal: controller.signal });
+    if (!Array.isArray(result?.lines)) throw new Error('Invalid reader response.');
+    return { ...result, engine: typeof result.engine === 'string' ? result.engine : '',
+      comparison: Array.isArray(result.comparison) ? result.comparison.filter((entry) =>
+        typeof entry?.engine === 'string' && Number.isFinite(entry.score) && entry.score >= 0 && entry.score <= 1) : null,
+      lines: result.lines.slice(0, 50)
+      .filter((line) => typeof line?.text === 'string' && Number.isFinite(line.confidence))
+      .map((line) => ({ text: line.text.slice(0, 500), confidence: Math.max(0, Math.min(1, line.confidence)) })) };
+  } finally { clearTimeout(timeout); }
 }
 
 export function parsePrescription(text) {
