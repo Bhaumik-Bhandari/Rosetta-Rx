@@ -56,12 +56,12 @@ export function RecordsPage() {
   return <section className="form-stack">
     <h1>{t(id ? 'records.patientTitle' : 'records.title')}</h1>
     {error && <p role="alert">{t(error)}</p>}
-    <div className="flex flex-wrap gap-3">
+    <div className="action-row records-toolbar">
       <Link className="button secondary" to={'/patients/' + data.patientId + '/edit'}>{t('records.edit')}</Link>
       <button className="button secondary" disabled={busy} onClick={retry}>{t(busy ? 'records.syncing' : 'records.sync')}</button>
       <Link className="button secondary" to={'/conflicts?patientId=' + encodeURIComponent(data.patientId)}>{t('records.conflicts', { count: data.conflicts.length })}</Link>
+      <HistoryVerification key={data.patientId} patientId={data.patientId} />
     </div>
-    <HistoryVerification key={data.patientId} patientId={data.patientId} />
     {!data.records.length && <p className="card">{t('records.empty')}</p>}
     {data.records.map((record, index) => {
       const previous = data.records[index + 1];

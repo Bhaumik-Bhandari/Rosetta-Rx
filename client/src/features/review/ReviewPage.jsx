@@ -23,9 +23,10 @@ import { readPrescription, parsePrescription } from '../../services/aiClient.js'
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
 import { allowSaveRetry, beginSave } from '../capture/saveGuard.js';
 import { LineCrop } from './LineCrop.jsx';
+import { speakSchedule } from '../elderly/speech.js';
 
 export function ReviewPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(null);
@@ -216,7 +217,20 @@ export function ReviewPage() {
         <option value="active">Yes</option><option value="stopped">No</option><option value="unsure">Not sure</option>
       </select></label>
       <label><input type="checkbox" disabled={!valid(line)} checked={line.confirmed} onChange={(event) => update(index, { confirmed: event.target.checked })} /> {t('flow.confirmLine')}</label>
-      <button className="button secondary" onClick={() => setLines(lines.filter((_, i) => i !== index))}>{t('flow.removeLine')}</button>
+      <div className="action-row">
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            const drugLabel = drugs.find((d) => d.drugId === line.drugId)?.brand || line.text || '';
+            const spoken = [drugLabel, line.frequency].filter(Boolean).join(', ');
+            if (spoken) speakSchedule(spoken, i18n.resolvedLanguage || 'en', { allowFallback: true });
+          }}
+        >
+          {t('settings.listenLine')}
+        </button>
+        <button type="button" className="button secondary" onClick={() => setLines(lines.filter((_, i) => i !== index))}>{t('flow.removeLine')}</button>
+      </div>
     </div>)}
     <button className="button secondary" onClick={() => setLines([...lines, blankLine()])}>{t('flow.addManual')}</button>
     <button className="button" disabled={!draft || !lines.length || lines.some((line) => !line.confirmed || !valid(line))} onClick={save}>{t('flow.save')}</button>

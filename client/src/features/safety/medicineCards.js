@@ -38,7 +38,8 @@ export function medicineCards(records) {
     for (const [index, hit] of (report.interactions || []).entries()) {
       if (hit.severity === 'none') continue;
       const spacing = hit.severity === 'moderate' && Boolean(hit.spacingHours);
-      const text = spacing ? message('spacing', { a: hit.a, b: hit.b, hours: hit.spacingHours }) : message('interaction', hit);
+      const mechanism = hit.mechanism ? String(hit.mechanism).trim().replace(/([^.!?।])$/, '$1.') : '';
+      const text = spacing ? message('spacing', { a: hit.a, b: hit.b, hours: hit.spacingHours }) : message('interaction', { ...hit, mechanism });
       const detail = spacing
         ? `${hit.a} + ${hit.b} (${hit.severity}) — suggested spacing ${hit.spacingHours} hours.`
         : `${hit.a} + ${hit.b} (${hit.severity})${hit.mechanism ? `: ${hit.mechanism}` : ''}`;

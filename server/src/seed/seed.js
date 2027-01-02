@@ -50,7 +50,7 @@ export async function seedDemoData() {
   }
   await seedPatientScenarios(worker.id);
 
-  const firstPatient = await Patient.findOne().sort({ createdAt: 1 });
+  const firstPatient = await Patient.findOne({ name: 'Demo Patient One' }) || await Patient.findOne().sort({ createdAt: 1 });
   if (firstPatient) {
     await User.updateOne({ email: 'patient1@demo.test' }, { $set: { patientId: firstPatient.id } });
   }

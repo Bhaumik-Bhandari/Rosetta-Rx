@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { changeLanguage } from '../../i18n/index.js';
 import { LanguagePicker } from '../../i18n/LanguagePicker.jsx';
 import { getSession } from '../../auth/session.js';
 import { getActivePatientId } from '../../db/repos/familyProfiles.js';
@@ -18,7 +19,7 @@ import { PrivacyPanel } from './PrivacyPanel.jsx';
 import { getReminderPreference, setReminderPreference } from '../reminders/browserReminders.js';
 
 export function SettingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [role, setRole] = useState('');
   const [activePatientId, setActivePatientId] = useState('');
   const [activePatientName, setActivePatientName] = useState('');
@@ -121,7 +122,7 @@ export function SettingsPage() {
       <section className="surface-panel panel-fill">
         <h2>{t('settings.read')}</h2>
         <div className="panel-body">
-          <ReadScheduleControls />
+          <ReadScheduleControls showVoicePicker showLanguagePicker languageOverride={i18n.resolvedLanguage || 'en'} onLanguageChange={changeLanguage} />
         </div>
       </section>
     </div>

@@ -162,7 +162,7 @@ export function TodayPage() {
               </div>
               <time className="hero-dose-time tabular-nums">{view.next.scheduled.time}</time>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="action-row">
               <button className="button" onClick={() => saveAction(view.next, 'taken')}>{t('today.taken')}</button>
               <button className="button secondary" onClick={() => saveAction(view.next, 'pending')}>{t('today.later')}</button>
             </div>

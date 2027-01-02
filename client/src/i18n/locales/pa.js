@@ -330,7 +330,16 @@ export default {
     "readingNow": "ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
     "readSpeed": "ਪੜ੍ਹਨ ਦੀ ਰਫ਼ਤਾਰ",
     "speedSlow": "ਹੌਲੀ",
-    "speedNormal": "ਆਮ"
+    "speedNormal": "ਆਮ",
+    "speedClear": "ਤੇਜ਼",
+    "voiceChoice": "ਮਨਪਸੰਦ ਆਵਾਜ਼",
+    "voiceAuto": "ਸਭ ਤੋਂ ਵਧੀਆ ਉਪਲਬਧ ਆਵਾਜ਼ (ਆਪੇ)",
+    "testVoice": "ਆਵਾਜ਼ ਜਾਂਚੋ",
+    "voiceTestSample": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ। ਤੁਹਾਡੀਆਂ ਦਵਾਈਆਂ ਦੀ ਸਮਾਂ-ਸਾਰਣੀ ਇਸੇ ਆਵਾਜ਼ ਵਿੱਚ ਸੁਣਾਈ ਦੇਵੇਗੀ।",
+    "voiceFallback": "ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਇਸ ਭਾਸ਼ਾ ਦੀ ਸਿੱਧੀ ਆਵਾਜ਼ ਨਹੀਂ ਮਿਲੀ। {voice} ਨਾਲ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ।",
+    "readLanguage": "ਪੜ੍ਹਨ ਦੀ ਭਾਸ਼ਾ",
+    "readPrescription": "ਪਰਚਾ ਬੋਲ ਕੇ ਸੁਣੋ",
+    "listenLine": "ਇਹ ਲਾਈਨ ਸੁਣੋ"
   },
   "today": {
     "actions": "ਖੁਰਾਕ ਦੀਆਂ ਕਾਰਵਾਈਆਂ",

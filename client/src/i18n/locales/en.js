@@ -330,7 +330,16 @@ export default {
     "readingNow": "Reading aloud…",
     "readSpeed": "Reading speed",
     "speedSlow": "Slower",
-    "speedNormal": "Normal"
+    "speedNormal": "Normal",
+    "speedClear": "Brisk",
+    "voiceChoice": "Preferred voice",
+    "voiceAuto": "Best available voice (automatic)",
+    "testVoice": "Test voice",
+    "voiceTestSample": "Hello. This is how your prescription schedule will sound.",
+    "voiceFallback": "No exact voice for this language on this device. Reading with {voice}.",
+    "readLanguage": "Reading language",
+    "readPrescription": "Read prescription aloud",
+    "listenLine": "Listen to this line"
   },
   "today": {
     "actions": "Dose actions",
