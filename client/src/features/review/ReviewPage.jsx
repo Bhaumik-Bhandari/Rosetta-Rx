@@ -91,6 +91,7 @@ export function ReviewPage() {
           if (!memoryDraft) setLoadedId(id);
         }
       }
+      if (!cancelled) setLoadedId(id);
     }
     load().catch(() => setMessage('flow.draftError'));
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
@@ -124,6 +125,7 @@ export function ReviewPage() {
     } catch { setReaderFailed(true); setMessage('flow.readerMissing'); }
     finally { setRetrying(false); }
   }
+
   function update(index, fields) {
     setLines((current) => current.map((line, i) => i === index ? { ...line, ...fields, confirmed: fields.confirmed ?? false } : line));
   }
@@ -153,7 +155,7 @@ export function ReviewPage() {
           await saveImage(); await db.prescriptions.put(record);
         });
         removePhotoDraft(id);
-        await clearReviewDraft(id);
+        await clearReviewDraft(id).catch(() => {});
         navigate('/medicines');
         return;
       }
@@ -163,7 +165,7 @@ export function ReviewPage() {
         await saveImage(); await db.prescriptions.put(record); await db.changes.add(change);
       });
       removePhotoDraft(id);
-      await clearReviewDraft(id);
+      await clearReviewDraft(id).catch(() => {});
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
     } catch { setMessage('flow.saveError'); }
