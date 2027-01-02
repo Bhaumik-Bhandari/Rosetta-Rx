@@ -31,9 +31,8 @@ try {
 
 function Test-Port9379 {
   try {
-    $tcp = New-Object System.Net.Sockets.TcpClient
-    $tcp.Connect("127.0.0.1", 9379)
-    $tcp.Close()
+    $uri = "http://$($env:MEDGEMMA_HOST):$($env:MEDGEMMA_PORT)/v1/models"
+    $null = Invoke-RestMethod -Uri $uri -TimeoutSec 1
     return $true
   } catch {
     return $false
@@ -46,10 +45,10 @@ if (-not (Test-Port9379)) {
   if (Test-Path $litertConfig) {
     $serveArgs += @("--config", $litertConfig)
   }
-  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (8-thread CPU + non-thinking config)..."
+  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (CPU + non-thinking config)..."
   $litertProc = Start-Process -FilePath $litertExe -ArgumentList $serveArgs -PassThru -NoNewWindow
   $ready = $false
-  for ($i = 0; $i -lt 20; $i++) {
+  for ($i = 0; $i -lt 10; $i++) {
     if ($litertProc.HasExited) {
       Write-Error "litert-lm serve exited immediately with code $($litertProc.ExitCode)."
       exit 1
