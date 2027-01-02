@@ -13,7 +13,7 @@ import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { listDoseLogs } from '../../db/repos/doseLogs.js';
-import { listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { patientReport } from '../safety/patientReport.js';
 import { buildTodayView } from '../today/todaySchedule.js';
 import { speakSchedule, stopSpeech } from './speech.js';
@@ -21,11 +21,11 @@ import { speakSchedule, stopSpeech } from './speech.js';
 async function loadEntries() {
   const patientId = await getActivePatientId(await getSession());
   if (!patientId) return [];
-  const [patient, records, logs, drugs, interactions] = await Promise.all([
+  const [patient, records, logs, drugs, interactions, ingredients] = await Promise.all([
     getPatient(patientId), listPatientPrescriptions(patientId), listDoseLogs(patientId),
-    listDrugs(), listInteractions(),
+    listDrugs(), listInteractions(), listIngredients(),
   ]);
-  return buildTodayView(patientReport(records, patient, drugs, interactions).records, logs, new Date()).entries;
+  return buildTodayView(patientReport(records, patient, drugs, interactions, ingredients).records, logs, new Date()).entries;
 }
 
 export function ReadScheduleControls({ entries }) {

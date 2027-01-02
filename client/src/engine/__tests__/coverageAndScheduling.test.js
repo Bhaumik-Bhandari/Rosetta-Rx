@@ -21,7 +21,7 @@ const adult = { dob: '1980-01-01', allergies: [] };
 describe('coverage and scheduling', () => {
   it('reports repeated ingredients even when a total is incomplete', () => {
     const report = buildSafetyReport([{ items: [item('1'), item('2', 'TestDrugA', { dose: {} })] }], adult, kb);
-    expect(report.duplicates).toEqual([]);
+    expect(report.duplicates).toEqual([expect.objectContaining({ items: ['1', '2'], totalDailyMg: 50, incomplete: true, exceedsLimit: false })]);
     expect(report.unresolved.some((note) => note.reason.includes('Repeated ingredient'))).toBe(true);
     expect(report.needsReview).toBe(true);
   });

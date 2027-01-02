@@ -8,6 +8,8 @@
  */
 import { Slot } from '../../../../shared/constants/enums.js';
 import { message } from './messages.js';
+import i18n from '../../i18n/index.js';
+import { UNREVIEWED_DATA_REASON } from '../../engine/safetyReport.js';
 
 function cardLevel(severity, spacing = false) {
   if (severity === 'severe') return 'soon';
@@ -22,9 +24,9 @@ export function medicineCards(records) {
     const itemName = (id) => record.items?.find((item) => item.id === id)?.rawText || '';
     const result = [];
     for (const [index, hit] of (report.duplicates || []).entries()) {
-      const text = hit.limitMg !== undefined && hit.exceedsLimit ? message('limit', { salt: hit.salt, totalMg: hit.totalDailyMg, limitMg: hit.limitMg }) : message('repeated', { salt: hit.salt });
+      const text = hit.limitMg !== undefined && hit.exceedsLimit ? message(hit.incomplete ? 'limitAtLeast' : 'limit', { salt: hit.salt, totalMg: hit.totalDailyMg, limitMg: hit.limitMg }) : message('repeated', { salt: hit.salt });
       const detail = hit.limitMg !== undefined && hit.exceedsLimit
-        ? `${hit.salt}: ${hit.totalDailyMg} mg/day compared with demo limit ${hit.limitMg} mg/day.`
+        ? `${hit.salt}: ${hit.incomplete ? 'at least ' : ''}${hit.totalDailyMg} mg/day compared with demo limit ${hit.limitMg} mg/day.`
         : `More than one item shares ${hit.salt}.`;
       result.push({
         id: record.id + '-duplicate-' + index,
@@ -58,11 +60,13 @@ export function medicineCards(records) {
     for (const [index, hit] of (report.unresolved || []).entries()) {
       const rawText = itemName(hit.itemId);
       const key = hit.reason?.includes('spacing') ? 'scheduleReview' : 'unresolved';
+      const unreviewed = hit.reason === UNREVIEWED_DATA_REASON;
+      const reviewLabel = i18n.t('bagCheck.note_unreviewedData');
       result.push({
         id: record.id + '-unresolved-' + index,
         level: 'ask',
-        text: rawText ? message(key, { rawText }) : message('unknownLine'),
-        why: { kind: 'unresolved', detail: hit.reason || 'Line was not matched in the demo drug list.', source: 'Local parser / demo drug list' },
+        text: unreviewed ? reviewLabel : rawText ? message(key, { rawText }) : message('unknownLine'),
+        why: { kind: 'unresolved', detail: unreviewed ? reviewLabel : hit.reason || 'Line was not matched in the demo drug list.', source: 'Local parser / demo drug list' },
       });
     }
     return result;

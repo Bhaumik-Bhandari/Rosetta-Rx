@@ -12,7 +12,7 @@ import { getSession } from '../../auth/session.js';
 import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
-import { listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { patientReport } from '../safety/patientReport.js';
 import { medicineCards } from '../safety/medicineCards.js';
 import { enterDoctorMode, exitDoctorMode, getDoctorModeState, hasSelectedShare, isValidPin } from './doctorMode.js';
@@ -24,6 +24,7 @@ export function DoctorModePage() {
   const [records, setRecords] = useState([]);
   const [drugs, setDrugs] = useState([]);
   const [interactions, setInteractions] = useState([]);
+  const [ingredients, setIngredients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -51,11 +52,11 @@ export function DoctorModePage() {
         if (active) { setLoadError('Open a patient profile before starting Doctor mode.'); setLoading(false); }
         return;
       }
-      const [pat, rxList, drugRows, interactionRows] = await Promise.all([
+      const [pat, rxList, drugRows, interactionRows, ingredientRows] = await Promise.all([
         getPatient(targetId),
         listPatientPrescriptions(targetId),
         listDrugs(),
-        listInteractions(),
+        listInteractions(), listIngredients(),
       ]);
       if (!active) return;
       setPatientId(targetId);
@@ -63,6 +64,7 @@ export function DoctorModePage() {
       setRecords(rxList.filter((rx) => rx.status === 'confirmed'));
       setDrugs(drugRows);
       setInteractions(interactionRows);
+      setIngredients(ingredientRows);
       setLoading(false);
     }
     load().catch(() => {
@@ -72,8 +74,8 @@ export function DoctorModePage() {
   }, []);
 
   const view = useMemo(
-    () => (patient || records.length ? patientReport(records, patient, drugs, interactions) : { records: [], report: null }),
-    [records, patient, drugs, interactions],
+    () => (patient || records.length ? patientReport(records, patient, drugs, interactions, ingredients) : { records: [], report: null }),
+    [records, patient, drugs, interactions, ingredients],
   );
   const cards = useMemo(() => (view.records.length ? medicineCards(view.records) : []), [view]);
   const medicineLines = useMemo(

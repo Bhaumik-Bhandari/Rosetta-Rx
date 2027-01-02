@@ -20,7 +20,7 @@ import { listPatientPrescriptions, refreshPatientPrescriptions } from '../../db/
 import { listDoseLogs, saveDoseLog, removeDoseLog } from '../../db/repos/doseLogs.js';
 import { DoseActions } from './DoseActions.jsx';
 import { buildTodayView, doseStatus } from './todaySchedule.js';
-import { loadKnowledgeBase, listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { loadKnowledgeBase, listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { patientReport } from '../safety/patientReport.js';
 
 function doseAmount(item) {
@@ -40,7 +40,7 @@ export function TodayPage() {
   const [patient, setPatient] = useState(null);
   const [records, setRecords] = useState([]);
   const [logs, setLogs] = useState([]);
-  const [knowledge, setKnowledge] = useState({ drugs: [], interactions: [] });
+  const [knowledge, setKnowledge] = useState({ drugs: [], interactions: [], ingredients: [] });
   const [pendingCount, setPendingCount] = useState(0);
   const [lastSync, setLastSync] = useState('');
   const [error, setError] = useState('');
@@ -54,17 +54,17 @@ export function TodayPage() {
       const currentPatient = await getPatient(await getActivePatientId(session));
       setPatient(currentPatient || null);
       if (!currentPatient) return;
-      const [savedRecords, savedLogs, pending, drugs, interactions, syncMeta] = await Promise.all([
+      const [savedRecords, savedLogs, pending, drugs, interactions, ingredients, syncMeta] = await Promise.all([
         listPatientPrescriptions(currentPatient.id),
         listDoseLogs(currentPatient.id),
         db.changes.filter((change) => change.userId === session.user.id && !change.synced).count(),
-        listDrugs(), listInteractions(), db.meta.get('lastSync:' + session.user.id),
+        listDrugs(), listInteractions(), listIngredients(), db.meta.get('lastSync:' + session.user.id),
       ]);
       setRecords(savedRecords);
       setLogs(savedLogs);
       setPendingCount(pending);
       setLastSync(syncMeta?.value || '');
-      setKnowledge({ drugs, interactions });
+      setKnowledge({ drugs, interactions, ingredients });
       setError('');
     } catch {
       setError(t('today.loadError'));
@@ -92,7 +92,7 @@ export function TodayPage() {
     return () => { active = false; window.clearInterval(timer); window.removeEventListener('online', reconnect); window.removeEventListener('rosetta-sync', synced); };
   }, [refresh]);
 
-  const combined = useMemo(() => patientReport(records, patient, knowledge.drugs, knowledge.interactions), [records, patient, knowledge]);
+  const combined = useMemo(() => patientReport(records, patient, knowledge.drugs, knowledge.interactions, knowledge.ingredients), [records, patient, knowledge]);
   const view = useMemo(() => buildTodayView(combined.records, logs, now), [combined, logs, now]);
   async function saveAction(entry, status) {
     try {

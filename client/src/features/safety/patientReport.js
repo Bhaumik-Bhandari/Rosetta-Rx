@@ -8,12 +8,12 @@
  */
 import { buildSafetyReport } from '../../engine/index.js';
 
-export function patientReport(records, patient, drugs, interactions) {
+export function patientReport(records, patient, drugs, interactions, ingredients = []) {
   const confirmed = records.filter((record) => record.status === 'confirmed');
   if (!patient || !drugs.length || !interactions.length || !confirmed.length) {
     return { records: confirmed, report: null };
   }
-  const report = buildSafetyReport(confirmed, patient, { drugs, interactions });
+  const report = buildSafetyReport(confirmed, patient, { drugs, interactions, ingredients });
   const displayRecords = confirmed.map((record) => {
     const itemIds = new Set((record.items || []).map((item) => item.id));
     return { ...record, safety: { ...record.safety, schedule: report.schedule.filter((entry) => itemIds.has(entry.itemId)) } };

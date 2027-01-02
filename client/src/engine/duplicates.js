@@ -39,7 +39,12 @@ export function ingredientTotals(items, patient, kb) {
       else entry.total += amount;
       if (age !== null && age >= 18 && drug) {
         const limit = Object.entries(drug.maxDailyMgBySalt || {}).find(([name]) => normalizeIngredient(name) === key)?.[1];
-        if (positiveNumber(limit)) entry.limit = entry.limit === undefined ? limit : Math.min(entry.limit, limit);
+        if (positiveNumber(limit)) {
+          if (entry.limit === undefined || limit < entry.limit) {
+            entry.limit = limit;
+            entry.limitUnreviewed = drug.verified !== true;
+          } else if (limit === entry.limit && drug.verified === true) entry.limitUnreviewed = false;
+        }
       }
       totals.set(key, entry);
     }
@@ -47,15 +52,15 @@ export function ingredientTotals(items, patient, kb) {
   return [...totals.values()];
 }
 
-// The schema requires a numeric total. Incomplete totals are reported through
-// unresolved notes in buildSafetyReport, so a partial sum is never displayed.
+// When a dose is missing, totalDailyMg holds only the known part (a minimum)
+// and the entry is marked incomplete. A duplicate must never be hidden.
 export function findDuplicates(items, patient, kb) {
   return ingredientTotals(items, patient, kb)
-    .filter((entry) => !entry.incomplete)
-    .map(({ salt, items: ids, total, limit }) => ({
+    .map(({ salt, items: ids, total, limit, incomplete }) => ({
       salt, items: ids, totalDailyMg: total,
       ...(limit === undefined ? {} : { limitMg: limit }),
-      exceedsLimit: limit !== undefined && total > limit
+      exceedsLimit: limit !== undefined && total > limit,
+      ...(incomplete ? { incomplete: true } : {})
     }))
     .filter((entry) => entry.items.length > 1 || entry.exceedsLimit);
 }

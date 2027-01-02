@@ -28,3 +28,5 @@ db.version(3).stores({
 });
 // Confirmed visit notes are immutable. Lock state is stored in metadata.
 db.version(4).stores({ visit_notes: 'id, patientId, confirmedAt', visit_appointments: 'id, patientId, slotStart' });
+// Ingredient classes for allergy checks.
+db.version(5).stores({ kb_ingredients: 'id, name' });

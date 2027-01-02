@@ -33,3 +33,7 @@
 |---|---|---|---|---|
 | *(pending)* | | | | Not approved |
 | *(pending)* | | | | Not approved |
+
+## User-reported review
+
+On 2 January 2027, the project contributor reported that Dr Vidhi reviewed the ingredients, products, interactions, daily limits and warning wording. This records the contributor's report. Written sign-off and the exact reviewed source versions have not been supplied here. Demo-source rows remain unverified until their source references are resolved.
