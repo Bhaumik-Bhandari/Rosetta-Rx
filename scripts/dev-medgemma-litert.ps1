@@ -1,4 +1,4 @@
-# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 with GPU + non-thinking speed config and launches Rosetta Rx.
+# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 with stable CPU + non-thinking config and launches Rosetta Rx.
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -39,16 +39,21 @@ try {
   $portOpen = $false
 }
 
-$litertProc = $null
+$watchdogJob = $null
 if (-not $portOpen) {
-  $serveArgs = @("serve", "--host", "127.0.0.1", "--port", "9379")
-  if (Test-Path $litertConfig) {
-    $serveArgs += @("--config", $litertConfig)
-    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 with fast GPU/non-thinking config..."
-  } else {
-    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379..."
-  }
-  $litertProc = Start-Process -FilePath $litertExe -ArgumentList $serveArgs -PassThru -NoNewWindow
+  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (stable 8-thread CPU + non-thinking config, auto-restart enabled)..."
+  $watchdogJob = Start-Job -ScriptBlock {
+    param($exe, $cfg)
+    $argsList = @("serve", "--host", "127.0.0.1", "--port", "9379")
+    if (Test-Path $cfg) {
+      $argsList += @("--config", $cfg)
+    }
+    while ($true) {
+      $p = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru -NoNewWindow
+      $p.WaitForExit()
+      Start-Sleep -Seconds 1
+    }
+  } -ArgumentList $litertExe, $litertConfig
   Start-Sleep -Seconds 2
 } else {
   Write-Host "Reusing running LiteRT-LM server on 127.0.0.1:9379."
@@ -59,7 +64,9 @@ try {
   npm run dev:full
 } finally {
   Pop-Location
-  if ($litertProc -and -not $litertProc.HasExited) {
-    Stop-Process -Id $litertProc.Id -Force -ErrorAction SilentlyContinue
+  if ($watchdogJob) {
+    Stop-Job -Job $watchdogJob -ErrorAction SilentlyContinue
+    Remove-Job -Job $watchdogJob -Force -ErrorAction SilentlyContinue
+    Get-Process -Name "litert-lm" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   }
 }
