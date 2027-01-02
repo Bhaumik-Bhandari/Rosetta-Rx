@@ -169,9 +169,29 @@ def extraction_to_ocr_response(extraction: MedGemmaExtraction, model: str) -> di
     }
 
 
-def build_chat_payload(image_bytes: bytes, mime_type: str, model: str) -> dict[str, Any]:
+def _prepare_image_bytes(image_bytes: bytes, mime_type: str, max_side: int = 1280) -> tuple[bytes, str]:
     safe_mime = mime_type if mime_type in {"image/jpeg", "image/png", "image/webp"} else "image/png"
-    b64_image = base64.b64encode(image_bytes).decode("ascii")
+    try:
+        import io
+        from PIL import Image, ImageOps
+
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            img = ImageOps.exif_transpose(img)
+            width, height = img.size
+            if max(width, height) > max_side:
+                scale = max_side / float(max(width, height))
+                img = img.resize((max(1, round(width * scale)), max(1, round(height * scale))), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.convert("RGB").save(buf, format="JPEG", quality=88)
+                return buf.getvalue(), "image/jpeg"
+    except Exception:
+        pass
+    return image_bytes, safe_mime
+
+
+def build_chat_payload(image_bytes: bytes, mime_type: str, model: str) -> dict[str, Any]:
+    prepared_bytes, safe_mime = _prepare_image_bytes(image_bytes, mime_type)
+    b64_image = base64.b64encode(prepared_bytes).decode("ascii")
     # Per MedGemma 2 best practices, place image content BEFORE text in multimodal user messages.
     return {
         "model": model,
