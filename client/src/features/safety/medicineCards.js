@@ -8,6 +8,8 @@
  */
 import { Slot } from '../../../../shared/constants/enums.js';
 import { message } from './messages.js';
+import i18n from '../../i18n/index.js';
+import { UNREVIEWED_DATA_REASON } from '../../engine/safetyReport.js';
 
 function cardLevel(severity, spacing = false) {
   if (severity === 'severe') return 'soon';
@@ -58,11 +60,13 @@ export function medicineCards(records) {
     for (const [index, hit] of (report.unresolved || []).entries()) {
       const rawText = itemName(hit.itemId);
       const key = hit.reason?.includes('spacing') ? 'scheduleReview' : 'unresolved';
+      const unreviewed = hit.reason === UNREVIEWED_DATA_REASON;
+      const reviewLabel = i18n.t('bagCheck.note_unreviewedData');
       result.push({
         id: record.id + '-unresolved-' + index,
         level: 'ask',
-        text: rawText ? message(key, { rawText }) : message('unknownLine'),
-        why: { kind: 'unresolved', detail: hit.reason || 'Line was not matched in the demo drug list.', source: 'Local parser / demo drug list' },
+        text: unreviewed ? reviewLabel : rawText ? message(key, { rawText }) : message('unknownLine'),
+        why: { kind: 'unresolved', detail: unreviewed ? reviewLabel : hit.reason || 'Line was not matched in the demo drug list.', source: 'Local parser / demo drug list' },
       });
     }
     return result;

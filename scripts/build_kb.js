@@ -84,9 +84,13 @@ const interactions = (await readRows('data/interactions.source.csv')).map((row) 
 const ingredients = (await readRows('data/ingredients.source.csv', false)).map((row) => {
   if (!row.id || !row.name || !row.source) throw new Error(`Ingredient ${row.id || row.name} needs id, name and source.`);
   if (Boolean(row.reviewedBy) !== Boolean(row.reviewedOn)) throw new Error(`Ingredient ${row.id} needs both reviewedBy and reviewedOn, or neither.`);
+  if (row.reviewedOn && !isDate(row.reviewedOn)) throw new Error(`Ingredient ${row.id} reviewedOn must be YYYY-MM-DD.`);
   return { id: row.id, name: row.name, classIds: row.classIds.split('|').filter(Boolean), source: row.source,
     ...(row.reviewedBy ? { reviewedBy: row.reviewedBy, reviewedOn: row.reviewedOn } : {}) };
 });
+if (new Set(ingredients.map((row) => row.id)).size !== ingredients.length ||
+    new Set(ingredients.map((row) => row.name.trim().toLowerCase())).size !== ingredients.length)
+  throw new Error('Duplicate ingredient id or name.');
 const known = new Set(ingredients.map((row) => row.name.toLowerCase()));
 for (const name of [...drugs.flatMap((d) => d.salts.map((x) => x.salt)), ...interactions.flatMap((i) => [i.a, i.b])]) {
   if (!known.has(name.toLowerCase())) throw new Error(`"${name}" is missing from ingredients.source.csv.`);

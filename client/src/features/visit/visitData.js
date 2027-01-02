@@ -3,17 +3,18 @@ import { nextDeviceClock } from '../../db/repos/meta.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
-import { listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { buildSafetyReport } from '../../engine/index.js';
 import { validVisitNote } from '../../../../shared/visit/validateNote.js';
 
 export async function loadVisitData(patientId) {
-  const [patient, records, drugs, interactions] = await Promise.all([
-    getPatient(patientId), listPatientPrescriptions(patientId), listDrugs(), listInteractions(),
+  const [patient, records, drugs, interactions, ingredients] = await Promise.all([
+    getPatient(patientId), listPatientPrescriptions(patientId), listDrugs(), listInteractions(), listIngredients(),
   ]);
   const items = records.filter((r) => r.status === 'confirmed').flatMap((r) =>
     (r.items || []).filter((i) => i.status !== 'stopped').map((i) => ({ ...i, recordId: r.id })));
-  return { patient, items, drugs, interactions, report: buildSafetyReport([{ items }], patient, { drugs, interactions }) };
+  return { patient, items, drugs, interactions, ingredients,
+    report: buildSafetyReport([{ items }], patient, { drugs, interactions, ingredients }) };
 }
 
 export function proposedItems(items, changes) {

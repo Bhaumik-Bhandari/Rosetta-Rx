@@ -2,6 +2,15 @@
 import { Severity } from '../../../shared/constants/enums.js';
 import { normalizeIngredient } from './duplicates.js';
 
+export function isUnreviewedInteraction(hit, kb) {
+  const a = normalizeIngredient(hit.a), b = normalizeIngredient(hit.b);
+  return !(kb?.interactions || []).some((row) => {
+    const x = normalizeIngredient(row.a), y = normalizeIngredient(row.b);
+    return row.verified === true && row.source === hit.source && row.severity === hit.severity &&
+      ((a === x && b === y) || (a === y && b === x));
+  });
+}
+
 export function findInteractions(items, kb) {
   const hits = [];
   const seen = new Set();

@@ -13,7 +13,7 @@ import { getPatient } from '../../db/repos/patients.js';
 import { getActivePatientId } from '../../db/repos/familyProfiles.js';
 import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { listDoseLogs } from '../../db/repos/doseLogs.js';
-import { listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { patientReport } from '../safety/patientReport.js';
 import { buildTodayView } from '../today/todaySchedule.js';
 import { inAppReminderEntries, notifyDueEntries } from './browserReminders.js';
@@ -28,12 +28,12 @@ export function ReminderRunner({ session }) {
     async function check() {
       const patientId = await getActivePatientId(session);
       if (!patientId) return;
-      const [patient, records, logs, drugs, interactions] = await Promise.all([
+      const [patient, records, logs, drugs, interactions, ingredients] = await Promise.all([
         getPatient(patientId), listPatientPrescriptions(patientId), listDoseLogs(patientId),
-        listDrugs(), listInteractions(),
+        listDrugs(), listInteractions(), listIngredients(),
       ]);
       if (!active || !patient) return;
-      const report = patientReport(records, patient, drugs, interactions);
+      const report = patientReport(records, patient, drugs, interactions, ingredients);
       const now = new Date();
       const view = buildTodayView(report.records, logs, now);
       setReminders(inAppReminderEntries(view.entries, now).map((entry) => ({

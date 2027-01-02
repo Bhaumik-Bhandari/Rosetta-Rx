@@ -2,61 +2,410 @@
   {
     "id": "paracetamol",
     "name": "paracetamol",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "analgesic",
+      "antipyretic"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "cetirizine",
     "name": "cetirizine",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "h1-antihistamine"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "ibuprofen",
     "name": "ibuprofen",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "nsaid"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "amoxicillin",
     "name": "amoxicillin",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "penicillin-antibacterial",
+      "beta-lactam-antibacterial"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "aluminium-hydroxide",
     "name": "aluminium hydroxide",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "antacid"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "ciprofloxacin",
     "name": "ciprofloxacin",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "fluoroquinolone-antibacterial"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "warfarin",
     "name": "warfarin",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "vitamin-k-antagonist",
+      "anticoagulant"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "aspirin",
     "name": "aspirin",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "nsaid",
+      "antiplatelet"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "metformin",
     "name": "metformin",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "biguanide"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   },
   {
     "id": "omeprazole",
     "name": "omeprazole",
-    "classIds": [],
-    "source": "DEMO ONLY - name from demo drug list"
+    "classIds": [
+      "proton-pump-inhibitor"
+    ],
+    "source": "DEMO ONLY - name from demo drug list",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "atorvastatin",
+    "name": "atorvastatin",
+    "classIds": [
+      "hmg-coa-reductase-inhibitor",
+      "statin"
+    ],
+    "source": "US NIH DailyMed - LIPITOR (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3c08a6d-f986-4efc-9f96-3f0e652704dc; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "amlodipine",
+    "name": "amlodipine",
+    "classIds": [
+      "calcium-channel-blocker"
+    ],
+    "source": "US NIH DailyMed - NORVASC (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abd6a2ca-40c2-485c-bc53-db1c652505ed; updated 2019-01-15)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "lisinopril",
+    "name": "lisinopril",
+    "classIds": [
+      "ace-inhibitor"
+    ],
+    "source": "US NIH DailyMed - ZESTRIL (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8; updated 2025-01-02)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "losartan",
+    "name": "losartan",
+    "classIds": [
+      "angiotensin-ii-receptor-blocker"
+    ],
+    "source": "US NIH DailyMed - COZAAR (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "hydrochlorothiazide",
+    "name": "hydrochlorothiazide",
+    "classIds": [
+      "thiazide-diuretic"
+    ],
+    "source": "US NIH DailyMed - HYZAAR (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4116ccde-2e23-45f4-b12f-6337df877744; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "metoprolol",
+    "name": "metoprolol",
+    "classIds": [
+      "beta-adrenergic-blocker"
+    ],
+    "source": "US NIH DailyMed - LOPRESSOR (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0283bc9d-6998-493a-824a-d4c85f704111; updated 2023-09-14)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "clopidogrel",
+    "name": "clopidogrel",
+    "classIds": [
+      "p2y12-platelet-inhibitor",
+      "antiplatelet"
+    ],
+    "source": "US NIH DailyMed - PLAVIX (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227; updated 2025-05-30)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "furosemide",
+    "name": "furosemide",
+    "classIds": [
+      "loop-diuretic"
+    ],
+    "source": "US NIH DailyMed - LASIX (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "simvastatin",
+    "name": "simvastatin",
+    "classIds": [
+      "hmg-coa-reductase-inhibitor",
+      "statin"
+    ],
+    "source": "US NIH DailyMed - ZOCOR (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9; updated 2025-03-28)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "glimepiride",
+    "name": "glimepiride",
+    "classIds": [
+      "sulfonylurea"
+    ],
+    "source": "US NIH DailyMed - AMARYL (https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=222b630b-7e09-43b4-9894-3d87f10add91; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "sitagliptin",
+    "name": "sitagliptin",
+    "classIds": [
+      "dpp-4-inhibitor"
+    ],
+    "source": "US NIH DailyMed - JANUMET (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d19c7ed0-ad5c-426e-b2df-722508f97d67; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "levothyroxine",
+    "name": "levothyroxine",
+    "classIds": [
+      "thyroid-hormone"
+    ],
+    "source": "US NIH DailyMed - SYNTHROID (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5be7ee95-a27e-409d-881f-927f42074033; updated 2012-03-21)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "azithromycin",
+    "name": "azithromycin",
+    "classIds": [
+      "macrolide-antibacterial"
+    ],
+    "source": "US NIH DailyMed - ZITHROMAX (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ddecd25-dc32-a2af-e063-6294a90a526d; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "clavulanic-acid",
+    "name": "clavulanic acid",
+    "classIds": [
+      "beta-lactamase-inhibitor"
+    ],
+    "source": "US NIH DailyMed - AUGMENTIN (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=174cc098-fe49-4f1a-87e2-601c7573f0db; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "doxycycline",
+    "name": "doxycycline",
+    "classIds": [
+      "tetracycline-antibacterial"
+    ],
+    "source": "US NIH DailyMed - DOXYCYCLINE HYCLATE (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f234f419-42da-4a6d-82c6-92106cd77c67; updated 2025-09-19)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "metronidazole",
+    "name": "metronidazole",
+    "classIds": [
+      "nitroimidazole-antibacterial"
+    ],
+    "source": "US NIH DailyMed - FLAGYL (https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=b2e88cb4-df83-96bf-e053-2a95a90a2471; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "pantoprazole",
+    "name": "pantoprazole",
+    "classIds": [
+      "proton-pump-inhibitor"
+    ],
+    "source": "US NIH DailyMed - PROTONIX (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72f82e7c-fdfb-4d54-8161-944ba00b700e; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "famotidine",
+    "name": "famotidine",
+    "classIds": [
+      "h2-receptor-antagonist",
+      "acid-reducer"
+    ],
+    "source": "US NIH DailyMed - PEPCID AC (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=54f4086f-e443-4e7e-8c7e-94e152e1c256; updated 2026-12-11)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "ondansetron",
+    "name": "ondansetron",
+    "classIds": [
+      "5-ht3-receptor-antagonist",
+      "antiemetic"
+    ],
+    "source": "US NIH DailyMed - ONDANSETRON ODT (https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=1eb89f6e-6e01-5812-e054-00144ff88e88; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "loratadine",
+    "name": "loratadine",
+    "classIds": [
+      "h1-antihistamine"
+    ],
+    "source": "US NIH DailyMed - CLARITIN (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=acf2d393-53d7-062f-e053-2995a90a0d60; updated 2026-12-14)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "montelukast",
+    "name": "montelukast",
+    "classIds": [
+      "leukotriene-receptor-antagonist"
+    ],
+    "source": "US NIH DailyMed - SINGULAIR (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=482dcc92-b47f-4ea6-854a-f5ac2aea7842; updated 2021-06-01)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "pseudoephedrine",
+    "name": "pseudoephedrine",
+    "classIds": [
+      "nasal-decongestant"
+    ],
+    "source": "US NIH DailyMed - SUDAFED SINUS CONGESTION (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c05d7e27-6821-468f-b27d-9c0b02a07b0f; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "guaifenesin",
+    "name": "guaifenesin",
+    "classIds": [
+      "expectorant"
+    ],
+    "source": "US NIH DailyMed - MUCINEX DM (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70987d06-d206-445f-bd0d-5e1345b8465c; updated 2026-06-15)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "dextromethorphan",
+    "name": "dextromethorphan",
+    "classIds": [
+      "cough-suppressant"
+    ],
+    "source": "US NIH DailyMed - MUCINEX DM (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70987d06-d206-445f-bd0d-5e1345b8465c; updated 2026-06-15)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "naproxen-sodium",
+    "name": "naproxen sodium",
+    "classIds": [
+      "nsaid"
+    ],
+    "source": "US NIH DailyMed - ALEVE (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00ef5b30-71d0-4cb4-84a3-48c67d1cea2a; Version 19, updated 2025-12-04)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "diclofenac",
+    "name": "diclofenac",
+    "classIds": [
+      "nsaid"
+    ],
+    "source": "US NIH DailyMed - DICLOFENAC SODIUM (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3487033c-7c62-4034-8718-73a7c49b26a0; updated 2025-05-09)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "sertraline",
+    "name": "sertraline",
+    "classIds": [
+      "ssri"
+    ],
+    "source": "US NIH DailyMed - ZOLOFT (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7; updated 2023-08-08)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "fluconazole",
+    "name": "fluconazole",
+    "classIds": [
+      "triazole-antifungal"
+    ],
+    "source": "US NIH DailyMed - DIFLUCAN (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f694c617-3383-416c-91b6-b94fda371204; updated 2026-04-02)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "calcium-carbonate",
+    "name": "calcium carbonate",
+    "classIds": [
+      "antacid"
+    ],
+    "source": "US NIH DailyMed - TUMS CHEWY BITES EXTRA STRENGTH 750 (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72ac000c-90f7-42e2-88a6-740de114a954; version/date to verify on label page)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "id": "ferrous-sulfate",
+    "name": "ferrous sulfate",
+    "classIds": [
+      "iron-supplement"
+    ],
+    "source": "US NIH DailyMed - FERROUS SULFATE 325 MG (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fd7f23de-2774-4749-873f-64df08106623; updated 2021-03-27)",
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   }
 ]

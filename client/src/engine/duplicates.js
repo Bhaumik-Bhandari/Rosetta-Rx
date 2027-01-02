@@ -39,7 +39,12 @@ export function ingredientTotals(items, patient, kb) {
       else entry.total += amount;
       if (age !== null && age >= 18 && drug) {
         const limit = Object.entries(drug.maxDailyMgBySalt || {}).find(([name]) => normalizeIngredient(name) === key)?.[1];
-        if (positiveNumber(limit)) entry.limit = entry.limit === undefined ? limit : Math.min(entry.limit, limit);
+        if (positiveNumber(limit)) {
+          if (entry.limit === undefined || limit < entry.limit) {
+            entry.limit = limit;
+            entry.limitUnreviewed = drug.verified !== true;
+          } else if (limit === entry.limit && drug.verified === true) entry.limitUnreviewed = false;
+        }
       }
       totals.set(key, entry);
     }

@@ -1,6 +1,6 @@
 /** Spec section 5: one check for a patient's whole medicine list. Pure and offline; saves nothing. */
 import { ingredientTotals, patientAge, positiveNumber, normalizeIngredient as norm } from './duplicates.js';
-import { findInteractions, findAllergyHits } from './interactions.js';
+import { findInteractions, findAllergyHits, isUnreviewedInteraction } from './interactions.js';
 
 const APP_RULE = 'app-rule';
 
@@ -17,6 +17,13 @@ export function runChecks(patient, items, kb) {
   const note = (messageKey, medicineId) => {
     notes.push(medicineId === undefined ? { messageKey } : { medicineId, messageKey });
   };
+  const markUnreviewed = (ids) => {
+    for (const id of ids) {
+      partly.add(id);
+      if (!notes.some((n) => n.medicineId === id && n.messageKey === 'check.unreviewedData'))
+        note('check.unreviewedData', id);
+    }
+  };
 
   for (const entry of ingredientTotals(list, patient, kb)) {
     const values = { ingredient: entry.salt, totalMg: entry.total, ...(entry.incomplete ? { incomplete: 'yes' } : {}) };
@@ -27,12 +34,14 @@ export function runChecks(patient, items, kb) {
         .some(([name, limit]) => norm(name) === entry.salt && limit === entry.limit));
       warn('daily_limit', entry.items, entry.incomplete ? 'check.dailyLimitAtLeast' : 'check.dailyLimit',
         { ...values, limitMg: entry.limit }, row?.source || APP_RULE);
+      if (entry.limitUnreviewed) markUnreviewed(entry.items);
     }
   }
 
   for (const hit of findInteractions(list, kb)) {
     warn('interaction', hit.itemIds, 'check.interaction',
       { a: hit.a, b: hit.b, severity: hit.severity }, hit.source);
+    if (isUnreviewedInteraction(hit, kb)) markUnreviewed(hit.itemIds);
   }
 
   const allergyHits = findAllergyHits(list, patient, kb);
@@ -82,7 +91,7 @@ export function runChecks(patient, items, kb) {
       const sameAsProduct = salts.length === productSalts.length && salts.every((s) => productSalts
         .some((p) => norm(p.salt) === norm(s.salt) && p.strengthMg === s.strengthMg));
       if (!sameAsProduct) { partly.add(item.id); note('check.differsFromProduct', item.id); }
-      if (drug.verified !== true) { partly.add(item.id); note('check.unreviewedData', item.id); }
+      if (drug.verified !== true) markUnreviewed([item.id]);
       if (age !== null && age >= 18 && salts.some((s) => !Object.entries(drug.maxDailyMgBySalt || {})
         .some(([name, limit]) => norm(name) === norm(s.salt) && positiveNumber(limit)))) {
         partly.add(item.id);

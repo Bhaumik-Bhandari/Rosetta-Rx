@@ -2,6 +2,25 @@ import { db } from '../../db/db.js';
 import { nextDeviceClock } from '../../db/repos/meta.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { buildSafetyReport } from '../../engine/index.js';
+import { Severity } from '../../../../shared/constants/enums.js';
+
+// Keep schedule rows scoped to the record while retaining findings involving
+// its medicines from the complete patient list.
+function reportForRecord(report, record) {
+  const ids = new Set((record.items || []).map((item) => item.id));
+  const duplicates = report.duplicates.filter((hit) => hit.items.some((id) => ids.has(id)));
+  const interactions = report.interactions.filter((hit) => hit.itemIds.some((id) => ids.has(id)));
+  const allergyHits = report.allergyHits.filter((hit) => ids.has(hit.itemId));
+  const unresolved = report.unresolved.filter((hit) => ids.has(hit.itemId));
+  const schedule = report.schedule.filter((hit) => ids.has(hit.itemId));
+  let overallSeverity = interactions.reduce((highest, hit) =>
+    Severity.indexOf(hit.severity) > Severity.indexOf(highest) ? hit.severity : highest, 'none');
+  if (allergyHits.length || duplicates.some((hit) => hit.exceedsLimit)) overallSeverity = 'severe';
+  const needsReview = Boolean(unresolved.length || allergyHits.length || duplicates.length ||
+    ['moderate', 'severe'].includes(overallSeverity));
+  return { generatedAt: report.generatedAt, duplicates, interactions, allergyHits, schedule,
+    unresolved, overallSeverity, needsReview };
+}
 
 export async function decideVisitChange(note, index, accepted, patient, kb, userId) {
   const local = await isLocalFamilyProfile(patient.id);
@@ -15,6 +34,15 @@ export async function decideVisitChange(note, index, accepted, patient, kb, user
     if (Object.hasOwn(decisions, index)) return;
     const change = saved.changes[index];
     const records = await db.prescriptions.where('patientId').equals(patient.id).toArray();
+    const currentItems = records.filter((record) => record.status === 'confirmed')
+      .flatMap((record) => record.items || []);
+    const proposedItems = currentItems.filter((item) =>
+      !(['stop', 'change'].includes(change.action) && item.id === change.medicineId));
+    if (accepted && ['add', 'change'].includes(change.action)) {
+      if (!change.medicine) throw new Error('Visit medicine unavailable.');
+      proposedItems.push({ ...change.medicine, status: 'active', readStatus: 'confirmed' });
+    }
+    const combinedReport = accepted ? buildSafetyReport([{ items: proposedItems }], patient, kb) : null;
     const queue = async (recordId, field, value, op, baseVersion, deviceClock) => {
       if (local) return;
       await db.changes.add({ id: crypto.randomUUID(), entity: 'prescription', recordId, field, value, op,
@@ -27,7 +55,7 @@ export async function decideVisitChange(note, index, accepted, patient, kb, user
       const baseVersion = record.version;
       record.items = record.items.map((i) => i.id === item.id ? { ...i, status: 'stopped' } : i);
       record.version++;
-      record.safety = buildSafetyReport([record], patient, kb);
+      record.safety = reportForRecord(combinedReport, record);
       await db.prescriptions.put(record);
       const pending = await db.changes.where('recordId').equals(record.id)
         .filter((c) => !c.synced && c.entity === 'prescription' && c.op === 'create').first();
@@ -39,7 +67,7 @@ export async function decideVisitChange(note, index, accepted, patient, kb, user
       if (records.some((r) => r.items?.some((i) => i.id === item.id))) throw new Error('Medicine already exists.');
       const record = { id: crypto.randomUUID(), patientId: patient.id, source: 'manual', items: [item],
         status: 'confirmed', createdBy: userId, createdAt: new Date().toISOString(), version: 1 };
-      record.safety = buildSafetyReport([record], patient, kb);
+      record.safety = reportForRecord(combinedReport, record);
       await db.prescriptions.add(record);
       await queue(record.id, '*', record, 'create', 0, secondClock);
     }

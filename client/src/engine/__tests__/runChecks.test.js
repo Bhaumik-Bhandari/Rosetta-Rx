@@ -16,6 +16,17 @@ const types = (result) => result.warnings.map((w) => w.type);
 const keys = (result) => result.notes.map((n) => n.messageKey);
 
 describe('runChecks', () => {
+  it('labels an unreviewed interaction without hiding the finding', () => {
+    const other = drug('other', { salts: [{ salt: 'TestDrugB', strengthMg: 1 }], maxDailyMgBySalt: { TestDrugB: 100 } });
+    const data = { drugs: [...kb.drugs, other], interactions: [
+      { a: 'TestDrugA', b: 'TestDrugB', severity: 'severe', source: 'FICTIONAL', verified: false },
+    ] };
+    const result = runChecks(adult, [med('a'), med('b', { resolvedDrugId: 'other', salts: other.salts })], data);
+    expect(types(result)).toContain('interaction');
+    expect(result.notes).toContainEqual({ medicineId: 'a', messageKey: 'check.unreviewedData' });
+    expect(result.coverage).toMatchObject({ a: 'partly_checked', b: 'partly_checked' });
+  });
+
   it('warns when two brands share an ingredient', () => {
     const result = runChecks(adult, [med('a'), med('b', { resolvedDrugId: 'two' })], kb);
     expect(types(result)).toEqual(['duplicate']);
@@ -96,7 +107,7 @@ describe('runChecks', () => {
 
   it('does not change its inputs', () => {
     const input = { patient: adult, items: [med('a'), med('b')], kb };
-    const before = structuredClone(input);
+    const before = globalThis.structuredClone(input);
     runChecks(input.patient, input.items, input.kb);
     expect(input).toEqual(before);
   });

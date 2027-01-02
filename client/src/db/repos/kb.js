@@ -28,7 +28,8 @@ export async function loadKnowledgeBase() {
       await db.kb_ingredients.bulkAdd(ingredients);
     });
   } catch (error) {
-    if ((await db.kb_drugs.count()) && (await db.kb_interactions.count())) return;
+    if ((await db.kb_drugs.count()) && (await db.kb_interactions.count()) &&
+        (await db.kb_ingredients.count())) return;
     throw error;
   }
 }

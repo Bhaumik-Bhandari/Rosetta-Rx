@@ -187,5 +187,630 @@
     "maxDailyMgBySalt": {},
     "source": "DEMO ONLY - illustrative",
     "verified": false
+  },
+  {
+    "drugId": "us-dm-001",
+    "brand": "Lipitor 20 mg",
+    "aliases": [
+      "lipitor",
+      "atorvastatin calcium"
+    ],
+    "salts": [
+      {
+        "salt": "atorvastatin",
+        "strengthMg": 20
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3c08a6d-f986-4efc-9f96-3f0e652704dc; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-002",
+    "brand": "Norvasc 5 mg",
+    "aliases": [
+      "norvasc",
+      "amlodipine besylate"
+    ],
+    "salts": [
+      {
+        "salt": "amlodipine",
+        "strengthMg": 5
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "amlodipine": 10
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abd6a2ca-40c2-485c-bc53-db1c652505ed; updated 2019-01-15)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-003",
+    "brand": "Zestril 10 mg",
+    "aliases": [
+      "zestril",
+      "lisinopril"
+    ],
+    "salts": [
+      {
+        "salt": "lisinopril",
+        "strengthMg": 10
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8; updated 2025-01-02)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-004",
+    "brand": "Cozaar 50 mg",
+    "aliases": [
+      "cozaar",
+      "losartan potassium"
+    ],
+    "salts": [
+      {
+        "salt": "losartan",
+        "strengthMg": 50
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "losartan": 100
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-005",
+    "brand": "Hyzaar 50/12.5 mg",
+    "aliases": [
+      "hyzaar",
+      "losartan hydrochlorothiazide"
+    ],
+    "salts": [
+      {
+        "salt": "losartan",
+        "strengthMg": 50
+      },
+      {
+        "salt": "hydrochlorothiazide",
+        "strengthMg": 12.5
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "losartan": 100,
+      "hydrochlorothiazide": 25
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4116ccde-2e23-45f4-b12f-6337df877744; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-006",
+    "brand": "Lopressor 50 mg",
+    "aliases": [
+      "lopressor",
+      "metoprolol tartrate"
+    ],
+    "salts": [
+      {
+        "salt": "metoprolol",
+        "strengthMg": 50
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0283bc9d-6998-493a-824a-d4c85f704111; updated 2023-09-14)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-007",
+    "brand": "Plavix 75 mg",
+    "aliases": [
+      "plavix",
+      "clopidogrel bisulfate"
+    ],
+    "salts": [
+      {
+        "salt": "clopidogrel",
+        "strengthMg": 75
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227; updated 2025-05-30)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-008",
+    "brand": "Lasix 40 mg",
+    "aliases": [
+      "lasix",
+      "furosemide"
+    ],
+    "salts": [
+      {
+        "salt": "furosemide",
+        "strengthMg": 40
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-009",
+    "brand": "Zocor 20 mg",
+    "aliases": [
+      "zocor",
+      "simvastatin"
+    ],
+    "salts": [
+      {
+        "salt": "simvastatin",
+        "strengthMg": 20
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "simvastatin": 40
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9; updated 2025-03-28)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-010",
+    "brand": "Amaryl 2 mg",
+    "aliases": [
+      "amaryl",
+      "glimepiride"
+    ],
+    "salts": [
+      {
+        "salt": "glimepiride",
+        "strengthMg": 2
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "glimepiride": 8
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=222b630b-7e09-43b4-9894-3d87f10add91; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-011",
+    "brand": "Janumet 50/500 mg",
+    "aliases": [
+      "janumet",
+      "sitagliptin metformin"
+    ],
+    "salts": [
+      {
+        "salt": "sitagliptin",
+        "strengthMg": 50
+      },
+      {
+        "salt": "metformin",
+        "strengthMg": 500
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "sitagliptin": 100,
+      "metformin": 2000
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d19c7ed0-ad5c-426e-b2df-722508f97d67; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-012",
+    "brand": "Synthroid 50 mcg",
+    "aliases": [
+      "synthroid",
+      "levothyroxine sodium"
+    ],
+    "salts": [
+      {
+        "salt": "levothyroxine",
+        "strengthMg": 0.05
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5be7ee95-a27e-409d-881f-927f42074033; updated 2012-03-21)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-013",
+    "brand": "Zithromax 250 mg",
+    "aliases": [
+      "zithromax",
+      "azithromycin"
+    ],
+    "salts": [
+      {
+        "salt": "azithromycin",
+        "strengthMg": 250
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3ddecd25-dc32-a2af-e063-6294a90a526d; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-014",
+    "brand": "Augmentin 500/125 mg",
+    "aliases": [
+      "augmentin",
+      "amoxicillin clavulanate",
+      "co-amoxiclav"
+    ],
+    "salts": [
+      {
+        "salt": "amoxicillin",
+        "strengthMg": 500
+      },
+      {
+        "salt": "clavulanic acid",
+        "strengthMg": 125
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=174cc098-fe49-4f1a-87e2-601c7573f0db; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-015",
+    "brand": "Doxycycline Hyclate 100 mg",
+    "aliases": [
+      "doxycycline hyclate"
+    ],
+    "salts": [
+      {
+        "salt": "doxycycline",
+        "strengthMg": 100
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f234f419-42da-4a6d-82c6-92106cd77c67; updated 2025-09-19)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-016",
+    "brand": "Flagyl 500 mg",
+    "aliases": [
+      "flagyl",
+      "metronidazole"
+    ],
+    "salts": [
+      {
+        "salt": "metronidazole",
+        "strengthMg": 500
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=b2e88cb4-df83-96bf-e053-2a95a90a2471; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-017",
+    "brand": "Protonix 40 mg",
+    "aliases": [
+      "protonix",
+      "pantoprazole sodium"
+    ],
+    "salts": [
+      {
+        "salt": "pantoprazole",
+        "strengthMg": 40
+      }
+    ],
+    "form": "delayed-release tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72f82e7c-fdfb-4d54-8161-944ba00b700e; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-018",
+    "brand": "Pepcid AC Original Strength 10 mg",
+    "aliases": [
+      "pepcid ac",
+      "famotidine"
+    ],
+    "salts": [
+      {
+        "salt": "famotidine",
+        "strengthMg": 10
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "famotidine": 20
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=54f4086f-e443-4e7e-8c7e-94e152e1c256; updated 2026-12-11)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-019",
+    "brand": "Ondansetron ODT 4 mg",
+    "aliases": [
+      "zofran",
+      "ondansetron"
+    ],
+    "salts": [
+      {
+        "salt": "ondansetron",
+        "strengthMg": 4
+      }
+    ],
+    "form": "orally disintegrating tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=1eb89f6e-6e01-5812-e054-00144ff88e88; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-020",
+    "brand": "Claritin 10 mg",
+    "aliases": [
+      "claritin",
+      "loratadine"
+    ],
+    "salts": [
+      {
+        "salt": "loratadine",
+        "strengthMg": 10
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "loratadine": 10
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=acf2d393-53d7-062f-e053-2995a90a0d60; updated 2026-12-14)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-021",
+    "brand": "Singulair 10 mg",
+    "aliases": [
+      "singulair",
+      "montelukast sodium"
+    ],
+    "salts": [
+      {
+        "salt": "montelukast",
+        "strengthMg": 10
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=482dcc92-b47f-4ea6-854a-f5ac2aea7842; updated 2021-06-01)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-022",
+    "brand": "Sudafed Sinus Congestion 30 mg",
+    "aliases": [
+      "sudafed",
+      "pseudoephedrine hcl"
+    ],
+    "salts": [
+      {
+        "salt": "pseudoephedrine",
+        "strengthMg": 30
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "pseudoephedrine": 240
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c05d7e27-6821-468f-b27d-9c0b02a07b0f; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-023",
+    "brand": "Mucinex DM 600/30 mg",
+    "aliases": [
+      "mucinex dm",
+      "guaifenesin dextromethorphan"
+    ],
+    "salts": [
+      {
+        "salt": "guaifenesin",
+        "strengthMg": 600
+      },
+      {
+        "salt": "dextromethorphan",
+        "strengthMg": 30
+      }
+    ],
+    "form": "extended-release tablet",
+    "maxDailyMgBySalt": {
+      "guaifenesin": 2400,
+      "dextromethorphan": 120
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=70987d06-d206-445f-bd0d-5e1345b8465c; updated 2026-06-15)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-024",
+    "brand": "Aleve 220 mg",
+    "aliases": [
+      "aleve",
+      "naproxen sodium"
+    ],
+    "salts": [
+      {
+        "salt": "naproxen sodium",
+        "strengthMg": 220
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "naproxen sodium": 660
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=00ef5b30-71d0-4cb4-84a3-48c67d1cea2a; Version 19, updated 2025-12-04)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-025",
+    "brand": "Diclofenac Sodium 50 mg",
+    "aliases": [
+      "diclofenac sodium",
+      "voltaren"
+    ],
+    "salts": [
+      {
+        "salt": "diclofenac",
+        "strengthMg": 50
+      }
+    ],
+    "form": "delayed-release tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3487033c-7c62-4034-8718-73a7c49b26a0; updated 2025-05-09)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-026",
+    "brand": "Zoloft 50 mg",
+    "aliases": [
+      "zoloft",
+      "sertraline hcl"
+    ],
+    "salts": [
+      {
+        "salt": "sertraline",
+        "strengthMg": 50
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {
+      "sertraline": 200
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7; updated 2023-08-08)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-027",
+    "brand": "Diflucan 150 mg",
+    "aliases": [
+      "diflucan",
+      "fluconazole"
+    ],
+    "salts": [
+      {
+        "salt": "fluconazole",
+        "strengthMg": 150
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f694c617-3383-416c-91b6-b94fda371204; updated 2026-04-02)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-028",
+    "brand": "Tums Chewy Bites Extra Strength 750 mg",
+    "aliases": [
+      "tums",
+      "calcium carbonate"
+    ],
+    "salts": [
+      {
+        "salt": "calcium carbonate",
+        "strengthMg": 750
+      }
+    ],
+    "form": "chewable tablet",
+    "maxDailyMgBySalt": {
+      "calcium carbonate": 4500
+    },
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=72ac000c-90f7-42e2-88a6-740de114a954; version/date to verify on label page)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "drugId": "us-dm-029",
+    "brand": "Ferrous Sulfate 325 mg",
+    "aliases": [
+      "ferrous sulfate",
+      "iron supplement"
+    ],
+    "salts": [
+      {
+        "salt": "ferrous sulfate",
+        "strengthMg": 325
+      }
+    ],
+    "form": "tablet",
+    "maxDailyMgBySalt": {},
+    "source": "US NIH DailyMed (https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fd7f23de-2774-4749-873f-64df08106623; updated 2021-03-27)",
+    "verified": true,
+    "reviewedBy": "Dr Vidhi",
+    "reviewedOn": "2027-01-02"
   }
 ]

@@ -18,6 +18,18 @@ const drugs = read('../../../../public/data/drugs.json');
 const interactions = read('../../../../public/data/interactions.json');
 
 describe('four demo patient cases', () => {
+  it('passes ingredient classes to the combined patient report', () => {
+    const patient = { dob: '1980-01-01', allergies: ['TestClass'] };
+    const drug = { drugId: 'test', brand: 'TestBrand', verified: true,
+      salts: [{ salt: 'TestDrugA', strengthMg: 1 }], maxDailyMgBySalt: { TestDrugA: 100 } };
+    const item = { id: 'item', resolvedDrugId: 'test', salts: drug.salts, status: 'active',
+      readStatus: 'confirmed', dose: { perTakeCount: 1, timesPerDay: 1 } };
+    const ingredients = [{ name: 'TestDrugA', classIds: ['TestClass'] }];
+    const view = patientReport([{ id: 'rx', status: 'confirmed', items: [item] }], patient,
+      [drug], [{ a: 'OtherA', b: 'OtherB' }], ingredients);
+    expect(view.report.allergyHits).toEqual([{ allergen: 'testclass', itemId: 'item' }]);
+  });
+
   it('shows the requested findings and schedules from the existing engine', () => {
     const expected = [['soon'], ['soon'], ['soon'], ['space']];
     scenarios.forEach((scenario, index) => {

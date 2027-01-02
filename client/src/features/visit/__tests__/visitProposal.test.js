@@ -77,4 +77,20 @@ describe('visit proposal', () => {
     expect(await stored()).toEqual(before);
     expect(network).not.toHaveBeenCalled();
   });
+
+  it('records findings across separate prescriptions when a change is accepted', async () => {
+    const otherPatient = { ...patient, id: 'cross-record-patient' };
+    const proposed = { ...note, id: 'cross-record-note', patientId: otherPatient.id,
+      changes: [{ action: 'add', medicine: med('cross-new') }] };
+    await db.family_profiles.put({ ...otherPatient, ownerId: 'owner' });
+    await db.prescriptions.put({ id: 'cross-rx', patientId: otherPatient.id, status: 'confirmed',
+      version: 1, items: [med('cross-old')] });
+    await saveConfirmedVisit(proposed, 'owner');
+    await decideVisitChange(proposed, 0, true, otherPatient, kb, 'owner');
+    const records = await db.prescriptions.where('patientId').equals(otherPatient.id).toArray();
+    const added = records.find((record) => record.items.some((item) => item.id === 'cross-new'));
+    expect(added.safety.duplicates[0]).toMatchObject({ totalDailyMg: 120, exceedsLimit: true });
+    expect(added.safety.duplicates[0].items).toEqual(expect.arrayContaining(['cross-old', 'cross-new']));
+    expect(added.safety.schedule.every((entry) => entry.itemId === 'cross-new')).toBe(true);
+  });
 });

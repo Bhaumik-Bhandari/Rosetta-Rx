@@ -1,8 +1,10 @@
 /** Compose the existing demo report contract without inventing missing data. */
 import { Severity } from '../../../shared/constants/enums.js';
 import { findDuplicates, ingredientTotals, patientAge, positiveNumber, normalizeIngredient } from './duplicates.js';
-import { findInteractions, findAllergyHits } from './interactions.js';
+import { findInteractions, findAllergyHits, isUnreviewedInteraction } from './interactions.js';
 import { buildSchedule } from './scheduler.js';
+
+export const UNREVIEWED_DATA_REASON = 'Medicine or interaction data has not been reviewed.';
 
 export function buildSafetyReport(prescriptions, patient, kb) {
   const items = (Array.isArray(prescriptions) ? prescriptions : [])
@@ -17,6 +19,10 @@ export function buildSafetyReport(prescriptions, patient, kb) {
   const add = (itemId, reason) => {
     if (!unresolved.some((entry) => entry.itemId === itemId && entry.reason === reason)) unresolved.push({ itemId, reason });
   };
+  for (const hit of interactions) {
+    if (isUnreviewedInteraction(hit, kb))
+      for (const id of hit.itemIds) add(id, UNREVIEWED_DATA_REASON);
+  }
   const age = patientAge(patient);
   const matchedAllergies = new Set(allergyHits.map((hit) => hit.allergen));
   const knownNames = new Set(items.flatMap((item) => [item.brandName, ...(item.salts || []).map((s) => s.salt)])
@@ -25,6 +31,7 @@ export function buildSafetyReport(prescriptions, patient, kb) {
     const drug = (kb?.drugs || []).find((row) => row.drugId === item.resolvedDrugId);
     if (!drug || !item.salts?.length || item.readStatus !== 'confirmed')
       add(item.id, 'Item needs human confirmation or a demo knowledge-base match.');
+    if (drug && drug.verified !== true) add(item.id, UNREVIEWED_DATA_REASON);
     const dose = item.dose || {};
     if (!item.salts?.length || item.salts.some((s) => !normalizeIngredient(s.salt) || !positiveNumber(s.strengthMg)) ||
         !positiveNumber(dose.perTakeCount) || !positiveNumber(dose.asNeeded ? dose.maxDosesPerDay : dose.timesPerDay))
@@ -37,6 +44,8 @@ export function buildSafetyReport(prescriptions, patient, kb) {
       add(item.id, 'No demo daily limit is available for one or more ingredients.');
   }
   for (const entry of ingredientTotals(items, patient, kb)) {
+    if (entry.limitUnreviewed && entry.limit !== undefined)
+      for (const id of entry.items) add(id, UNREVIEWED_DATA_REASON);
     if (entry.incomplete && entry.items.length > 1)
       for (const id of entry.items) add(id, 'Repeated ingredient: ' + entry.salt + '. Cannot calculate a complete daily total.');
   }

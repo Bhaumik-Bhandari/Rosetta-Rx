@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getSession } from '../../auth/session.js';
-import { loadKnowledgeBase, listDrugs, listInteractions } from '../../db/repos/kb.js';
+import { loadKnowledgeBase, listDrugs, listInteractions, listIngredients } from '../../db/repos/kb.js';
 import { getPatient, listPatients } from '../../db/repos/patients.js';
 import { getActivePatientId, isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { patientReport } from './patientReport.js';
@@ -32,10 +32,10 @@ export function MedicinesPage() {
     const patientId = id || await getActivePatientId(session);
     if (!patientId) { setError('safety.noPatient'); return; }
     const readCache = async () => {
-      const [records, drugs, interactions, patient] = await Promise.all([
-        listPatientPrescriptions(patientId), listDrugs(), listInteractions(), getPatient(patientId),
+      const [records, drugs, interactions, ingredients, patient] = await Promise.all([
+        listPatientPrescriptions(patientId), listDrugs(), listInteractions(), listIngredients(), getPatient(patientId),
       ]);
-      setData({ records: records.filter((record) => record.status === 'confirmed'), drugs, interactions, patient });
+      setData({ records: records.filter((record) => record.status === 'confirmed'), drugs, interactions, ingredients, patient });
     };
     const refreshRemote = navigator.onLine && !(await isLocalFamilyProfile(patientId))
       ? async () => {
@@ -62,7 +62,7 @@ export function MedicinesPage() {
     finally { setBusy(false); }
   }
 
-  const view = useMemo(() => data ? patientReport(data.records, data.patient, data.drugs, data.interactions) : null, [data]);
+  const view = useMemo(() => data ? patientReport(data.records, data.patient, data.drugs, data.interactions, data.ingredients) : null, [data]);
   if (error && !data) return <p role="alert">{t(error)}</p>;
   if (!data) return <p role="status">{t('safety.loading')}</p>;
   return <>
