@@ -18,6 +18,7 @@ import { listPatientPrescriptions, refreshPatientPrescriptions } from '../../db/
 import { MedicineStatusControls } from './MedicineStatusControls.jsx';
 import { MedicineReport } from './MedicineReport.jsx';
 import { refreshMedicineData } from './refreshMedicineData.js';
+import { RefillEstimates } from '../reminders/RefillEstimates.jsx';
 
 export function MedicinesPage() {
   const { id } = useParams();
@@ -72,5 +73,6 @@ export function MedicinesPage() {
     </aside>}
     <MedicineStatusControls records={data.records} patient={data.patient} drugs={data.drugs} interactions={data.interactions} onChange={load} />
     <MedicineReport records={view.records} drugs={data.drugs} report={view.report} />
+    {data.patient && <RefillEstimates patientId={data.patient.id} records={data.records} />}
   </>;
 }

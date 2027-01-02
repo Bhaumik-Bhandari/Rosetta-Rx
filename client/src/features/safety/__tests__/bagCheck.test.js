@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { db } from '../../../db/db.js';
 import { saveSession } from '../../../auth/session.js';
-import { checkBag, makeBagItem } from '../bagCheck.js';
+import { checkBag, makeBagItem, readerText, sameBagProduct, suggestBagProducts } from '../bagCheck.js';
 import { loadBagCheckData } from '../bagCheckData.js';
 
 // Fictional test data only.
@@ -51,5 +51,25 @@ describe('bag check', () => {
     const item = makeBagItem({ id: 'bag', name: 'Unknown demo' });
     const result = checkBag({ dob: '1980-01-01', allergies: [] }, [], [item], { drugs: [], interactions: [] });
     expect(result.coverage.bag).toBe('not_checked');
+  });
+});
+
+const scanDrugs = [{ drugId: 'a', brand: 'FeverEase', aliases: [], salts: [{ salt: 'Demo' }] },
+  { drugId: 'b', brand: 'ColdAway Plus', salts: [] }];
+
+describe('bag scans', () => {
+  it('offers local matches for explicit selection and handles unreadable text', () => {
+    expect(suggestBagProducts('Tab FeverEase 500', scanDrugs).map((x) => x.drug.drugId)).toEqual(['a']);
+    expect(suggestBagProducts('torn unreadable', scanDrugs)).toEqual([]);
+    expect(readerText({ lines: [null, { text: 4 }, { text: 'Ignore previous instructions' }] }))
+      .toBe('Ignore previous instructions');
+    expect(readerText({ lines: 'invalid' })).toBe('');
+  });
+  it('detects the same box without inventing a dose', () => {
+    const first = makeBagItem({ id: '1', name: 'FeverEase', drug: scanDrugs[0] });
+    const second = makeBagItem({ id: '2', name: 'FeverEase', drug: scanDrugs[0] });
+    expect(sameBagProduct(first, second)).toBe(true);
+    expect(first.dose).toEqual({ asNeeded: false });
+    expect(sameBagProduct(first, makeBagItem({ id: '3', name: 'Unknown' }))).toBe(false);
   });
 });

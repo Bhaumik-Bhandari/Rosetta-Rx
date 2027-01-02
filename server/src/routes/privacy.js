@@ -5,16 +5,12 @@ import bcrypt from 'bcryptjs';
 import { authenticate } from '../middleware/auth.js';
 import { User } from '../models/User.js';
 import { Patient } from '../models/Patient.js';
-import { Prescription } from '../models/Prescription.js';
-import { Change } from '../models/Change.js';
-import { Conflict } from '../models/Conflict.js';
-import { Appointment } from '../models/Appointment.js';
-import { Share } from '../models/Share.js';
 import { Notification } from '../models/Notification.js';
 import { FamilyAccess } from '../models/FamilyAccess.js';
 import { ConsentRecord, CONSENT_PURPOSES } from '../models/ConsentRecord.js';
 import { AccessLog } from '../models/AccessLog.js';
 import { recordAccessLog } from '../services/accessLog.js';
+import { deletePatientData } from '../services/deletePatient.js';
 
 export const privacyRouter = Router();
 privacyRouter.use(authenticate);
@@ -140,15 +136,11 @@ privacyRouter.delete('/privacy/account', async (request, response, next) => {
     }
     const patientId = user.patientId || null;
     if (patientId) {
+      const patient = await Patient.findOne({ id: patientId });
+      if (patient) await deletePatientData(patientId, patient.createdBy);
       await Promise.all([
-        Prescription.deleteMany({ patientId }),
-        Change.deleteMany({ patientId }),
-        Conflict.deleteMany({ patientId }),
-        Appointment.deleteMany({ patientId }),
-        Share.deleteMany({ patientId }),
         FamilyAccess.deleteMany({ patientId }),
         ConsentRecord.deleteMany({ patientId }),
-        Patient.deleteOne({ id: patientId }),
       ]);
     }
     await Promise.all([

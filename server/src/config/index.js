@@ -5,6 +5,12 @@ import { fileURLToPath, URL } from 'node:url';
 dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)), quiet: true });
 dotenv.config({ quiet: true });
 
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required in production.');
+  if (!process.env.JWT_SECRET || ['local-demo-secret-change-me', 'change-me'].includes(process.env.JWT_SECRET))
+    throw new Error('A custom JWT_SECRET is required in production.');
+}
+
 export const config = Object.freeze({
   port: Number(process.env.PORT || 4000),
   mongoUri: process.env.MONGO_URI || '',
