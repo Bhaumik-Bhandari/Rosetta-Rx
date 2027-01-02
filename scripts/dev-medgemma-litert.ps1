@@ -29,32 +29,42 @@ try {
   # Port 8000 is not yet running; dev-full will start it with ROSETTA_OCR_ENGINE=medgemma2.
 }
 
-$portOpen = $false
-try {
-  $tcp = New-Object System.Net.Sockets.TcpClient
-  $tcp.Connect("127.0.0.1", 9379)
-  $tcp.Close()
-  $portOpen = $true
-} catch {
-  $portOpen = $false
+function Test-Port9379 {
+  try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $tcp.Connect("127.0.0.1", 9379)
+    $tcp.Close()
+    return $true
+  } catch {
+    return $false
+  }
 }
 
-$watchdogJob = $null
-if (-not $portOpen) {
-  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (stable 8-thread CPU + non-thinking config, auto-restart enabled)..."
-  $watchdogJob = Start-Job -ScriptBlock {
-    param($exe, $cfg)
-    $argsList = @("serve", "--host", "127.0.0.1", "--port", "9379")
-    if (Test-Path $cfg) {
-      $argsList += @("--config", $cfg)
+$litertProc = $null
+if (-not (Test-Port9379)) {
+  $serveArgs = @("serve", "--host", "127.0.0.1", "--port", "9379")
+  if (Test-Path $litertConfig) {
+    $serveArgs += @("--config", $litertConfig)
+  }
+  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (8-thread CPU + non-thinking config)..."
+  $litertProc = Start-Process -FilePath $litertExe -ArgumentList $serveArgs -PassThru -NoNewWindow
+  $ready = $false
+  for ($i = 0; $i -lt 20; $i++) {
+    if ($litertProc.HasExited) {
+      Write-Error "litert-lm serve exited immediately with code $($litertProc.ExitCode)."
+      exit 1
     }
-    while ($true) {
-      $p = Start-Process -FilePath $exe -ArgumentList $argsList -PassThru -NoNewWindow
-      $p.WaitForExit()
-      Start-Sleep -Seconds 1
+    if (Test-Port9379) {
+      $ready = $true
+      break
     }
-  } -ArgumentList $litertExe, $litertConfig
-  Start-Sleep -Seconds 2
+    Start-Sleep -Milliseconds 500
+  }
+  if ($ready) {
+    Write-Host "LiteRT-LM server is listening on 127.0.0.1:9379."
+  } else {
+    Write-Warning "LiteRT-LM server has not opened port 9379 yet; continuing startup..."
+  }
 } else {
   Write-Host "Reusing running LiteRT-LM server on 127.0.0.1:9379."
 }
@@ -64,9 +74,7 @@ try {
   npm run dev:full
 } finally {
   Pop-Location
-  if ($watchdogJob) {
-    Stop-Job -Job $watchdogJob -ErrorAction SilentlyContinue
-    Remove-Job -Job $watchdogJob -Force -ErrorAction SilentlyContinue
-    Get-Process -Name "litert-lm" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  if ($litertProc -and -not $litertProc.HasExited) {
+    Stop-Process -Id $litertProc.Id -Force -ErrorAction SilentlyContinue
   }
 }
