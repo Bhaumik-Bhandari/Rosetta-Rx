@@ -144,6 +144,13 @@ export function CaregiverView() {
     {view && <>
       <h2>{view.patient.name}</h2>
       <p>{t('caregiver.until', { date: new Date(view.expiresAt).toLocaleString(i18n.resolvedLanguage) })}</p>
+      {view.dailySummary && (
+        <article className="card form-stack">
+          <h3>{t('caregiver.dailySummaryTitle')}</h3>
+          <p>{t('caregiver.dailySummaryBody', { notRecorded: view.dailySummary.notRecordedToday, total: view.dailySummary.scheduledToday })}</p>
+          <p className="small">{t('caregiver.lastSynced', { date: view.lastSyncedAt ? new Date(view.lastSyncedAt).toLocaleString(i18n.resolvedLanguage) : t('caregiver.neverSynced') })}</p>
+        </article>
+      )}
       {!view.prescriptions.length && <p>{t('records.empty')}</p>}
       {view.prescriptions.map((record) => <article className="card form-stack" key={record.id}>
         <h3>{t('records.prescription', { date: new Date(record.createdAt).toLocaleDateString(i18n.resolvedLanguage) })}</h3>

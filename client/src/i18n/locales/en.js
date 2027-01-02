@@ -566,7 +566,11 @@ export default {
     "grantError": "Could not grant caregiver access.",
     "revoked": "Caregiver access revoked.",
     "revokeError": "Could not revoke caregiver access.",
-    "presetOneDay": "1 day"
+    "presetOneDay": "1 day",
+    "dailySummaryTitle": "Today's dose summary",
+    "dailySummaryBody": "{notRecorded} of {total} scheduled doses are not recorded on the server. Dose logs stay on the patient device.",
+    "lastSynced": "Last synced: {date}",
+    "neverSynced": "Not synced yet"
   },
   "patientList": {
     "title": "Patients",

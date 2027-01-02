@@ -566,7 +566,11 @@ export default {
     "grantError": "ਦੇਖਭਾਲਕਰਤਾ ਪਹੁੰਚ ਨਹੀਂ ਦਿੱਤੀ ਜਾ ਸਕੀ।",
     "revoked": "ਦੇਖਭਾਲਕਰਤਾ ਪਹੁੰਚ ਵਾਪਸ ਲੈ ਲਈ ਗਈ।",
     "revokeError": "ਦੇਖਭਾਲਕਰਤਾ ਪਹੁੰਚ ਵਾਪਸ ਨਹੀਂ ਲਈ ਜਾ ਸਕੀ।",
-    "presetOneDay": "1 ਦਿਨ"
+    "presetOneDay": "1 ਦਿਨ",
+    "dailySummaryTitle": "ਅੱਜ ਦੀ ਖੁਰਾਕ ਦਾ ਸਾਰ",
+    "dailySummaryBody": "{total} ਤੈਅ ਖੁਰਾਕਾਂ ਵਿੱਚੋਂ {notRecorded} ਸਰਵਰ ਉੱਤੇ ਦਰਜ ਨਹੀਂ ਹਨ। ਖੁਰਾਕ ਦਾ ਰਿਕਾਰਡ ਮਰੀਜ਼ ਦੇ ਡਿਵਾਈਸ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ।",
+    "lastSynced": "ਆਖ਼ਰੀ ਸਿੰਕ: {date}",
+    "neverSynced": "ਹਾਲੇ ਸਿੰਕ ਨਹੀਂ ਹੋਇਆ"
   },
   "patientList": {
     "title": "ਮਰੀਜ਼",

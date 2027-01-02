@@ -9,7 +9,7 @@ export async function authenticate(request, response, next) {
   try {
     const claims = jwt.verify(token, config.jwtSecret);
     const exists = await User.findOne({ id: claims.id }).lean();
-    if (!exists) return response.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Your session is invalid or expired.' } });
+    if (!exists || exists.disabled) return response.status(401).json({ error: { code: 'INVALID_TOKEN', message: 'Your session is invalid or expired.' } });
     request.user = claims;
     return next();
   } catch {

@@ -8,11 +8,12 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['patient', 'worker', 'doctor', 'supervisor'], required: true },
   passwordHash: { type: String, required: true },
   patientId: String,
+  disabled: { type: Boolean, default: false },
 }, { timestamps: true, versionKey: false });
 
 import { usingMemoryDb } from '../db.js';
 import { createMemoryModel } from '../memoryModel.js';
 
 export const User = usingMemoryDb
-  ? createMemoryModel('User', { timestamps: true, uniqueIndexes: [['id'], ['email']] })
+  ? createMemoryModel('User', { defaults: { disabled: false }, timestamps: true, uniqueIndexes: [['id'], ['email']] })
   : (mongoose.models.User || mongoose.model('User', userSchema));

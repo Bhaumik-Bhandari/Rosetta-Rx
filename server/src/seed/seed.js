@@ -11,6 +11,7 @@ import { Appointment } from '../models/Appointment.js';
 import { bookAppointment } from '../services/bookingService.js';
 import { seedCaregiverDemo } from './caregiverDemo.js';
 import { seedPatientScenarios } from './patientScenarios.js';
+import { seedSupervisorDemo } from './supervisorDemo.js';
 
 const userRows = [
   ['supervisor@demo.test', 'Demo Supervisor', 'supervisor'],
@@ -86,6 +87,7 @@ export async function seedDemoData() {
     }
   }
   await seedCaregiverDemo(worker.id, passwordHash);
+  await seedSupervisorDemo(users);
   return { users: await User.countDocuments(), patients: await Patient.countDocuments() };
 }
 

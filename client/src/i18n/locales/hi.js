@@ -566,7 +566,11 @@ export default {
     "grantError": "देखभालकर्ता पहुँच नहीं दी जा सकी।",
     "revoked": "देखभालकर्ता पहुँच वापस ले ली गई।",
     "revokeError": "देखभालकर्ता पहुँच वापस नहीं ली जा सकी।",
-    "presetOneDay": "1 दिन"
+    "presetOneDay": "1 दिन",
+    "dailySummaryTitle": "आज की खुराक का सारांश",
+    "dailySummaryBody": "{total} तय खुराकों में से {notRecorded} सर्वर पर दर्ज नहीं हैं। खुराक का रिकॉर्ड मरीज के डिवाइस पर रहता है।",
+    "lastSynced": "अंतिम सिंक: {date}",
+    "neverSynced": "अभी तक सिंक नहीं हुआ"
   },
   "patientList": {
     "title": "मरीज",

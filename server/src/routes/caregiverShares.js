@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { Share } from '../models/Share.js';
 import { Patient } from '../models/Patient.js';
 import { Prescription } from '../models/Prescription.js';
+import { Change } from '../models/Change.js';
 import { User } from '../models/User.js';
 import { authenticate } from '../middleware/auth.js';
 import { requireRole } from '../middleware/roles.js';
@@ -28,6 +29,18 @@ caregiverSharesRouter.use('/caregiver-shares', (request, response, next) => {
 const notFound = (response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Caregiver access not found.' } });
 const invalid = (response) => response.status(400).json({ error: { code: 'INVALID_CONSENT', message: 'A recipient, future expiry and explicit consent are required.' } });
 const active = () => ({ kind: 'caregiver', consentedAt: { $type: 'string' }, expiresAt: { $gt: new Date().toISOString() } });
+
+function summarizeScheduledToday(prescriptions) {
+  const scheduledToday = prescriptions.reduce((total, record) => {
+    const schedule = Array.isArray(record.safety?.schedule) ? record.safety.schedule : [];
+    return total + schedule.length;
+  }, 0);
+  // Dose logs stay on the patient device, so server caregiver views report scheduled doses not recorded on the server.
+  return {
+    scheduledToday,
+    notRecordedToday: scheduledToday,
+  };
+}
 
 caregiverSharesRouter.post('/caregiver-shares', async (request, response, next) => {
   try {
@@ -91,15 +104,21 @@ caregiverSharesRouter.get('/caregiver-shares/:id/view', async (request, response
   try {
     const share = await Share.findOne({ id: request.params.id, caregiverId: request.user.id, ...active() }).lean();
     if (!share) return notFound(response);
-    const patient = await Patient.findOne({ id: share.patientId }).select('name').lean();
+    const patient = await Patient.findOne({ id: share.patientId }).select('name updatedAt').lean();
     if (!patient) return notFound(response);
-    const prescriptions = await Prescription.find({ patientId: share.patientId, status: 'confirmed' })
-      .select('id items safety createdAt').sort({ createdAt: -1 }).lean();
+    const [prescriptions, latestChange] = await Promise.all([
+      Prescription.find({ patientId: share.patientId, status: 'confirmed' })
+        .select('id items safety createdAt').sort({ createdAt: -1 }).lean(),
+      Change.find({ patientId: share.patientId }).sort({ cursor: -1 }).limit(1).lean(),
+    ]);
     // Recheck after reading so a revoked or expired grant cannot return a view.
     if (!await Share.exists({ id: share.id, caregiverId: request.user.id, ...active() })) return notFound(response);
+    const lastSyncedAt = latestChange[0]?.ts || patient.updatedAt || null;
     return response.json({
       patient: { name: patient.name },
       prescriptions: prescriptions.map(({ id, items, safety, createdAt }) => ({ id, items, safety, createdAt })),
+      dailySummary: summarizeScheduledToday(prescriptions),
+      lastSyncedAt,
       expiresAt: share.expiresAt,
     });
   } catch (error) { return next(error); }

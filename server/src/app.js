@@ -26,12 +26,26 @@ import { aiRouter } from './routes/ai.js';
 import { aiProxy } from './routes/aiProxy.js';
 import { privacyRouter } from './routes/privacy.js';
 import { errorHandler } from './middleware/error.js';
+import { createRateLimiter } from './middleware/rateLimit.js';
 
 const clientDist = resolve(dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
+  app.use((request, response, next) => {
+    response.set('X-Content-Type-Options', 'nosniff');
+    response.set('Referrer-Policy', 'no-referrer');
+    response.set('Permissions-Policy', 'camera=(self), geolocation=(), microphone=()');
+    const isHttps = request.secure || String(request.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
+    if (isHttps) {
+      response.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+  const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 300, keyPrefix: 'api' });
+  const authLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20, keyPrefix: 'auth', message: 'Too many sign-in attempts. Wait before trying again.' });
+  const uploadLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30, keyPrefix: 'upload', message: 'Too many uploads or scan requests. Wait before trying again.' });
   const configuredOrigins = typeof config.corsOrigin === 'string'
     ? config.corsOrigin.split(',').map((item) => item.trim()).filter(Boolean)
     : [];
@@ -53,9 +67,12 @@ export function createApp() {
     return callback(null, { origin: false });
   }));
   if (process.env.MOCK_AI !== 'true') {
-    app.use(['/ocr', '/extract', '/parse', '/match', '/patients/duplicate-score'], aiProxy);
+    app.use(['/ocr', '/extract', '/parse', '/match', '/patients/duplicate-score'], uploadLimiter, aiProxy);
   }
   app.use(express.json({ limit: '1mb' }));
+  app.use('/api', apiLimiter);
+  app.use('/api/auth/login', authLimiter);
+  app.use('/api/uploads', uploadLimiter);
   app.use('/api', healthRouter);
   app.use('/api', authRouter);
   app.use('/api', patientsRouter);
@@ -74,7 +91,7 @@ export function createApp() {
   app.use('/api', caregiverSharesRouter);
   app.use('/api', familyRouter);
   app.use('/api', privacyRouter);
-  if (process.env.MOCK_AI === 'true') app.use(aiRouter);
+  if (process.env.MOCK_AI === 'true') app.use(uploadLimiter, aiRouter);
   app.use('/api', (_request, response) => response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } }));
   if (existsSync(clientDist)) {
     app.use(express.static(clientDist));

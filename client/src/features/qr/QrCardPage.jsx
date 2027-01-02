@@ -39,7 +39,8 @@ export function QrCardPage() {
     return () => { active = false; };
   }, []);
   const record = data?.records.find((item) => item.id === selected);
-  const printedDate = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const printedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const text = buildCardText(record, data?.patient?.name || '', includeName, {
     title: t('qr.title'), patient: t('qr.patient'), lines: t('qr.lines'), printed: t('qr.printed'),
   }, printedDate);
@@ -74,6 +75,7 @@ export function QrCardPage() {
     {image && <div className="card qr-print">
       <h2>{t('qr.title')}</h2><img src={image} alt={t('qr.image')} />
       <pre className="qr-preview">{text}</pre>
+      <p className="qr-warning">{t('qr.warning')}</p>
       <p>{t('qr.demo')}</p>
       <div className="medicine-actions no-print">
         <a className="button secondary" href={image} download="rosetta-rx-demo-card.png">{t('qr.download')}</a>
@@ -84,6 +86,7 @@ export function QrCardPage() {
       <h2>{t('qr.title')}</h2>
       <p>{t('qr.printFallback')}</p>
       <pre className="qr-preview">{text}</pre>
+      <p className="qr-warning">{t('qr.warning')}</p>
       <p>{t('qr.demo')}</p>
       <div className="medicine-actions no-print">
         <button className="button secondary" onClick={() => window.print()}>{t('qr.print')}</button>

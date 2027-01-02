@@ -2080,3 +2080,113 @@ html[data-simple-mode="true"] .app-shell .section-tab { border-radius: .55rem; }
 .app-shell .page .review-page > .review-reading-help { color: #f8fafc; text-shadow: 0 1px 4px #000; }
 .app-shell .page .review-page > .sample-reading-banner { background: #fff1c2; color: #49320a; text-shadow: none; }
 
+/* Fix Today Dose actions wrapping and natural button widths */
+.rx-dose-actions { flex: 0 0 auto; position: relative; }
+.rx-dose-actions summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  min-height: 2.35rem;
+  padding: .3rem .7rem;
+  border-radius: .6rem;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  background: rgba(13, 148, 136, 0.12);
+  color: #a7f3e8;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.rx-dose-actions summary::-webkit-details-marker { display: none; }
+.rx-dose-actions summary svg { flex-shrink: 0; transition: transform .15s ease; }
+.rx-dose-actions[open] summary svg { transform: rotate(180deg); }
+.rx-dose-actions-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-top: .5rem;
+  justify-content: flex-end;
+}
+.rx-dose-actions-body .button { min-height: 2.3rem; padding: .3rem .75rem; font-size: .84rem; width: auto; }
+.rail-attention .button,
+.verify-row .button,
+.self-start { align-self: flex-start; width: fit-content; }
+.verify-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.verify-row p { margin: 0; color: #cbd5e1; font-size: .9rem; }
+
+/* Supervisor workspace & household filter bar */
+.sup-tabs, .household-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+.sup-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.35rem;
+  padding: .35rem .85rem;
+  border-radius: .65rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 35, 0.65);
+  color: #cbd5e1;
+  font-size: .88rem;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sup-tab:hover { border-color: rgba(94, 234, 212, 0.4); color: #f8fafc; }
+.sup-tab.active {
+  background: rgba(13, 148, 136, 0.24);
+  border-color: rgba(94, 234, 212, 0.52);
+  color: #f8fafc;
+}
+.sup-count {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+}
+.sup-severity, .sup-status {
+  font-size: .78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  padding: .2rem .55rem;
+  border-radius: .45rem;
+}
+.sup-severity.sev-high, .sup-status.bad {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fecdd3;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.sup-severity.sev-warn {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.sup-status.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #a7f3d0;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.sup-table-wrap { width: 100%; overflow-x: auto; }
+.sup-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.sup-table th, .sup-table td {
+  text-align: left;
+  padding: .65rem .75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+}
+.sup-table th { color: var(--text-muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
+.danger-btn {
+  background: rgba(225, 29, 72, 0.85);
+  border-color: rgba(251, 113, 133, 0.55);
+  color: #fff;
+}
+.danger-btn:hover { background: rgba(225, 29, 72, 1); }
+
