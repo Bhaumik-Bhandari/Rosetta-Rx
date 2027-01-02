@@ -18,6 +18,7 @@ export function recognizedStrength(line) {
 }
 
 export async function prepareReviewLines(lines, parseLine) {
+  lines = Array.isArray(lines) ? lines.filter((line) => typeof line?.text === 'string').slice(0, 50) : [];
   if (!lines.length) return { lines: [newReviewLine()], empty: true, parseFailed: false };
   let parseFailed = false;
   const prepared = await Promise.all(lines.map(async (line) => {
@@ -25,9 +26,12 @@ export async function prepareReviewLines(lines, parseLine) {
     try {
       const result = await parseLine(line.text);
       // Suggestions are for comparison only. Require the person to choose a brand.
+      const candidates = Array.isArray(result?.candidates) ? result.candidates.filter((candidate) =>
+        typeof candidate?.drugId === 'string' && typeof candidate.label === 'string' &&
+        Number.isFinite(candidate.score) && candidate.score >= 0 && candidate.score <= 1).slice(0, 3) : [];
       const frequency = result.parseTrace?.pattern || result.parseTrace?.frequency;
       const duration = result.durationDays ? ` x ${result.durationDays} days` : '';
-      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: '',
+      return { ...draft, candidates, drugId: '',
         recognizedStrengthMg: result.strengthMg ?? null,
         frequency: frequency ? frequency + duration : draft.frequency };
     } catch {

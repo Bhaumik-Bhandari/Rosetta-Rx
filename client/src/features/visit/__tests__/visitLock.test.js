@@ -24,3 +24,13 @@ it('requires consent and keeps the visit locked until the correct PIN is entered
   expect(await unlockVisit('1234')).toBe(true);
   expect(isVisitLocked()).toBe(false);
 });
+
+it('keeps the visit locked after reopening the local database', async () => {
+  await lockVisit('5678', { patientId: 'p', consentAt: '2027-01-01T10:00:00.000Z' });
+  db.close();
+  await db.open();
+  expect(isVisitLocked()).toBe(true);
+  expect((await getVisitLock()).patientId).toBe('p');
+  expect(await unlockVisit('0000')).toBe(false);
+  expect(await unlockVisit('5678')).toBe(true);
+});

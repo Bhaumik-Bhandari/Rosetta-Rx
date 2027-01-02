@@ -91,6 +91,8 @@ export function PrivacyPanel() {
         db.appointments.clear(),
         db.notifications.clear(),
         db.dose_logs.clear(),
+        db.visit_notes.clear(),
+        db.visit_appointments.clear(),
         db.family_profiles.clear(),
         db.meta.clear(),
       ]);

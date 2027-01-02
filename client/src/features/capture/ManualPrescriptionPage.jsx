@@ -6,7 +6,7 @@
  * @contract prescription and change schemas
  * @status real
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db.js';
@@ -18,17 +18,29 @@ import { getSession } from '../../auth/session.js';
 import { buildSafetyReport } from '../../engine/index.js';
 import { Slot } from '../../../../shared/constants/enums.js';
 import { makeManualMedicine } from './manualMedicine.js';
+import { allowSaveRetry, beginSave } from './saveGuard.js';
 
 export function ManualPrescriptionPage() {
   const { t } = useTranslation();
   const { id: patientId } = useParams();
   const navigate = useNavigate();
   const [drugs, setDrugs] = useState([]);
+  const [interactions, setInteractions] = useState([]);
+  const [patient, setPatient] = useState(null);
   const initial = { name: '', frequency: '', ingredients: [{ name: '', strength: '' }], slots: [], units: '1', maxDoses: '', status: '', food: 'any' };
   const [form, setForm] = useState(initial);
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
-  useEffect(() => { listDrugs().then(setDrugs).catch(() => setDrugs([])); }, []);
+  const saving = useRef(false);
+  useEffect(() => {
+    let active = true;
+    Promise.all([listDrugs(), listInteractions(), getPatient(patientId)]).then(([d, i, p]) => {
+      if (active) { setDrugs(d); setInteractions(i); setPatient(p); }
+    }).catch(() => { if (active) setError('Could not load the local medicine checks.'); });
+    return () => { active = false; };
+  }, [patientId]);
+  const preview = useMemo(() => items.length ? buildSafetyReport([{ items }], patient, { drugs, interactions }) : null,
+    [items, patient, drugs, interactions]);
   const knownDrug = drugs.find((row) => [row.brand, ...(row.aliases || [])].some(
     (name) => name.toLowerCase() === form.name.trim().toLowerCase()));
   const asNeeded = /\b(PRN|SOS)\b/i.test(form.frequency);
@@ -45,6 +57,7 @@ export function ManualPrescriptionPage() {
     setForm(initial); setError('');
   }
   async function save() {
+    if (!beginSave(saving)) return;
     try {
       const session = await getSession();
       const patient = await getPatient(patientId);
@@ -66,7 +79,7 @@ export function ManualPrescriptionPage() {
       });
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + patientId + '/medicines');
-    } catch { setError(t('flow.saveError')); }
+    } catch { allowSaveRetry(saving); setError(t('flow.saveError')); }
   }
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
   const field = (name, label, type = 'text') => <label>{label}<input name={name} type={type}
@@ -115,6 +128,12 @@ export function ManualPrescriptionPage() {
         {t('flow.confirm', { text: item.rawText })} · {item.status}</label>
       <button className="button secondary" onClick={() => setItems(items.filter((_, i) => i !== index))}>{t('flow.remove')}</button>
     </div>)}
+    {preview && <aside className="card form-stack" role="status">
+      <strong>{t('cWork.preview')}</strong>
+      <p>{t('cWork.previewCounts', { duplicates: preview.duplicates.length, interactions: preview.interactions.length,
+        allergies: preview.allergyHits.length, unchecked: preview.unresolved.length })}</p>
+      <p>{t('cWork.previewHelp')}</p>
+    </aside>}
     {error && <p role="alert">{error}</p>}
     <button className="button" disabled={!items.length || items.some((line) => line.readStatus !== 'confirmed')} onClick={save}>{t('flow.save')}</button>
   </section>;

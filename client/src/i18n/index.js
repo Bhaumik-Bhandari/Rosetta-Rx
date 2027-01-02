@@ -11,6 +11,7 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.js';
 import hi from './locales/hi.js';
 import pa from './locales/pa.js';
+import { patientWork } from './patientWork.js';
 
 export const languages = [
   { code: 'en', label: 'English', speech: 'en-IN' },
@@ -26,7 +27,8 @@ function savedLanguage() {
 }
 
 i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, hi: { translation: hi }, pa: { translation: pa } },
+  resources: { en: { translation: { ...en, cWork: patientWork.en } },
+    hi: { translation: { ...hi, cWork: patientWork.hi } }, pa: { translation: { ...pa, cWork: patientWork.pa } } },
   lng: savedLanguage(), fallbackLng: 'en', initImmediate: false,
   interpolation: { prefix: '{', suffix: '}', escapeValue: false },
 });

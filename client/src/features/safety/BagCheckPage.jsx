@@ -8,8 +8,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { searchDrugs } from '../../engine/search.js';
-import { checkBag, makeBagItem } from './bagCheck.js';
+import { checkBag, makeBagItem, sameBagProduct } from './bagCheck.js';
 import { loadBagCheckData } from './bagCheckData.js';
+import { BagScanner } from './BagScanner.jsx';
 
 // Earlier builds stored one shared bag for every patient. Remove it.
 const OLD_BAG_KEY = 'rosetta_bag_check_v1';
@@ -43,6 +44,7 @@ export function BagCheckPage() {
   const [knownDose, setKnownDose] = useState(emptyDose);
   const [customDose, setCustomDose] = useState(emptyDose);
   const drugs = data?.kb.drugs || [];
+  const patientId = data?.patient?.id || '';
   const [query, setQuery] = useState('');
   const [selectedDrugId, setSelectedDrugId] = useState('');
   const [customName, setCustomName] = useState('');
@@ -61,7 +63,7 @@ export function BagCheckPage() {
     () => (query.trim() ? searchDrugs(query, drugs) : drugs.slice(0, 25)), [drugs, query]);
 
   function addEntry(entry, allowDuplicate = false) {
-    const match = bag.find((item) => item.brandName.toLowerCase() === entry.brandName.toLowerCase());
+    const match = bag.find((item) => sameBagProduct(item, entry));
     if (match && !allowDuplicate) {
       setPendingDuplicate(entry);
       return;
@@ -106,6 +108,7 @@ export function BagCheckPage() {
       </div>
     </header>
 
+    <BagScanner patientId={patientId} drugs={drugs} onAdd={addEntry} />
     <div className="split-panels">
       <form className="surface-panel form-stack" onSubmit={addSelectedDrug}>
         <h2>{t('bagCheck.addKnown')}</h2>

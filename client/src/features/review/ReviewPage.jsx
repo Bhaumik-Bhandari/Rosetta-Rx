@@ -6,7 +6,7 @@
  * @contract prescription and prescriptionItem schemas
  * @status real
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { db } from '../../db/db.js';
@@ -21,6 +21,8 @@ import { newReviewLine as blankLine, prepareReviewLines, recognizedStrength } fr
 import { ImageCropPreview } from './ImageCropPreview.jsx';
 import { readPrescription, parsePrescription } from '../../services/aiClient.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
+import { allowSaveRetry, beginSave } from '../capture/saveGuard.js';
+import { LineCrop } from './LineCrop.jsx';
 
 export function ReviewPage() {
   const { t } = useTranslation();
@@ -28,6 +30,7 @@ export function ReviewPage() {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(null);
   const [imageUrl, setImageUrl] = useState('');
+  const [sourceImage, setSourceImage] = useState(null);
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
   const [diagnosis, setDiagnosis] = useState(null);
@@ -38,6 +41,7 @@ export function ReviewPage() {
   const [loadedId, setLoadedId] = useState('');
   const [draftSaveError, setDraftSaveError] = useState(false);
   const [message, setMessage] = useState('flow.reading');
+  const saving = useRef(false);
   useEffect(() => {
     let url;
     let cancelled = false;
@@ -54,6 +58,7 @@ export function ReviewPage() {
       if (cancelled) return;
       setIsSample(Boolean(image?.isSample));
       if (image) {
+        setSourceImage(image.blob);
         url = URL.createObjectURL(image.blob);
         setImageUrl(url);
       }
@@ -131,6 +136,7 @@ export function ReviewPage() {
   }
   const valid = (line) => drugs.some((drug) => drug.drugId === line.drugId) && Boolean(parseFrequency(line.frequency));
   async function save() {
+    if (!beginSave(saving)) return;
     try {
       const items = lines.map((line) => {
         const drug = drugs.find((row) => row.drugId === line.drugId);
@@ -168,7 +174,7 @@ export function ReviewPage() {
       await clearReviewDraft(id).catch(() => {});
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
-    } catch { setMessage('flow.saveError'); }
+    } catch { allowSaveRetry(saving); setMessage('flow.saveError'); }
   }
   return <section className="form-stack review-page"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
     {!readerFailed && lines.some((line) => line.confidence > 0 && line.text) && <p className="review-reading-help">{t('flow.readingNextStep')}</p>}
@@ -197,6 +203,7 @@ export function ReviewPage() {
       <label>Notes<input value={diagnosis.notes || ''} onChange={(event) => setDiagnosis({ ...diagnosis, notes: event.target.value })} /></label>
     </div>}
     {lines.map((line, index) => <div className="card form-stack" key={line.id}>
+      {sourceImage && imageUrl && <LineCrop image={sourceImage} originalUrl={imageUrl} />}
       <label>{t('flow.written')}<input value={line.text} onChange={(event) => update(index, { text: event.target.value })} /></label>
             <p>{t('flow.confidence', { count: Math.round(line.confidence * 100) })} · {t(line.confidence >= 0.8 ? 'flow.high' : line.confidence >= 0.5 ? 'flow.medium' : 'flow.low')}{line.confidence < 0.5 ? ' · ' + t('flow.lowHelp') : ''}</p>
       {recognizedStrength(line) != null && <p>{t('flow.recognizedStrength', { strength: recognizedStrength(line) })}</p>}

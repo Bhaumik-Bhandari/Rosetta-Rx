@@ -20,6 +20,7 @@
     "seed": "npm run seed --workspace server",
     "test": "npm run test --workspace client && npm run test --workspace server",
     "test:ai": "cd ai-service && .\\.venv\\Scripts\\python.exe -m pytest",
+    "test:mongodb": "node scripts/verify_mongo_persistence.js",
     "lint": "npm run lint --workspace client && npm run lint --workspace server",
     "check": "npm run validate:contracts && npm run lint && npm test && npm run test:ai",
     "start": "node server/src/index.js",
