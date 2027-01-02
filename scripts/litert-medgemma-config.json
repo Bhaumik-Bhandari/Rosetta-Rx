@@ -1,18 +1,20 @@
 {
   "default": {
-    "backend": "gpu",
-    "vision_backend": "gpu",
+    "backend": "cpu",
+    "vision_backend": "cpu",
     "max_num_tokens": 4096,
+    "thinking": false,
     "thinking_budget": 0,
-    "cache": "disk"
+    "cache": "no"
   },
   "models": {
     "medgemma-2-e4b": {
-      "backend": "gpu",
-      "vision_backend": "gpu",
+      "backend": "cpu",
+      "vision_backend": "cpu",
       "max_num_tokens": 4096,
+      "thinking": false,
       "thinking_budget": 0,
-      "cache": "disk"
+      "cache": "no"
     }
   }
 }

@@ -1,4 +1,4 @@
-# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 with GPU + non-thinking speed config and launches Rosetta Rx.
+# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 with stable CPU + non-thinking config and launches Rosetta Rx.
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -29,27 +29,42 @@ try {
   # Port 8000 is not yet running; dev-full will start it with ROSETTA_OCR_ENGINE=medgemma2.
 }
 
-$portOpen = $false
-try {
-  $tcp = New-Object System.Net.Sockets.TcpClient
-  $tcp.Connect("127.0.0.1", 9379)
-  $tcp.Close()
-  $portOpen = $true
-} catch {
-  $portOpen = $false
+function Test-Port9379 {
+  try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $tcp.Connect("127.0.0.1", 9379)
+    $tcp.Close()
+    return $true
+  } catch {
+    return $false
+  }
 }
 
 $litertProc = $null
-if (-not $portOpen) {
+if (-not (Test-Port9379)) {
   $serveArgs = @("serve", "--host", "127.0.0.1", "--port", "9379")
   if (Test-Path $litertConfig) {
     $serveArgs += @("--config", $litertConfig)
-    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 with fast GPU/non-thinking config..."
-  } else {
-    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379..."
   }
+  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 (8-thread CPU + non-thinking config)..."
   $litertProc = Start-Process -FilePath $litertExe -ArgumentList $serveArgs -PassThru -NoNewWindow
-  Start-Sleep -Seconds 2
+  $ready = $false
+  for ($i = 0; $i -lt 20; $i++) {
+    if ($litertProc.HasExited) {
+      Write-Error "litert-lm serve exited immediately with code $($litertProc.ExitCode)."
+      exit 1
+    }
+    if (Test-Port9379) {
+      $ready = $true
+      break
+    }
+    Start-Sleep -Milliseconds 500
+  }
+  if ($ready) {
+    Write-Host "LiteRT-LM server is listening on 127.0.0.1:9379."
+  } else {
+    Write-Warning "LiteRT-LM server has not opened port 9379 yet; continuing startup..."
+  }
 } else {
   Write-Host "Reusing running LiteRT-LM server on 127.0.0.1:9379."
 }
