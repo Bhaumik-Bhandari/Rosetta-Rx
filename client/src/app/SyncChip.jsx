@@ -31,7 +31,12 @@ export function SyncChip({ link = false }) {
     };
   }, []);
   const className = 'sync-chip ' + (online ? 'online' : 'offline');
-  const label = <>{t(online ? 'common.online' : 'common.offline')} · {t('common.pending', { count: pending })}</>;
+  const label = (
+    <>
+      <span className="sync-dot" aria-hidden="true" />
+      <span className="tabular-nums">{t(online ? 'common.online' : 'common.offline')} · {t('common.pending', { count: pending })}</span>
+    </>
+  );
   return link
     ? <Link className={className} to="/sync-status" aria-label={t('syncStatus.title') + ' · ' + (online ? t('common.online') : t('common.offline')) + ' · ' + t('common.pending', { count: pending })}>{label}</Link>
     : <span className={className} aria-live="polite">{label}</span>;

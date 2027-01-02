@@ -7,6 +7,17 @@
  * @status real
  */
 export default {
+  "crop": {
+    "title": "Original image and crop preview",
+    "image": "Original prescription image",
+    "region": "Selected image region",
+    "adjust": "Adjust crop preview",
+    "x": "Horizontal position",
+    "y": "Vertical position",
+    "w": "Width",
+    "h": "Height",
+    "reset": "Reset crop"
+  },
   "history": {
     "title": "Dose history",
     "note": "This history shows actions saved on this device, grouped by scheduled day.",
@@ -188,6 +199,10 @@ export default {
     "banner": "Demo data. Decision support only. Confirm with a doctor or pharmacist."
   },
   "flow": {
+    "readingNextStep": "Text was read from the image. Compare each line with the image, choose the matching demo drug, then confirm each line.",
+    "recognizedStrength": "Strength read from image: {strength} mg. Check it against the selected drug.",
+    "retryReading": "Retry photo reading",
+    "sampleReading": "SAMPLE READING · Fictional demo image. Check every field; nothing is confirmed automatically.",
     "parsePartial": "Some suggestions could not be prepared. Choose the demo drug and enter the frequency manually.",
     "scanAgain": "Choose another image",
     "useDemo": "Use demo scan",
@@ -581,7 +596,11 @@ export default {
     "grantError": "Could not grant caregiver access.",
     "revoked": "Caregiver access revoked.",
     "revokeError": "Could not revoke caregiver access.",
-    "presetOneDay": "1 day"
+    "presetOneDay": "1 day",
+    "dailySummaryTitle": "Today's dose summary",
+    "dailySummaryBody": "{notRecorded} of {total} scheduled doses are not recorded on the server. Dose logs stay on the patient device.",
+    "lastSynced": "Last synced: {date}",
+    "neverSynced": "Not synced yet"
   },
   "patientList": {
     "title": "Patients",

@@ -17,6 +17,9 @@ authRouter.post('/auth/login', async (request, response, next) => {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return response.status(401).json({ error: { code: 'LOGIN_FAILED', message: 'Email or password is incorrect.' } });
     }
+    if (user.disabled) {
+      return response.status(403).json({ error: { code: 'ACCOUNT_DISABLED', message: 'This account has been disabled by a supervisor.' } });
+    }
     const claims = { id: user.id, role: user.role, name: user.name, patientId: user.patientId };
     const token = jwt.sign(claims, config.jwtSecret, { expiresIn: '12h' });
     return response.json({ token, expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(), user: claims });

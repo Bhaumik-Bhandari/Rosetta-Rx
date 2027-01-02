@@ -18,7 +18,7 @@ export function CapturePage() {
   const navigate = useNavigate();
   const [error, setError] = useState('');
   const [consent, setConsent] = useState(false);
-  async function captureImage(image) {
+  async function captureImage(image, isSample = false) {
     if (!image) return;
     if (!consent) { setError('Please consent before sending a photo to the reader.'); return; }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(image.type) || image.size > 5 * 1024 * 1024) {
@@ -31,7 +31,7 @@ export function CapturePage() {
       const id = crypto.randomUUID();
       const imageId = crypto.randomUUID();
       const draft = { id, patientId, source: 'photo', imageRef: imageId, items: [], status: 'draft', createdBy: session.user.id, createdAt: new Date().toISOString(), version: 1 };
-      putPhotoDraft(draft, image, new Date().toISOString());
+      putPhotoDraft(draft, image, new Date().toISOString(), isSample);
       navigate('/prescriptions/' + id + '/review');
     } catch { setError('flow.imageError'); }
   }
@@ -39,7 +39,7 @@ export function CapturePage() {
     try {
       const response = await fetch('/demo-scan.png');
       if (!response.ok) throw new Error('Demo scan unavailable.');
-      await captureImage(await response.blob());
+      await captureImage(await response.blob(), true);
     } catch { setError('flow.imageError'); }
   }
 

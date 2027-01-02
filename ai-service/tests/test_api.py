@@ -23,3 +23,10 @@ def test_mock_read_and_invalid_file(monkeypatch):
 def test_duplicate_stub():
     result = client.post("/patients/duplicate-score", json={"nameA": "Demo One", "nameB": "Demo One", "dobA": "1980-01-01", "dobB": "1980-01-01"}).json()
     assert result["probability"] == 1
+
+def test_unclear_name_remains_unresolved():
+    result = client.post("/parse/prescription", json={"text": "Tab qzxvjk 12 mg BD"}).json()
+    assert result["name"] is None
+    assert "Medicine name needs manual review." in result["unresolved"]
+    assert result["strengthMg"] == 12
+    assert result["timesPerDay"] == 2

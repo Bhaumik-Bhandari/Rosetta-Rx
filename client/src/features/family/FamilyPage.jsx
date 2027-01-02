@@ -16,6 +16,8 @@ import { createFamilyProfile, getActivePatientId, listFamilyProfiles, selectFami
 import { listDoseLogs } from '../../db/repos/doseLogs.js';
 import { listPatientPrescriptions } from '../../db/repos/prescriptions.js';
 import { readSyncStatus } from '../../sync/syncStatus.js';
+import { buildTodayView } from '../today/todaySchedule.js';
+import { getSimpleMode, setSimpleMode } from '../elderly/preferences.js';
 
 export function FamilyPage() {
   const { t } = useTranslation();
@@ -30,6 +32,7 @@ export function FamilyPage() {
   const [inviteEmail, setInviteEmail] = useState('');
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [inviteMessage, setInviteMessage] = useState('');
+  const [simpleMode, setSimpleModeState] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -46,15 +49,14 @@ export function FamilyPage() {
         listPatientPrescriptions(selected),
         listDoseLogs(selected),
       ]);
-      const todayKey = new Date().toISOString().slice(0, 10);
-      const scheduledToday = records
-        .filter((rx) => rx.status === 'confirmed')
-        .reduce((total, rx) => total + (rx.safety?.schedule?.length || 0), 0);
-      const recordedToday = logs.filter((log) => String(log.scheduledFor || '').startsWith(todayKey) && (log.status === 'taken' || log.status === 'skipped')).length;
+      const todayRows = buildTodayView(records, logs, new Date());
+      const scheduledToday = todayRows.length;
+      const recordedToday = todayRows.filter((row) => row.status === 'taken' || row.status === 'skipped').length;
       if (mounted) {
         setSession(current);
         setProfiles(family);
         setActive(selected);
+        setSimpleModeState(getSimpleMode(selected));
         setSummary({ scheduledToday, recordedToday, unrecorded: Math.max(0, scheduledToday - recordedToday), lastSync: syncInfo.lastSync });
       }
       try {
@@ -115,6 +117,18 @@ export function FamilyPage() {
         <h1>{t('family.title')}</h1>
         <p className="page-lead">{t('family.localNote')}</p>
       </div>
+      {active && (
+        <div className="page-header-actions">
+          <button
+            type="button"
+            className={simpleMode ? 'button' : 'button secondary'}
+            aria-pressed={simpleMode}
+            onClick={() => setSimpleModeState(setSimpleMode(!simpleMode, active))}
+          >
+            {simpleMode ? 'Simple mode: On' : 'Simple mode: Off'}
+          </button>
+        </div>
+      )}
     </header>
     {error && <p role="alert" className="inline-error">{error}</p>}
     {inviteMessage && <p role="status" className="inline-notice">{inviteMessage}</p>}

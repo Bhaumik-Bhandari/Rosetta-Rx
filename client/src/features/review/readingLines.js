@@ -10,6 +10,13 @@ export function newReviewLine() {
   return { id: crypto.randomUUID(), text: '', drugId: '', frequency: '', confidence: 0, candidates: [], confirmed: false };
 }
 
+export function recognizedStrength(line) {
+  if (line.recognizedStrengthMg != null) return line.recognizedStrengthMg;
+  if (!line.confidence) return null;
+  const match = line.text?.match(/\b(\d+(?:\.\d+)?)\s*mg\b/i);
+  return match ? Number(match[1]) : null;
+}
+
 export async function prepareReviewLines(lines, parseLine) {
   if (!lines.length) return { lines: [newReviewLine()], empty: true, parseFailed: false };
   let parseFailed = false;
@@ -17,7 +24,12 @@ export async function prepareReviewLines(lines, parseLine) {
     const draft = { ...newReviewLine(), text: line.text, confidence: line.confidence, frequency: line.text };
     try {
       const result = await parseLine(line.text);
-      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: result.candidates[0]?.drugId || '' };
+      // Suggestions are for comparison only. Require the person to choose a brand.
+      const frequency = result.parseTrace?.pattern || result.parseTrace?.frequency;
+      const duration = result.durationDays ? ` x ${result.durationDays} days` : '';
+      return { ...draft, candidates: result.candidates.slice(0, 3), drugId: '',
+        recognizedStrengthMg: result.strengthMg ?? null,
+        frequency: frequency ? frequency + duration : draft.frequency };
     } catch {
       parseFailed = true;
       return draft;

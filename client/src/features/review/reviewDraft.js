@@ -19,8 +19,8 @@ export async function loadReviewDraft(id) {
   };
 }
 
-export function saveReviewDraft(id, lines, readerInfo) {
-  return db.meta.put({ key: keyFor(id), value: { lines, readerInfo, updatedAt: new Date().toISOString() } });
+export function saveReviewDraft(id, lines, readerInfo, readerFailed = false, diagnosis = null) {
+  return db.meta.put({ key: keyFor(id), value: { lines, readerInfo, readerFailed, diagnosis, updatedAt: new Date().toISOString() } });
 }
 
 export function clearReviewDraft(id) {

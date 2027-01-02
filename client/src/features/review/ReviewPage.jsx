@@ -16,7 +16,9 @@ import { nextDeviceClock } from '../../db/repos/meta.js';
 import { getPatient } from '../../db/repos/patients.js';
 import { isLocalFamilyProfile } from '../../db/repos/familyProfiles.js';
 import { getSession } from '../../auth/session.js';
-import { newReviewLine as blankLine, prepareReviewLines } from './readingLines.js';
+import { loadReviewDraft, saveReviewDraft, clearReviewDraft } from './reviewDraft.js';
+import { newReviewLine as blankLine, prepareReviewLines, recognizedStrength } from './readingLines.js';
+import { ImageCropPreview } from './ImageCropPreview.jsx';
 import { readPrescription, parsePrescription } from '../../services/aiClient.js';
 import { buildSafetyReport, parseFrequency } from '../../engine/index.js';
 
@@ -28,7 +30,13 @@ export function ReviewPage() {
   const [imageUrl, setImageUrl] = useState('');
   const [drugs, setDrugs] = useState([]);
   const [lines, setLines] = useState([]);
+  const [diagnosis, setDiagnosis] = useState(null);
   const [readerInfo, setReaderInfo] = useState(null);
+  const [readerFailed, setReaderFailed] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [isSample, setIsSample] = useState(false);
+  const [loadedId, setLoadedId] = useState('');
+  const [draftSaveError, setDraftSaveError] = useState(false);
   const [message, setMessage] = useState('flow.reading');
   useEffect(() => {
     let url;
@@ -39,25 +47,84 @@ export function ReviewPage() {
       if (!record) { setMessage('flow.draftMissing'); return; }
       setDraft(record);
       setDrugs(await listDrugs());
-      const image = memoryDraft ? { blob: memoryDraft.image } : await db.images.get(record.imageRef);
-      if (!image) { setMessage('flow.imageMissing'); setLines([blankLine()]); return; }
-      url = URL.createObjectURL(image.blob);
-      setImageUrl(url);
+      const [image, snapshot] = await Promise.all([
+        memoryDraft ? Promise.resolve({ blob: memoryDraft.image, isSample: memoryDraft.isSample }) : db.images.get(record.imageRef),
+        memoryDraft ? Promise.resolve(null) : loadReviewDraft(id),
+      ]);
+      if (cancelled) return;
+      setIsSample(Boolean(image?.isSample));
+      if (image) {
+        url = URL.createObjectURL(image.blob);
+        setImageUrl(url);
+      }
+      if (snapshot) {
+        setLines(snapshot.lines);
+        setDiagnosis(snapshot.diagnosis || null);
+        setReaderInfo(snapshot.readerInfo || null);
+        const failed = Boolean(snapshot.readerFailed || snapshot.lines.every((line) => !line.text && !line.drugId && !line.frequency));
+        setReaderFailed(failed);
+        setMessage(failed ? 'flow.readerMissing' : 'flow.restored');
+        setLoadedId(id);
+        return;
+      }
+      if (!image) {
+        setMessage('flow.imageMissing');
+        setLines([blankLine()]);
+        if (!memoryDraft) setLoadedId(id);
+        return;
+      }
       try {
         const reading = await readPrescription(image.blob, record.patientId);
         const result = await prepareReviewLines(reading.lines, parsePrescription);
         if (!cancelled) {
-          setReaderInfo(reading.comparison ? { engine: reading.engine, comparison: reading.comparison } : null);
+          setReaderInfo(reading.comparison || reading.engine === 'medgemma2' ? { engine: reading.engine, model: reading.model, comparison: reading.comparison || [] } : null);
+          setDiagnosis(reading.extraction?.diagnosis || null);
           setLines(result.lines);
           setMessage(result.empty ? 'flow.noText' : result.parseFailed ? 'flow.parsePartial' : 'flow.suggestions');
+          if (!memoryDraft) setLoadedId(id);
         }
       } catch {
-        if (!cancelled) { setLines([blankLine()]); setMessage('flow.readerMissing'); }
+        if (!cancelled) {
+          setLines([blankLine()]);
+          setReaderFailed(true);
+          setMessage('flow.readerMissing');
+          if (!memoryDraft) setLoadedId(id);
+        }
       }
+      if (!cancelled) setLoadedId(id);
     }
     load().catch(() => setMessage('flow.draftError'));
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [id]);
+
+  useEffect(() => {
+    if (loadedId !== id || getPhotoDraft(id)) return;
+    let active = true;
+    saveReviewDraft(id, lines, readerInfo, readerFailed, diagnosis)
+      .then(() => { if (active) setDraftSaveError(false); })
+      .catch(() => { if (active) setDraftSaveError(true); });
+    return () => { active = false; };
+  }, [id, loadedId, lines, readerInfo, readerFailed, diagnosis]);
+
+  async function retryReading() {
+    if (!draft || retrying) return;
+    setRetrying(true);
+    setMessage('flow.reading');
+    try {
+      const memoryDraft = getPhotoDraft(id);
+      const image = memoryDraft ? { blob: memoryDraft.image } : await db.images.get(draft.imageRef);
+      if (!image?.blob) { setMessage('flow.imageMissing'); return; }
+      const reading = await readPrescription(image.blob, draft.patientId);
+      const result = await prepareReviewLines(reading.lines, parsePrescription);
+      setReaderInfo(reading.comparison || reading.engine === 'medgemma2' ? { engine: reading.engine, model: reading.model, comparison: reading.comparison || [] } : null);
+      if (reading.extraction?.diagnosis) setDiagnosis(reading.extraction.diagnosis);
+      // Preserve any lines entered manually while the reader was unavailable.
+      setLines((current) => [...current.filter((line) => line.text || line.drugId || line.frequency), ...result.lines]);
+      setReaderFailed(false);
+      setMessage(result.empty ? 'flow.noText' : result.parseFailed ? 'flow.parsePartial' : 'flow.suggestions');
+    } catch { setReaderFailed(true); setMessage('flow.readerMissing'); }
+    finally { setRetrying(false); }
+  }
 
   function update(index, fields) {
     setLines((current) => current.map((line, i) => i === index ? { ...line, ...fields, confirmed: fields.confirmed ?? false } : line));
@@ -88,6 +155,7 @@ export function ReviewPage() {
           await saveImage(); await db.prescriptions.put(record);
         });
         removePhotoDraft(id);
+        await clearReviewDraft(id).catch(() => {});
         navigate('/medicines');
         return;
       }
@@ -97,27 +165,41 @@ export function ReviewPage() {
         await saveImage(); await db.prescriptions.put(record); await db.changes.add(change);
       });
       removePhotoDraft(id);
+      await clearReviewDraft(id).catch(() => {});
       window.dispatchEvent(new window.Event('rosetta-queued'));
       navigate(session.user.role === 'patient' ? '/medicines' : '/patients/' + draft.patientId + '/medicines');
     } catch { setMessage('flow.saveError'); }
   }
-  return <section className="form-stack"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
+  return <section className="form-stack review-page"><h1>{t('flow.review')}</h1><p role="status">{t(message)}</p>
+    {!readerFailed && lines.some((line) => line.confidence > 0 && line.text) && <p className="review-reading-help">{t('flow.readingNextStep')}</p>}
+    {readerFailed && <button className="button secondary" type="button" disabled={retrying} onClick={retryReading}>{t(retrying ? 'flow.reading' : 'flow.retryReading')}</button>}
+    {isSample && <p className="sample-reading-banner" role="note">{t('flow.sampleReading')}</p>}
+    {draftSaveError && <p role="alert">{t('flow.draftStoreError')}</p>}
     {readerInfo && <details className="card">
       <summary>{t('flow.readerDetails')}</summary>
-      <p>{t('flow.selectedReader', { engine: readerInfo.engine })}</p>
-      <ul>{readerInfo.comparison.map((reader) => <li key={reader.engine}>
+      <p>{t('flow.selectedReader', { engine: readerInfo.model ? `${readerInfo.engine} (${readerInfo.model})` : readerInfo.engine })}</p>
+      {readerInfo.comparison?.length > 0 && <ul>{readerInfo.comparison.map((reader) => <li key={reader.engine}>
         {t('flow.readerScore', { engine: reader.engine, score: Math.round(reader.score * 100) })}
-      </li>)}</ul>
+      </li>)}</ul>}
       <p>{t('flow.readerNote')}</p>
     </details>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/prescription'}>Enter medicines manually</Link>}
     {draft && <Link className="button secondary" to={'/patients/' + draft.patientId + '/capture'}>{t('flow.scanAgain')}</Link>}
     <div className="review-layout">
-    <div className="review-image">{imageUrl && <img src={imageUrl} alt={t('flow.review')} style={{ maxWidth: '100%', maxHeight: '32rem' }} />}</div>
+    <div className="review-image">{imageUrl && <ImageCropPreview key={imageUrl} src={imageUrl} />}</div>
     <div className="form-stack">
+    {diagnosis && (diagnosis.primary || diagnosis.secondary?.length > 0 || diagnosis.symptoms?.length > 0 || diagnosis.notes) && <div className="card form-stack">
+      <h2>Extracted diagnosis (draft)</h2>
+      <p>Verify against the prescription image. Unconfirmed draft only.</p>
+      <label>Primary diagnosis<input value={diagnosis.primary || ''} onChange={(event) => setDiagnosis({ ...diagnosis, primary: event.target.value })} /></label>
+      <label>Secondary conditions<input value={(diagnosis.secondary || []).join(', ')} onChange={(event) => setDiagnosis({ ...diagnosis, secondary: event.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></label>
+      <label>Symptoms<input value={(diagnosis.symptoms || []).join(', ')} onChange={(event) => setDiagnosis({ ...diagnosis, symptoms: event.target.value.split(',').map((s) => s.trim()).filter(Boolean) })} /></label>
+      <label>Notes<input value={diagnosis.notes || ''} onChange={(event) => setDiagnosis({ ...diagnosis, notes: event.target.value })} /></label>
+    </div>}
     {lines.map((line, index) => <div className="card form-stack" key={line.id}>
       <label>{t('flow.written')}<input value={line.text} onChange={(event) => update(index, { text: event.target.value })} /></label>
             <p>{t('flow.confidence', { count: Math.round(line.confidence * 100) })} · {t(line.confidence >= 0.8 ? 'flow.high' : line.confidence >= 0.5 ? 'flow.medium' : 'flow.low')}{line.confidence < 0.5 ? ' · ' + t('flow.lowHelp') : ''}</p>
+      {recognizedStrength(line) != null && <p>{t('flow.recognizedStrength', { strength: recognizedStrength(line) })}</p>}
       <label>{t('flow.drug')}<select value={line.drugId} onChange={(event) => update(index, { drugId: event.target.value })}>
         <option value="">{t('flow.chooseDrug')}</option>
         {[...line.candidates, ...drugs.filter((drug) => !line.candidates.some((candidate) => candidate.drugId === drug.drugId)).map((drug) => ({ drugId: drug.drugId, label: drug.brand }))].map((candidate) => <option key={candidate.drugId} value={candidate.drugId}>{candidate.label}{candidate.score !== undefined ? ` · ${Math.round(candidate.score * 100)}%` : ''}</option>)}
