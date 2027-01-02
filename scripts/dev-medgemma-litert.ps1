@@ -1,8 +1,9 @@
-# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 and launches Rosetta Rx.
+# Starts LiteRT-LM (MedGemma 2 E4B) on port 9379 with GPU + non-thinking speed config and launches Rosetta Rx.
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $litertExe = Join-Path $repoRoot "ai-service\.venv\Scripts\litert-lm.exe"
+$litertConfig = Join-Path $repoRoot "scripts\litert-medgemma-config.json"
 
 if (-not (Test-Path $litertExe)) {
   Write-Error "litert-lm.exe not found in ai-service\.venv\Scripts. Run: .\ai-service\.venv\Scripts\python.exe -m pip install --upgrade litert-lm"
@@ -40,8 +41,14 @@ try {
 
 $litertProc = $null
 if (-not $portOpen) {
-  Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379..."
-  $litertProc = Start-Process -FilePath $litertExe -ArgumentList @("serve", "--host", "127.0.0.1", "--port", "9379") -PassThru -NoNewWindow
+  $serveArgs = @("serve", "--host", "127.0.0.1", "--port", "9379")
+  if (Test-Path $litertConfig) {
+    $serveArgs += @("--config", $litertConfig)
+    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379 with fast GPU/non-thinking config..."
+  } else {
+    Write-Host "Starting LiteRT-LM server on 127.0.0.1:9379..."
+  }
+  $litertProc = Start-Process -FilePath $litertExe -ArgumentList $serveArgs -PassThru -NoNewWindow
   Start-Sleep -Seconds 2
 } else {
   Write-Host "Reusing running LiteRT-LM server on 127.0.0.1:9379."
